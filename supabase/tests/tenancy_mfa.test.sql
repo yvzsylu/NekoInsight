@@ -18,7 +18,8 @@ create function pg_temp.act_as(p_user uuid, p_aal text) returns void language sq
   set local role authenticated;
 $$;
 
--- MFA required (default)
+-- MFA required (the migration default; the local seed turns it off, so set it explicitly)
+update public.app_settings set value = 'true'::jsonb where key = 'require_admin_mfa';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'aal1');
 select throws_ok(
   $$ insert into public.projects (org_id, name) values ('00000000-0000-0000-0000-00000000000a', 'P aal1') $$,

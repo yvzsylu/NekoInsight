@@ -200,10 +200,11 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 3 — Edge Functions
 
-- [ ] **T12 — Shared core**
+- [x] **T12 — Shared core**
   Depends on: T09
   Do: `supabase/functions/_shared/`: `env.ts` (typed, fails fast), `auth.ts` (user and secret modes using the current Supabase Edge Functions auth pattern), `permissions.ts` (`requireProjectRole`), `errors.ts` (safe error responses, details only in logs), `cors.ts` (console origin only), `audit.ts` (`logEvent`), `rateLimit.ts`, `schemas.ts` (zod: `ReportSpec` and every request/response body, `.strict()`).
   Verify: `deno check` and `deno test` for `_shared` pass.
+  Done: 2026-12-09 — `_shared/{deps,env,auth,permissions,errors,cors,request,audit,rateLimit,schemas}.ts`. Dependencies are pinned once in `deps.ts` via `npm:` specifiers (zod 4.6.7, supabase-js 2.120.0, @supabase/server 1.10.0), so no import map is needed for serve/deploy/test. `handle()` wraps `withSupabase` (JWT or secret key) with console-only CORS and safe errors; secret callers must also send `x-nekoinsight-caller: N8N_CALLER_SECRET` (constant-time compare). New migration `project_role_for(user, project)` (service_role only) so permission checks also work when acting for a schedule owner; denials are audited as `permission.denied`. 27 Deno tests, lint and check clean. Root npm workspaces now list only existing packages (Deno reads the root package.json); `apps/console` and `evals` return in T24/T25. The MFA pgTAP test now sets `require_admin_mfa` explicitly because the seed turns it off.
 
 - [ ] **T13 — LLM provider layer**
   Depends on: T12, M04

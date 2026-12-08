@@ -46,7 +46,7 @@ test-db: ## pgTAP tests
 	supabase test db
 
 test-functions: ## Deno tests with the mock LLM provider
-	cd supabase/functions && LLM_PROVIDER=mock deno test --allow-all
+	cd supabase/functions && deno task test
 
 test-console: ## Console unit tests
 	npm test --workspace apps/console
@@ -58,6 +58,6 @@ eval: env ## NL->SQL evals against Gemini (needs GEMINI_API_KEY)
 	npm run eval --workspace evals
 
 lint: ## Lint everything
-	cd supabase/functions && deno lint && deno check **/*.ts
+	cd supabase/functions && deno lint && deno task check
 	npm run lint --workspace apps/console
 	cd apps/mobile && flutter analyze

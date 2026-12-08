@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "lint": {
+    "rules": { "tags": ["recommended"] }
+  },
+  "fmt": {
+    "lineWidth": 120,
+    "singleQuote": true
+  },
+  "tasks": {
+    "test": "LLM_PROVIDER=mock deno test --allow-env --allow-read --allow-net",
+    "test:live": "deno test --allow-env --allow-read --allow-net _shared/llm/gemini.live.test.ts",
+    "check": "deno check **/*.ts"
+  }
+}
