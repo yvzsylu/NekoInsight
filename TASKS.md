@@ -128,7 +128,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - `supabase start` succeeds; `supabase status` prints a publishable key and a secret key.
   Done: 2026-12-09 — Supabase CLI 3.5 writes `supabase/config.jsonc` (not config.toml). Sign-up off, TOTP MFA on, OTP expiry 10 min, `auto_expose_new_tables: false` (migrations must GRANT explicitly). Per the current docs, user-facing functions keep `verify_jwt` on and also check the caller with `@supabase/server`; only `run-report` turns it off (n8n sends the secret key on `apikey`). Functions are `enabled: false` until implemented (start fails on a missing index.ts). Verified that PostgREST rejects `ds_test` (only public, graphql_public). Note for T42: the config comment says MFA needs the Pro plan on cloud; check TOTP on Free. The CLI suggests an experimental local stack; not adopted.
 
-- [ ] **T04 — Migration: tenancy and permissions**
+- [x] **T04 — Migration: tenancy and permissions**
   Depends on: T03
   Do (PROJECT.md §2, §5):
   - Enums `org_role`, `project_role`, `llm_data_access`.
@@ -139,6 +139,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify:
   - `supabase db reset` succeeds.
   - `supabase db lint` (or Studio Advisors → Security) shows no ERROR level issues.
+  Done: 2026-12-09 — enums (project_role ordered for `>=`), 4 tables + `app_settings`, helpers incl. `admin_mfa_satisfied()`, explicit column-level GRANTs (users can only change `full_name`; role changes go through the admin function), restrictive aal2 policies. `projects.short_id` (12 hex) names the future `ds_<short_id>` schema. `db lint` and `db advisors` clean; pgTAP `tenancy_mfa.test.sql` 8/8 covers both MFA states. psql is not installed on the host; use `docker exec supabase_db_nekoinsight psql -U postgres`.
 
 - [ ] **T05 — Migration: data sources and dictionary**
   Depends on: T04
