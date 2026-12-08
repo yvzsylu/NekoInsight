@@ -164,13 +164,14 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify: `supabase db reset` succeeds; lint clean.
   Done: 2026-12-09 — append-only by trigger (update/delete/truncate) and revoked privileges, also for service_role. `log_event` is executable by service_role only (clients cannot forge events that would trigger WF-03 alerts). Triggers write before/after values with the actor. `check_rate_limit(user, per_minute, project?, project_daily_cap?)` (service_role only) counts per minute and enforces an optional per-project daily cap (Istanbul day); rejected calls are not counted. Smoke-tested in a rolled-back transaction; pgTAP coverage follows in T09. Reset, lint and advisors clean.
 
-- [ ] **T08 — Migration: project data schemas and reader roles**
+- [x] **T08 — Migration: project data schemas and reader roles**
   Depends on: T05
   Do:
   - Function `provision_project_schema(project_id)` → creates schema `ds_<short_id>` and NOLOGIN role `ds_<short_id>_reader` with `USAGE` on the schema and default `SELECT` privileges on its tables; revokes everything from `public`, `anon`, `authenticated`.
   - Grant the role used by Edge Function DB connections the right to `set role` to reader roles (and nothing more on `ds_*`).
   - Call it automatically when a project is created (trigger).
   Verify: `supabase db reset` succeeds; manual SQL check that `authenticated` cannot select from a `ds_*` table.
+  Done: 2026-12-09 — `provision_project_schema()` (idempotent) runs from an after-insert trigger on projects. `postgres` (the Edge Function DB user, non-superuser with CREATEROLE) gets `SET` on each reader role with `INHERIT FALSE`. Deleting a project drops its schema and role. Checked manually: authenticated/anon get `permission denied for schema`; the reader reads its table but cannot insert or read `public.projects`. Note: reader roles still have PUBLIC defaults (e.g. pg_catalog, functions executable by PUBLIC); the SQL guard is the control there. Lint and advisors clean.
 
 - [ ] **T09 — pgTAP tests for the database**
   Depends on: T04, T05, T06, T07, T08
@@ -400,7 +401,8 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   2. Record a 2–3 minute screen video as a backup for the interview.
   3. Check `evals/report.md` and the Scorecard result.
 
-- [ ] **M11 — Supabase Cloud project** (needed for T42; can be done any time)
+- [x] **M11 — Supabase Cloud project** (needed for T42; can be done any time)
   1. Sign up at https://supabase.com (GitHub login is fine) and create a project on the Free plan: name `nekoinsight`, region close to Turkey (e.g. Frankfurt), save the database password.
   2. In the repo root run `supabase login` (opens the browser once).
   3. Add to `.env.local`: `SUPABASE_PROJECT_REF=<ref from the project URL>` and `SUPABASE_DB_PASSWORD=<database password>`.
+  Done: 2026-12-09 — project `NekoInsight`, ref `jrojhqdpyjbwxgpjlkbw`, eu-central-1 (an earlier Singapore project was deleted). CLI logged in; repo linked; DB password verified with a read-only `migration list`.
