@@ -12,6 +12,7 @@ const EnvSchema = z
     CONSOLE_ORIGIN: z.url().default('http://localhost:3000'),
     AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
     AI_PROJECT_DAILY_CAP: z.coerce.number().int().positive().default(300),
+    LLM_TIMEOUT_MS: z.coerce.number().int().min(5_000).max(140_000).default(90_000),
     QUERY_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8_000),
     QUERY_ROW_CAP: z.coerce.number().int().min(10).max(10_000).default(1_000),
   })

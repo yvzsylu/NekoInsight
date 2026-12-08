@@ -6,3 +6,4 @@ export { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 export type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 export { withSupabase } from 'npm:@supabase/server@1.10.0';
 export type { SupabaseContext } from 'npm:@supabase/server@1.10.0';
+export { ApiError, GoogleGenAI, ThinkingLevel } from 'npm:@google/genai@3.7.0';
