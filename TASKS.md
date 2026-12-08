@@ -141,10 +141,11 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - `supabase db lint` (or Studio Advisors → Security) shows no ERROR level issues.
   Done: 2026-12-09 — enums (project_role ordered for `>=`), 4 tables + `app_settings`, helpers incl. `admin_mfa_satisfied()`, explicit column-level GRANTs (users can only change `full_name`; role changes go through the admin function), restrictive aal2 policies. `projects.short_id` (12 hex) names the future `ds_<short_id>` schema. `db lint` and `db advisors` clean; pgTAP `tenancy_mfa.test.sql` 8/8 covers both MFA states. psql is not installed on the host; use `docker exec supabase_db_nekoinsight psql -U postgres`.
 
-- [ ] **T05 — Migration: data sources and dictionary**
+- [x] **T05 — Migration: data sources and dictionary**
   Depends on: T04
   Do: tables `data_sources`, `dataset_tables`, `dataset_columns`, `metrics`, `verified_queries` with RLS (read: any project member; write: project_admin). Private storage bucket `uploads` with policies: path prefix is `project_id`, upload/read only for project admins.
   Verify: `supabase db reset` succeeds; lint clean.
+  Done: 2026-12-09 — plus `starter_questions` (profiling output for the Ask screen) and profiling stats on columns (`null_ratio`, `distinct_count`, `ai_suggested_sensitive`). Sensitive column rows (with sample values) are hidden from non-admins by RLS. Structure rows are written only with the secret key; admins get column-level UPDATE on descriptions, flags and approval. `uploads` bucket: 50 MB, CSV/text MIME types, path `<project_id>/…` parsed safely by `storage_path_project_id()`. Reset, lint and advisors clean.
 
 - [ ] **T06 — Migration: reports**
   Depends on: T04
