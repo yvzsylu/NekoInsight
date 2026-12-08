@@ -36,7 +36,9 @@ reset: ## Recreate the local database (migrations + seed.sql)
 	supabase db reset
 
 seed: ## Demo users, memberships and datasets (idempotent)
-	npm run seed
+	npm run datagen --silent
+	scripts/with-local-env.sh npm run seed --silent
+	scripts/with-local-env.sh npm run seed:verify --silent
 
 test: test-db test-functions test-console test-mobile ## Run every test suite
 

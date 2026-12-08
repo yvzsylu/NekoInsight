@@ -189,13 +189,14 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - A small script asserts each planted insight is present in the generated data.
   Done: 2026-12-09 — `tools/datagen` (TS run natively by Node 26, strict tsc 7 typecheck, 8 node:test tests). Neko Parts has 24 months (2024-12…2026-11) instead of 12 so the demo's winter-over-winter battery question works (~49.5k order lines, plus stock on the 1st/15th, returns, lost demand, balances). Fresh Foods has 12 months (~31k sales, ~5k waste). Prices are fixed list prices; line quantities follow an order value so noise does not hide insights. `npm run datagen:check` recomputes all 8 insights from the CSVs (8/8 PASS); two runs give identical SHA-256 for all 12 files. CSVs are git-ignored (deterministic, >2 MB); `datasets/README.md` is generated with exact row counts.
 
-- [ ] **T11 — Seed: org, projects, demo users**
+- [x] **T11 — Seed: org, projects, demo users**
   Depends on: T09
   Do:
   - `supabase/seed.sql`: organization "Neko Demo", projects "Neko Parts" and "Fresh Foods".
   - `tools/seed/users.ts`: creates the four demo users from PROJECT.md §9 with `DEMO_PASSWORD` through the Auth admin API (secret key from `supabase status`), creates profiles and memberships.
   - `make seed` runs it (idempotent).
   Verify: `make reset && make seed` twice without errors; signing in as each user via the Auth API returns a session.
+  Done: 2026-12-09 — `seed.sql` uses fixed ids (projects → `ds_a1b2c3d40001` / `ds_a1b2c3d40002`) and sets `require_admin_mfa=false`. `tools/seed` (supabase-js 2.120 with the secret key) creates or resets the users, upserts profiles and memberships, and audits `seed.demo_users`. `scripts/with-local-env.sh` injects `.env.local` plus URL/keys from `supabase status` without printing them. `make seed` = datagen + seed + `seed:verify` (signs in with the publishable key and lists visible projects: foods sees only Fresh Foods). Two reset+seed rounds plus a re-seed all passed.
 
 ### Phase 3 — Edge Functions
 
