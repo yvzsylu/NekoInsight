@@ -1,6 +1,29 @@
+# Secrets
 .env
 .env.local
 .env.*.local
 **/.env
 !**/.env.example
+supabase/functions/.env
+automation/n8n/.env
+*.jks
+*.keystore
+
+# Dependencies and builds
+node_modules/
+.next/
+build/
+dist/
+coverage/
+.dart_tool/
+
+# Tooling state
+supabase/.temp/
+supabase/.branches/
+.tmp/
+
+# OS / editors
 .DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

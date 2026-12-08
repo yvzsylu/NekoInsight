@@ -1,0 +1,61 @@
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file automation/n8n/.env
+FUNCTIONS_PID := .tmp/functions.pid
+FUNCTIONS_LOG := .tmp/functions.log
+
+.PHONY: help env up down functions reset seed test test-db test-functions test-console test-mobile eval lint
+
+help: ## List targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
+
+env: ## Copy values from .env.local into the per-runtime env files
+	@scripts/sync-env.sh
+
+up: env ## Start Supabase, Edge Functions (background), n8n and Mailpit
+	supabase start
+	@mkdir -p .tmp
+	@if [ -f $(FUNCTIONS_PID) ] && kill -0 $$(cat $(FUNCTIONS_PID)) 2>/dev/null; then \
+		echo "functions already running (pid $$(cat $(FUNCTIONS_PID)))"; \
+	else \
+		nohup supabase functions serve --env-file supabase/functions/.env >$(FUNCTIONS_LOG) 2>&1 & echo $$! >$(FUNCTIONS_PID); \
+		echo "functions serving in background, log: $(FUNCTIONS_LOG)"; \
+	fi
+	@if [ -f automation/n8n/docker-compose.yml ]; then $(N8N_COMPOSE) up -d; fi
+
+down: ## Stop everything started by `make up`
+	@if [ -f $(FUNCTIONS_PID) ]; then kill $$(cat $(FUNCTIONS_PID)) 2>/dev/null || true; rm -f $(FUNCTIONS_PID); fi
+	@if [ -f automation/n8n/docker-compose.yml ]; then $(N8N_COMPOSE) down; fi
+	supabase stop
+
+functions: env ## Serve Edge Functions in the foreground
+	supabase functions serve --env-file supabase/functions/.env
+
+reset: ## Recreate the local database (migrations + seed.sql)
+	supabase db reset
+
+seed: ## Demo users, memberships and datasets (idempotent)
+	npm run seed
+
+test: test-db test-functions test-console test-mobile ## Run every test suite
+
+test-db: ## pgTAP tests
+	supabase test db
+
+test-functions: ## Deno tests with the mock LLM provider
+	cd supabase/functions && LLM_PROVIDER=mock deno test --allow-all
+
+test-console: ## Console unit tests
+	npm test --workspace apps/console
+
+test-mobile: ## Flutter tests
+	cd apps/mobile && flutter test
+
+eval: env ## NL->SQL evals against Gemini (needs GEMINI_API_KEY)
+	npm run eval --workspace evals
+
+lint: ## Lint everything
+	cd supabase/functions && deno lint && deno check **/*.ts
+	npm run lint --workspace apps/console
+	cd apps/mobile && flutter analyze

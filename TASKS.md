@@ -91,7 +91,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 0 — Foundation
 
-- [ ] **T01 — Monorepo scaffold**
+- [x] **T01 — Monorepo scaffold**
   Depends on: —
   Do:
   - Create the folder layout from PROJECT.md §4 (empty folders get a `.gitkeep`).
@@ -102,6 +102,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify:
   - `make env` creates both env files without printing secrets.
   - `git status` shows no env file staged; `gitleaks detect --source . --no-banner` passes.
+  Done: 2026-12-09 — layout, npm workspaces, Makefile (`make help` lists targets; functions run in the background from `make up`), `scripts/sync-env.sh` (prints key names only, files mode 600, keeps quoted bcrypt hash literal). `gitleaks dir` flags only the three git-ignored env files.
 
 - [ ] **T02 — Repo health baseline**
   Depends on: T01

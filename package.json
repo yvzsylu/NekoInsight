@@ -1,0 +1,14 @@
+{
+  "name": "nekoinsight",
+  "private": true,
+  "description": "AI-native reporting specialist: ask in plain language, get tables, charts and analysis.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/console",
+    "tools/*",
+    "evals"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}
