@@ -490,7 +490,7 @@
     "export-report": { "enabled": false, "verify_jwt": true },
     "ingest-file": { "enabled": true, "verify_jwt": true },
     "profile-source": { "enabled": false, "verify_jwt": true },
-    "connect-source": { "enabled": false, "verify_jwt": true },
+    "connect-source": { "enabled": true, "verify_jwt": true },
     "admin": { "enabled": false, "verify_jwt": true },
     "run-report": { "enabled": false, "verify_jwt": false }
   },
