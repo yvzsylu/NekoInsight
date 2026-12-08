@@ -104,7 +104,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - `git status` shows no env file staged; `gitleaks detect --source . --no-banner` passes.
   Done: 2026-12-09 — layout, npm workspaces, Makefile (`make help` lists targets; functions run in the background from `make up`), `scripts/sync-env.sh` (prints key names only, files mode 600, keeps quoted bcrypt hash literal). `gitleaks dir` flags only the three git-ignored env files.
 
-- [ ] **T02 — Repo health baseline**
+- [x] **T02 — Repo health baseline**
   Depends on: T01
   Do:
   - `.pre-commit-config.yaml` with gitleaks; run `pre-commit install`.
@@ -115,6 +115,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify:
   - `pre-commit run --all-files` passes.
   - Workflow YAML is valid (`npx --yes @action-validator/cli .github/workflows/ci.yml` or equivalent).
+  Done: 2026-12-09 — pre-commit (pre-commit-hooks v6.0.0 + `gitleaks-system`, `pass_filenames: false`) passes on all files. All actions are pinned to commit SHAs. `ci.yml` validates (exit 0). action-validator rejects only `cache-mode` in `scorecard.yml` (a GitHub Actions key added Sept 2026; the Scorecard README says older linters do not know it). The file minus that key validates, and GitHub accepted the real file: CI and Scorecard runs are green on every push since `db34ce2`. Dependabot `pub` fails until `apps/mobile/pubspec.yaml` exists (T32).
 
 ### Phase 1 — Database
 
