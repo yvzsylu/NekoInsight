@@ -10,5 +10,9 @@
   ],
   "engines": {
     "node": ">=24"
+  },
+  "scripts": {
+    "datagen": "npm run datagen --workspace tools/datagen",
+    "datagen:check": "npm run check --workspace tools/datagen"
   }
 }

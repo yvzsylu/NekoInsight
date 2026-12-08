@@ -1,0 +1,16 @@
+{
+  "name": "@nekoinsight/datagen",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic demo datasets with planted insights",
+  "scripts": {
+    "datagen": "node src/main.ts",
+    "check": "node src/check.ts",
+    "test": "node --test test/",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

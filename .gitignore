@@ -27,3 +27,6 @@ supabase/.branches/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Generated demo data (regenerate with npm run datagen)
+datasets/*/*.csv

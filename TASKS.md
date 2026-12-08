@@ -181,12 +181,13 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 2 — Demo data
 
-- [ ] **T10 — Deterministic dataset generator**
+- [x] **T10 — Deterministic dataset generator**
   Depends on: T01
   Do: `tools/datagen` (TypeScript, seeded PRNG) generating CSVs into `datasets/neko_parts/` and `datasets/fresh_foods/` exactly as described in PROJECT.md §9, including every planted insight. `datasets/README.md` lists tables, columns, row counts and each planted insight with the question that reveals it. Column names in English snake_case; city, brand and product names realistic Turkish.
   Verify:
   - `npm run datagen` produces identical files on two runs (compare checksums).
   - A small script asserts each planted insight is present in the generated data.
+  Done: 2026-12-09 — `tools/datagen` (TS run natively by Node 26, strict tsc 7 typecheck, 8 node:test tests). Neko Parts has 24 months (2024-12…2026-11) instead of 12 so the demo's winter-over-winter battery question works (~49.5k order lines, plus stock on the 1st/15th, returns, lost demand, balances). Fresh Foods has 12 months (~31k sales, ~5k waste). Prices are fixed list prices; line quantities follow an order value so noise does not hide insights. `npm run datagen:check` recomputes all 8 insights from the CSVs (8/8 PASS); two runs give identical SHA-256 for all 12 files. CSVs are git-ignored (deterministic, >2 MB); `datasets/README.md` is generated with exact row counts.
 
 - [ ] **T11 — Seed: org, projects, demo users**
   Depends on: T09
