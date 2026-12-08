@@ -1,0 +1,186 @@
+{
+  "slug": "fresh_foods",
+  "title": "Fresh Foods — gıda toptan satış",
+  "description": "5 zincirin 80 mağazasına gıda tedarik eden bir toptancı. 12 aylık satış ve fire verisi.",
+  "tables": [
+    {
+      "name": "stores",
+      "description": "Müşteri mağazalar",
+      "columns": [
+        {
+          "name": "store_id",
+          "description": "Mağaza kodu",
+          "sensitive": false
+        },
+        {
+          "name": "store_name",
+          "description": "Mağaza adı",
+          "sensitive": false
+        },
+        {
+          "name": "chain",
+          "description": "Zincir",
+          "sensitive": false
+        },
+        {
+          "name": "city",
+          "description": "Şehir",
+          "sensitive": false
+        },
+        {
+          "name": "region",
+          "description": "Bölge",
+          "sensitive": false
+        },
+        {
+          "name": "store_size",
+          "description": "Mağaza büyüklüğü",
+          "sensitive": false
+        },
+        {
+          "name": "opened_on",
+          "description": "Açılış tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "manager_name",
+          "description": "Mağaza müdürü",
+          "sensitive": true
+        },
+        {
+          "name": "manager_phone",
+          "description": "Müdür telefonu",
+          "sensitive": true
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "description": "Ürün kataloğu",
+      "columns": [
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_name",
+          "description": "Ürün adı",
+          "sensitive": false
+        },
+        {
+          "name": "category",
+          "description": "Kategori",
+          "sensitive": false
+        },
+        {
+          "name": "brand",
+          "description": "Marka",
+          "sensitive": false
+        },
+        {
+          "name": "unit_price",
+          "description": "Satış fiyatı (TL, KDV hariç)",
+          "sensitive": false
+        },
+        {
+          "name": "unit_cost",
+          "description": "Birim maliyet (TL)",
+          "sensitive": true
+        },
+        {
+          "name": "shelf_life_days",
+          "description": "Raf ömrü (gün)",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "sales",
+      "description": "Satış satırları",
+      "columns": [
+        {
+          "name": "sale_id",
+          "description": "Satış kodu",
+          "sensitive": false
+        },
+        {
+          "name": "sale_date",
+          "description": "Satış tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "store_id",
+          "description": "Mağaza kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "quantity",
+          "description": "Miktar",
+          "sensitive": false
+        },
+        {
+          "name": "unit_price",
+          "description": "Birim fiyat (TL, KDV hariç)",
+          "sensitive": false
+        },
+        {
+          "name": "net_amount",
+          "description": "Net satış tutarı (TL, KDV hariç)",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "waste",
+      "description": "Fire kayıtları",
+      "columns": [
+        {
+          "name": "waste_id",
+          "description": "Fire kaydı kodu",
+          "sensitive": false
+        },
+        {
+          "name": "waste_date",
+          "description": "Fire tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "store_id",
+          "description": "Mağaza kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "quantity",
+          "description": "Fire miktarı",
+          "sensitive": false
+        },
+        {
+          "name": "reason",
+          "description": "Fire nedeni",
+          "sensitive": false
+        },
+        {
+          "name": "cost_amount",
+          "description": "Fire maliyeti (TL)",
+          "sensitive": false
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Süt ürünlerinde fire maliyeti aylara göre nasıl değişiyor?",
+    "Ege bölgesinde son 6 ayda satışlar neden arttı, hangi zincir büyüdü?",
+    "Haftanın günlerine göre ortalama satışlar nasıl?"
+  ]
+}

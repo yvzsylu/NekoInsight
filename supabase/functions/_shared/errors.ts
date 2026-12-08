@@ -1,4 +1,5 @@
 import { z } from './deps.ts';
+import { LlmOutputError, LlmUnavailableError } from './llm/types.ts';
 
 /** Error codes clients map to localized messages. */
 export type ErrorCode =
@@ -71,6 +72,13 @@ export function errorResponse(error: unknown, requestId: string): Response {
       requestId,
     };
     return jsonResponse(body, 400);
+  }
+  if (error instanceof LlmUnavailableError || error instanceof LlmOutputError) {
+    logError(requestId, error);
+    const message = error instanceof LlmUnavailableError
+      ? 'The AI service is busy, please try again'
+      : 'The AI returned an unusable answer, please try again';
+    return jsonResponse({ error: { code: 'upstream_unavailable', message }, requestId } satisfies ErrorBody, 503);
   }
   logError(requestId, error);
   const body: ErrorBody = { error: { code: 'internal', message: 'Internal error' }, requestId };

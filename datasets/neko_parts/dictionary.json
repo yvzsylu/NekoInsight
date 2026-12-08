@@ -1,0 +1,301 @@
+{
+  "slug": "neko_parts",
+  "title": "Neko Parts — otomotiv yedek parça dağıtımı",
+  "description": "8 şehirde 60 bayiye yedek parça satan bir distribütör. 24 aylık sipariş verisi, stok, iade, kaçan talep ve cari bakiyeler.",
+  "tables": [
+    {
+      "name": "dealers",
+      "description": "Bayiler (müşteriler)",
+      "columns": [
+        {
+          "name": "dealer_id",
+          "description": "Bayi kodu",
+          "sensitive": false
+        },
+        {
+          "name": "dealer_name",
+          "description": "Bayi adı",
+          "sensitive": false
+        },
+        {
+          "name": "city",
+          "description": "Şehir",
+          "sensitive": false
+        },
+        {
+          "name": "region",
+          "description": "Bölge",
+          "sensitive": false
+        },
+        {
+          "name": "opened_on",
+          "description": "Bayilik başlangıç tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "credit_limit",
+          "description": "Kredi limiti (TL)",
+          "sensitive": false
+        },
+        {
+          "name": "discount_pct",
+          "description": "Bayiye özel iskonto (%)",
+          "sensitive": false
+        },
+        {
+          "name": "tax_number",
+          "description": "Vergi numarası",
+          "sensitive": true
+        },
+        {
+          "name": "contact_name",
+          "description": "Yetkili kişi",
+          "sensitive": true
+        },
+        {
+          "name": "contact_phone",
+          "description": "Yetkili telefonu",
+          "sensitive": true
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "description": "Ürün kataloğu",
+      "columns": [
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "sku",
+          "description": "Stok kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_name",
+          "description": "Ürün adı",
+          "sensitive": false
+        },
+        {
+          "name": "brand",
+          "description": "Marka",
+          "sensitive": false
+        },
+        {
+          "name": "category",
+          "description": "Ürün grubu",
+          "sensitive": false
+        },
+        {
+          "name": "unit_price",
+          "description": "Liste fiyatı (TL, KDV hariç)",
+          "sensitive": false
+        },
+        {
+          "name": "unit_cost",
+          "description": "Birim maliyet (TL)",
+          "sensitive": true
+        }
+      ]
+    },
+    {
+      "name": "order_lines",
+      "description": "Sipariş satırları (satışlar)",
+      "columns": [
+        {
+          "name": "order_line_id",
+          "description": "Sipariş satırı kodu",
+          "sensitive": false
+        },
+        {
+          "name": "order_id",
+          "description": "Sipariş kodu",
+          "sensitive": false
+        },
+        {
+          "name": "order_date",
+          "description": "Sipariş tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "dealer_id",
+          "description": "Bayi kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "quantity",
+          "description": "Adet",
+          "sensitive": false
+        },
+        {
+          "name": "unit_price",
+          "description": "Birim fiyat (TL, KDV hariç)",
+          "sensitive": false
+        },
+        {
+          "name": "discount_pct",
+          "description": "İskonto (%)",
+          "sensitive": false
+        },
+        {
+          "name": "net_amount",
+          "description": "Net satış tutarı (TL, KDV hariç, iskonto sonrası)",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "returns",
+      "description": "İadeler",
+      "columns": [
+        {
+          "name": "return_id",
+          "description": "İade kodu",
+          "sensitive": false
+        },
+        {
+          "name": "order_line_id",
+          "description": "İlgili sipariş satırı",
+          "sensitive": false
+        },
+        {
+          "name": "return_date",
+          "description": "İade tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "dealer_id",
+          "description": "Bayi kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "quantity",
+          "description": "İade adedi",
+          "sensitive": false
+        },
+        {
+          "name": "reason",
+          "description": "İade nedeni",
+          "sensitive": false
+        },
+        {
+          "name": "refund_amount",
+          "description": "İade tutarı (TL)",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "lost_demand",
+      "description": "Karşılanamayan talepler (kaçan satış)",
+      "columns": [
+        {
+          "name": "request_date",
+          "description": "Talep tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "dealer_id",
+          "description": "Bayi kodu",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "requested_quantity",
+          "description": "Talep edilen adet",
+          "sensitive": false
+        },
+        {
+          "name": "reason",
+          "description": "Karşılanamama nedeni",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "stock_snapshots",
+      "description": "Depo stok görüntüleri (ayın 1’i ve 15’i)",
+      "columns": [
+        {
+          "name": "snapshot_date",
+          "description": "Sayım tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "warehouse",
+          "description": "Depo",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "description": "Ürün kodu",
+          "sensitive": false
+        },
+        {
+          "name": "on_hand_qty",
+          "description": "Eldeki stok adedi",
+          "sensitive": false
+        },
+        {
+          "name": "reserved_qty",
+          "description": "Rezerve adet",
+          "sensitive": false
+        },
+        {
+          "name": "reorder_point",
+          "description": "Yeniden sipariş noktası",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "dealer_balances",
+      "description": "Bayi cari bakiyeleri (dönem sonu)",
+      "columns": [
+        {
+          "name": "dealer_id",
+          "description": "Bayi kodu",
+          "sensitive": false
+        },
+        {
+          "name": "as_of_date",
+          "description": "Bakiye tarihi",
+          "sensitive": false
+        },
+        {
+          "name": "outstanding_balance",
+          "description": "Açık bakiye (TL)",
+          "sensitive": false
+        },
+        {
+          "name": "overdue_amount",
+          "description": "Vadesi geçmiş tutar (TL)",
+          "sensitive": false
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Kışın akü satışları geçen yıla göre nasıl?",
+    "Son üç ayda satışı en çok düşen 10 bayiyi şehirleriyle göster, düşüşün hangi ürün gruplarından geldiğini de ekle.",
+    "Ankara’da fren balatası satışlarının marka dağılımı aylara göre nasıl değişti?",
+    "Kredi limitine en çok yaklaşan bayiler hangileri?",
+    "Mart ayında hangi ürün gruplarında stok yüzünden satış kaçırdık?"
+  ]
+}

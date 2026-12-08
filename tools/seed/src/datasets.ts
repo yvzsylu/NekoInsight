@@ -43,7 +43,7 @@ export interface IngestDeps {
   password: string;
 }
 
-async function adminAccessToken(deps: IngestDeps): Promise<string> {
+export async function adminAccessToken(deps: IngestDeps): Promise<string> {
   const client = createClient(deps.url, deps.publishableKey, { auth: { persistSession: false } });
   const { data, error } = await client.auth.signInWithPassword({ email: deps.adminEmail, password: deps.password });
   if (error || !data.session) throw new Error(`admin sign-in failed: ${error?.message}`);
