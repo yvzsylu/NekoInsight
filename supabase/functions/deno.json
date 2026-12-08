@@ -13,7 +13,7 @@
   },
   "tasks": {
     "test": "LLM_PROVIDER=mock deno test --allow-env --allow-read --allow-net",
-    "test:live": "deno test --allow-env --allow-read --allow-net _shared/llm/gemini.live.test.ts",
+    "test:live": "deno test --allow-env --allow-read --allow-net _shared/llm/gemini.smoke.ts",
     "check": "deno check **/*.ts"
   }
 }
