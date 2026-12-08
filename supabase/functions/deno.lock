@@ -6,6 +6,7 @@
     "npm:@google/genai@3.7.0": "3.7.0",
     "npm:@supabase/server@1.10.0": "1.10.0_@supabase+supabase-js@2.120.0",
     "npm:@supabase/supabase-js@2.120.0": "2.120.0",
+    "npm:libpg-query@18.3.0": "18.3.0",
     "npm:zod@4.6.7": "4.6.7"
   },
   "jsr": {
@@ -28,6 +29,9 @@
         "protobufjs",
         "ws"
       ]
+    },
+    "@pgsql/types@18.0.0": {
+      "integrity": "sha512-jtAY4JU7jdVYZ/Vv3zlZqVP+FRWZokyCLKPPCnAApiaJAElpyyiMC3HRiquBu29kSrVs+rkqZD50SUIb/zyEGw=="
     },
     "@protobufjs/aspromise@1.1.2": {
       "integrity": "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ=="
@@ -232,6 +236,12 @@
       "dependencies": [
         "jwa",
         "safe-buffer"
+      ]
+    },
+    "libpg-query@18.3.0": {
+      "integrity": "sha512-JHoTTsuDC85VBQj74iUo61+k74dNU/ef/s3nTPnld7wX+jPUq8oNrAPi1g+CNtj0TK8YoRTQn9ROPGN4/RGVsQ==",
+      "dependencies": [
+        "@pgsql/types"
       ]
     },
     "long@5.3.2": {
