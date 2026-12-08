@@ -357,6 +357,21 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Do: run the full demo script; fix every issue found; final `make test`; tidy `TASKS.md`; print the final summary (done, blocked, manual steps left).
   Verify: all tests green; every Part B task is `[x]` or `[!]` with a reason.
 
+- [ ] **T42 — Supabase Cloud Free deploy and zero-setup quickstart**
+  Depends on: T41, M11
+  Goal: someone clones the repo and runs the console (and mobile app) locally against the shared cloud backend, with no Docker, no database setup and no Gemini key of their own.
+  Do:
+  - `supabase link --project-ref $SUPABASE_PROJECT_REF`; `supabase db push`; deploy every function; set function secrets with `supabase secrets set` (Gemini key and model IDs, `LLM_PROVIDER`, `N8N_CALLER_SECRET`). Check that Vault, pg_net and per-project schemas/roles work on the Free plan; adapt migrations if not.
+  - Cloud auth: public sign-up disabled (only seeded and invited users), site URL and redirect URLs for `http://localhost:3000`; `require_admin_mfa = false` for the demo org.
+  - Seed the cloud project: demo users with `DEMO_PASSWORD`, both datasets ingested, dictionaries profiled and approved, a few saved reports.
+  - Commit the cloud client config: only `SUPABASE_URL` and the publishable key (public by design), e.g. `apps/console/.env.cloud` and `apps/mobile/config/cloud.json` (`--dart-define-from-file`). Nothing else.
+  - Protect the shared Gemini quota: per-user per-minute limit and a per-project daily AI cap sized to the free tier; friendly Turkish message when the cap is hit.
+  - README: "Quickstart (no setup)" first (clone → `npm install` → run console; `flutter run --dart-define-from-file=...`), demo users and password, note that a Free project pauses after 7 idle days; full local mode (Docker, n8n, Mailpit) second.
+  Verify:
+  - In a fresh clone in a temp folder, with Docker stopped: the console signs in as `analyst@demo.local` against the cloud and a question returns a report; `foods@demo.local` cannot see Neko Parts.
+  - The mobile app built with the cloud config signs in and opens a saved report.
+  - `gitleaks` clean; built bundles contain no `sb_secret` or Gemini key; cloud Security Advisor shows no ERROR.
+
 ---
 
 ## Part C — Manual steps (human, during or after the run)
@@ -377,3 +392,8 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   1. Follow `docs/DEMO.md` once end to end on your Mac.
   2. Record a 2–3 minute screen video as a backup for the interview.
   3. Check `evals/report.md` and the Scorecard result.
+
+- [ ] **M11 — Supabase Cloud project** (needed for T42; can be done any time)
+  1. Sign up at https://supabase.com (GitHub login is fine) and create a project on the Free plan: name `nekoinsight`, region close to Turkey (e.g. Frankfurt), save the database password.
+  2. In the repo root run `supabase login` (opens the browser once).
+  3. Add to `.env.local`: `SUPABASE_PROJECT_REF=<ref from the project URL>` and `SUPABASE_DB_PASSWORD=<database password>`.
