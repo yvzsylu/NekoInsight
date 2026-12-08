@@ -118,7 +118,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 1 — Database
 
-- [ ] **T03 — Supabase init and config**
+- [x] **T03 — Supabase init and config**
   Depends on: T01, M06
   Do:
   - `supabase init`; configure `supabase/config.toml`: auth email OTP enabled, MFA TOTP enabled, `report_runs` will be on Realtime, functions `run-report` and `admin` callable with secret key (`verify_jwt = false` only where the function does its own secret check — document why in a comment).
@@ -126,6 +126,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - `supabase start` and record URLs/keys handling in README (never commit keys).
   Verify:
   - `supabase start` succeeds; `supabase status` prints a publishable key and a secret key.
+  Done: 2026-12-09 — Supabase CLI 3.5 writes `supabase/config.jsonc` (not config.toml). Sign-up off, TOTP MFA on, OTP expiry 10 min, `auto_expose_new_tables: false` (migrations must GRANT explicitly). Per the current docs, user-facing functions keep `verify_jwt` on and also check the caller with `@supabase/server`; only `run-report` turns it off (n8n sends the secret key on `apikey`). Functions are `enabled: false` until implemented (start fails on a missing index.ts). Verified that PostgREST rejects `ds_test` (only public, graphql_public). Note for T42: the config comment says MFA needs the Pro plan on cloud; check TOTP on Free. The CLI suggests an experimental local stack; not adopted.
 
 - [ ] **T04 — Migration: tenancy and permissions**
   Depends on: T03
