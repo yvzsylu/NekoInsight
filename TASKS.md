@@ -1,0 +1,375 @@
+# TASKS.md — NekoInsight build plan
+
+Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason written under the task)
+
+- **Part A** — manual steps for the human, **before** starting the agent.
+- **Part B** — tasks the agent executes in order, autonomously.
+- **Part C** — manual steps for the human, **during or after** the agent run.
+
+---
+
+## How to start the agent
+
+After every Part A item is checked, open a terminal in the repo root and run `claude`. Then send:
+
+```text
+Read AGENTS.md, docs/PROJECT.md and TASKS.md.
+Execute Part B tasks in order, following the work loop in AGENTS.md.
+Do not stop to ask for confirmation between tasks.
+If a task is blocked by a manual step, mark it [!] and continue with the next independent task.
+When nothing is left, print the final summary.
+```
+
+If the session ends or the context fills up, start a new session and send the same message; the agent continues from the first open task.
+
+---
+
+## Part A — Manual setup (human, before the agent)
+
+- [ ] **M01 — Toolchain installed and checked**
+  ```bash
+  brew install node supabase/tap/supabase gh pre-commit gitleaks osv-scanner deno
+  brew install --cask docker   # skip if Docker Desktop is already installed
+  flutter --version            # Flutter stable must be installed
+  xcodebuild -version          # Xcode + an iOS simulator (or Android Studio + emulator)
+  node --version && deno --version && supabase --version && docker --version
+  ```
+  Docker Desktop → Settings → Resources: give it at least 6 GB memory.
+
+- [ ] **M02 — Claude Code installed and signed in**
+  Install Claude Code by following https://code.claude.com/docs, then run `claude` once and sign in.
+
+- [ ] **M03 — Repository created**
+  ```bash
+  mkdir nekoinsight && cd nekoinsight
+  git init -b main
+  # copy AGENTS.md, CLAUDE.md, TASKS.md and docs/PROJECT.md into this folder
+  printf ".env\n.env.local\n.env.*.local\n**/.env\n!**/.env.example\n" > .gitignore
+  git add -A && git commit -m "docs: project brief, agent instructions and tasks"
+  gh repo create nekoinsight --public --source=. --remote=origin --push
+  ```
+  The repository must be **public** so the OpenSSF Scorecard Action runs for free.
+
+- [ ] **M04 — Gemini API key and model IDs**
+  1. Create an API key in Google AI Studio.
+  2. Open https://ai.google.dev/gemini-api/docs/models and pick two current stable models: a stronger one (planning SQL) and a fast one (narration). Write down their exact IDs.
+  3. Create `.env.local` in the repo root (git-ignored):
+     ```bash
+     cat > .env.local <<EOF
+     GEMINI_API_KEY=paste-your-key
+     GEMINI_MODEL_SMART=paste-model-id
+     GEMINI_MODEL_FAST=paste-model-id
+     LLM_PROVIDER=gemini
+     DEMO_PASSWORD=choose-a-demo-password
+     N8N_WEBHOOK_TOKEN=$(openssl rand -hex 32)
+     N8N_CALLER_SECRET=$(openssl rand -hex 32)
+     N8N_ENCRYPTION_KEY=$(openssl rand -hex 32)
+     EOF
+     ```
+     The `$(...)` parts generate random secrets when you run the command. Check with `cat .env.local` that they are filled.
+  4. Quick test (should print a JSON response, not an error):
+     ```bash
+     source .env.local && curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$GEMINI_API_KEY" | head -c 400
+     ```
+
+- [ ] **M05 — 21st.dev MCP for Claude Code**
+  1. Get an API key at https://21st.dev/mcp.
+  2. In the repo root: `npx @21st-dev/cli@latest init --client claude` and follow the prompts.
+  3. Start `claude`, run `/mcp`, confirm the 21st server is listed, then exit.
+
+- [ ] **M06 — Docker running**
+  Start Docker Desktop and keep it running during the whole agent session.
+
+- [ ] **M07 — Mobile target ready**
+  Open an iOS simulator (`open -a Simulator`) or start an Android emulator. `flutter devices` must list it.
+
+---
+
+## Part B — Agent tasks
+
+### Phase 0 — Foundation
+
+- [ ] **T01 — Monorepo scaffold**
+  Depends on: —
+  Do:
+  - Create the folder layout from PROJECT.md §4 (empty folders get a `.gitkeep`).
+  - Root `package.json` with npm workspaces (`apps/console`, `tools/*`, `evals`), `.editorconfig`, `.nvmrc`, MIT `LICENSE`, `SECURITY.md` (how to report a vulnerability), short `README.md` stub.
+  - Extend `.gitignore` (node_modules, .next, build, .dart_tool, coverage, `supabase/.temp`, `supabase/functions/.env`, `automation/n8n/.env`, `*.jks`, `*.keystore`).
+  - `.env.example` files documenting every variable (no values): root, `supabase/functions/.env.example`, `apps/console/.env.example`, `automation/n8n/.env.example`.
+  - `Makefile` with targets `up`, `down`, `reset`, `seed`, `test`, `eval`, `lint`, `env` (the `env` target copies values from `.env.local` into `supabase/functions/.env` and `automation/n8n/.env`).
+  Verify:
+  - `make env` creates both env files without printing secrets.
+  - `git status` shows no env file staged; `gitleaks detect --source . --no-banner` passes.
+
+- [ ] **T02 — Repo health baseline**
+  Depends on: T01
+  Do:
+  - `.pre-commit-config.yaml` with gitleaks; run `pre-commit install`.
+  - `.github/dependabot.yml` for `npm` (root), `pub` (`apps/mobile`), `github-actions`.
+  - `.github/workflows/scorecard.yml` using `ossf/scorecard-action` (publish results, upload SARIF). Pin every action to a full commit SHA (look up the current release SHAs).
+  - `.github/workflows/ci.yml` skeleton with `permissions: contents: read` and jobs that will be filled later (`secrets` with gitleaks, `deps` with OSV-Scanner).
+  - `.github/pull_request_template.md`, `.github/CODEOWNERS`.
+  Verify:
+  - `pre-commit run --all-files` passes.
+  - Workflow YAML is valid (`npx --yes @action-validator/cli .github/workflows/ci.yml` or equivalent).
+
+### Phase 1 — Database
+
+- [ ] **T03 — Supabase init and config**
+  Depends on: T01, M06
+  Do:
+  - `supabase init`; configure `supabase/config.toml`: auth email OTP enabled, MFA TOTP enabled, `report_runs` will be on Realtime, functions `run-report` and `admin` callable with secret key (`verify_jwt = false` only where the function does its own secret check — document why in a comment).
+  - Confirm the Data API exposed schemas are only `public` and `graphql_public` (no `ds_*`).
+  - `supabase start` and record URLs/keys handling in README (never commit keys).
+  Verify:
+  - `supabase start` succeeds; `supabase status` prints a publishable key and a secret key.
+
+- [ ] **T04 — Migration: tenancy and permissions**
+  Depends on: T03
+  Do (PROJECT.md §2, §5):
+  - Enums `org_role`, `project_role`, `llm_data_access`.
+  - Tables `organizations`, `profiles`, `projects`, `project_members`.
+  - Helper functions (security definer, empty search_path): `current_org_id()`, `is_org_admin()`, `project_role(project_id)`, `has_project_role(project_id, min_role)` with order viewer < analyst < project_admin; org owners/admins count as project_admin everywhere in their org.
+  - RLS policies: users see their org, projects they belong to (or all if org admin), memberships of those projects. Writes only through the `admin` function or org admins.
+  - Restrictive `aal2` policy for org-admin-only writes (MFA), following the Supabase MFA guide. Make it switchable through an `app_settings` row `require_admin_mfa` (default `true`); the local demo seed sets it to `false` and README explains how to turn it on. Tests cover both states.
+  Verify:
+  - `supabase db reset` succeeds.
+  - `supabase db lint` (or Studio Advisors → Security) shows no ERROR level issues.
+
+- [ ] **T05 — Migration: data sources and dictionary**
+  Depends on: T04
+  Do: tables `data_sources`, `dataset_tables`, `dataset_columns`, `metrics`, `verified_queries` with RLS (read: any project member; write: project_admin). Private storage bucket `uploads` with policies: path prefix is `project_id`, upload/read only for project admins.
+  Verify: `supabase db reset` succeeds; lint clean.
+
+- [ ] **T06 — Migration: reports**
+  Depends on: T04
+  Do: `reports`, `report_versions`, `report_runs`, `report_schedules`, `report_feedback` with RLS (read: project members; create/refine: analyst+; schedules: owner only; viewers read saved reports only). Add `report_runs` to the `supabase_realtime` publication.
+  Verify: `supabase db reset` succeeds; lint clean.
+
+- [ ] **T07 — Migration: audit log and rate limits**
+  Depends on: T04
+  Do:
+  - `audit_log` (append-only): revoke update/delete from everyone; trigger raising an exception on update/delete; insert only through `log_event(action, entity, entity_id, project_id, details)` (security definer) and from triggers.
+  - Triggers that audit changes on `profiles.org_role`, `project_members`, `data_sources`, `dataset_columns.is_sensitive`, `report_schedules`.
+  - `ai_usage` + `check_rate_limit(user_id, per_minute)` function.
+  - RLS: org admins read all audit rows of their org; project admins read their project's rows; users read their own rows.
+  Verify: `supabase db reset` succeeds; lint clean.
+
+- [ ] **T08 — Migration: project data schemas and reader roles**
+  Depends on: T05
+  Do:
+  - Function `provision_project_schema(project_id)` → creates schema `ds_<short_id>` and NOLOGIN role `ds_<short_id>_reader` with `USAGE` on the schema and default `SELECT` privileges on its tables; revokes everything from `public`, `anon`, `authenticated`.
+  - Grant the role used by Edge Function DB connections the right to `set role` to reader roles (and nothing more on `ds_*`).
+  - Call it automatically when a project is created (trigger).
+  Verify: `supabase db reset` succeeds; manual SQL check that `authenticated` cannot select from a `ds_*` table.
+
+- [ ] **T09 — pgTAP tests for the database**
+  Depends on: T04, T05, T06, T07, T08
+  Do: tests in `supabase/tests/` covering: org isolation; project isolation (member of A cannot read B); role matrix (viewer cannot insert report versions; analyst can); audit log cannot be updated or deleted; `authenticated` cannot read `ds_*`; rate limit function; security definer functions have empty search_path.
+  Verify: `supabase test db` all green.
+
+### Phase 2 — Demo data
+
+- [ ] **T10 — Deterministic dataset generator**
+  Depends on: T01
+  Do: `tools/datagen` (TypeScript, seeded PRNG) generating CSVs into `datasets/neko_parts/` and `datasets/fresh_foods/` exactly as described in PROJECT.md §9, including every planted insight. `datasets/README.md` lists tables, columns, row counts and each planted insight with the question that reveals it. Column names in English snake_case; city, brand and product names realistic Turkish.
+  Verify:
+  - `npm run datagen` produces identical files on two runs (compare checksums).
+  - A small script asserts each planted insight is present in the generated data.
+
+- [ ] **T11 — Seed: org, projects, demo users**
+  Depends on: T09
+  Do:
+  - `supabase/seed.sql`: organization "Neko Demo", projects "Neko Parts" and "Fresh Foods".
+  - `tools/seed/users.ts`: creates the four demo users from PROJECT.md §9 with `DEMO_PASSWORD` through the Auth admin API (secret key from `supabase status`), creates profiles and memberships.
+  - `make seed` runs it (idempotent).
+  Verify: `make reset && make seed` twice without errors; signing in as each user via the Auth API returns a session.
+
+### Phase 3 — Edge Functions
+
+- [ ] **T12 — Shared core**
+  Depends on: T09
+  Do: `supabase/functions/_shared/`: `env.ts` (typed, fails fast), `auth.ts` (user and secret modes using the current Supabase Edge Functions auth pattern), `permissions.ts` (`requireProjectRole`), `errors.ts` (safe error responses, details only in logs), `cors.ts` (console origin only), `audit.ts` (`logEvent`), `rateLimit.ts`, `schemas.ts` (zod: `ReportSpec` and every request/response body, `.strict()`).
+  Verify: `deno check` and `deno test` for `_shared` pass.
+
+- [ ] **T13 — LLM provider layer**
+  Depends on: T12, M04
+  Do: `_shared/llm/`: `LlmProvider` interface (`generateJson(schema, system, messages, model)`), `GeminiProvider` using the official `@google/genai` SDK with structured JSON output (check the current docs for the exact config field names), retries with backoff, timeout, token and latency capture; `MockProvider` returning fixture responses keyed by prompt hash; selection by `LLM_PROVIDER`.
+  Verify: unit tests with `MockProvider`; one live smoke test that runs only when `GEMINI_API_KEY` is set (`deno task test:live`).
+
+- [ ] **T14 — SQL guard**
+  Depends on: T12
+  Do: `_shared/sql-guard.ts` implementing PROJECT.md §7.2 rules 1–4 using a real PostgreSQL parser for Deno/npm (evaluate options, pick one that parses CTEs, window functions and `FILTER`; document the choice). Row cap injection.
+  Tests: an attack corpus of at least 30 cases (multiple statements, DML/DDL, data-modifying CTE, `pg_sleep`, `dblink`, `pg_read_file`, system catalogs, other schemas, comments hiding a second statement, `set_config`, sensitive column for non-admin, unicode tricks) plus 20 valid analytical queries that must pass.
+  Verify: `deno test supabase/functions/_shared/sql-guard.test.ts` green.
+
+- [ ] **T15 — Query executor**
+  Depends on: T08, T14
+  Do: `_shared/executor.ts`: internal mode connects with `SUPABASE_DB_URL`, opens a read-only transaction, `set local role ds_<id>_reader`, `set local statement_timeout`, `set local search_path`, runs the guarded SQL, always rolls back; returns columns, rows (capped), row count, duration. External mode: same against an external PostgreSQL URL loaded from Vault. Parallel execution helper for blocks.
+  Verify: integration test against the local DB: a valid query returns rows; a write attempt fails even if it bypassed the guard; a slow query times out.
+
+- [ ] **T16 — `ingest-file` and demo dataset load**
+  Depends on: T15, T10, T11
+  Do: function `ingest-file` (project_admin only): reads a CSV from Storage, infers column types, creates a table in the project schema, bulk loads rows, fills `dataset_tables`/`dataset_columns`, audits. `make seed` uploads and ingests both demo datasets into their projects.
+  Verify: after `make reset && make seed`, both projects have their tables with correct row counts.
+
+- [ ] **T17 — `connect-source` (external PostgreSQL)**
+  Depends on: T15
+  Do: project_admin provides a connection URL; the function verifies the user cannot write (attempt in a rolled-back transaction must fail, or check privileges), stores the URL in Vault, creates the `data_sources` row, lists tables into the dictionary, audits. Never returns the URL back to clients.
+  Verify: integration test using a local read-only role on the Supabase DB as the "external" database; a read-write URL is rejected.
+
+- [ ] **T18 — `profile-source` (AI data dictionary)**
+  Depends on: T13, T16
+  Do: PROJECT.md §6.4. Stats from SQL; descriptions, semantic types, sensitive-column suggestions, metric suggestions and 10 starter questions from the fast model (structured output). Saved as drafts (`approved = false`). `make seed` runs profiling and auto-approves for demo projects only.
+  Verify: with `LLM_PROVIDER=mock` the function stores a complete dictionary; with Gemini (if key present) the demo dictionaries look sensible (spot-check 5 columns, write the result in the task note).
+
+- [ ] **T19 — `report-agent`: create**
+  Depends on: T13, T15, T18
+  Do: PROJECT.md §6.2 end to end: context building, plan, clarification path, guard, parallel execution, self-repair (≤2 per block), narration per `llm_data_access` mode, suggestions, persistence, audit, live `steps` updates on `report_runs`. Response returns the report id, version and run id immediately after persistence; clients follow progress through Realtime.
+  Verify:
+  - Deno tests with `MockProvider`: happy path, clarification, repair success, repair exhausted, viewer forbidden, sensitive column hidden for analyst.
+  - Live check (if key present): three questions from `datasets/README.md` produce valid reports; note them in the task.
+
+- [ ] **T20 — `report-agent`: refine, block refine, revert**
+  Depends on: T19
+  Do: PROJECT.md §6.3. Actions `refine` (whole report), `refine_block`, `revert` (creates a new version copying an old spec), `answer_clarification`. Re-run only changed blocks. Every version gets a one-line `change_summary`.
+  Verify: tests for each action with `MockProvider`; version numbers increase; unchanged blocks are not re-executed.
+
+- [ ] **T21 — `run-report`, schedules and `export-report`**
+  Depends on: T19
+  Do:
+  - `run-report`: rerun a saved version with fresh data; user mode (viewer+) or secret mode (n8n) with `owner_id` impersonation limited to the schedule owner's permissions.
+  - RPC `due_schedules()` (secret only) and `mark_schedule_sent(id)`.
+  - `export-report`: CSV of a run's table/chart block results, row cap, audited.
+  Verify: tests for permissions (viewer can rerun, cannot refine), secret mode rejects a wrong secret, export writes an audit row.
+
+- [ ] **T22 — `admin` function**
+  Depends on: T12
+  Do: invite user by email (Auth admin API), set org role, grant/revoke project role, deactivate user. Org admin only (MFA `aal2` enforced for role changes). Everything audited.
+  Verify: tests for each action and for non-admin rejection.
+
+- [ ] **T23 — Function integration suite**
+  Depends on: T16–T22
+  Do: `supabase/functions/tests/integration.test.ts` running against `supabase functions serve` with `LLM_PROVIDER=mock`: sign in as each demo user and exercise the permission matrix across all functions.
+  Verify: `make test` includes it and is green.
+
+### Phase 4 — Evals
+
+- [ ] **T24 — NL→SQL eval suite**
+  Depends on: T19
+  Do: `evals/` with 20 golden questions per demo project (Turkish, varied difficulty: filters, time comparisons, top-N, ratios, window functions) and the expected SQL. Runner calls the planning step, executes generated and expected SQL, compares result sets (order-insensitive where appropriate, numeric tolerance), and writes `evals/report.md` (accuracy, latency, failures with diffs). `make eval`.
+  Verify: runner works with `MockProvider` fixtures; with Gemini (if key present) record the accuracy in the task note. Target ≥ 80%; if lower, improve prompts/context and note what changed.
+
+### Phase 5 — Console (Next.js)
+
+- [ ] **T25 — Console scaffold, auth and design system**
+  Depends on: T11
+  Do: Next.js (App Router, TypeScript strict) in `apps/console`; Tailwind + shadcn/ui; `design/tokens.json` + generator script producing CSS variables (light/dark) and the Dart theme file for mobile; `@supabase/ssr` auth (email OTP + password for demo users), middleware-protected routes, MFA enrolment/challenge screen for admins; app shell with sidebar (Ask, Reports, Data, Members, Audit) and project switcher; Turkish l10n file; security headers and CSP in `next.config`.
+  Use the 21st MCP to choose the shell, sidebar and sign-in components.
+  Verify: `npm run lint && npm run build` in `apps/console`; sign in as each demo user works; sidebar items hidden according to role.
+
+- [ ] **T26 — Ask and report view**
+  Depends on: T25, T19
+  Do: Ask page (prompt box, optional Web Speech API voice button, AI starter questions for the project). Report page: live step timeline via Realtime; KPI cards (count-up), charts (Recharts per `chart` type), sortable data table (TanStack), narrative, assumptions, "What the AI did" drawer (intent, SQL with syntax highlight, rows, duration, repairs), suggestion chips, clarification UI with options. Loading/empty/error states.
+  Verify: vitest for the block renderer with fixture specs; manual check noted in the task (ask 3 questions as analyst).
+
+- [ ] **T27 — Refinement UX**
+  Depends on: T26, T20
+  Do: refine input on the report, per-block refine menu, assumption "Not right" action, version timeline with change summaries, compare two versions side by side, revert, save, rate (thumbs + comment); project admins can promote a positively rated report's queries to verified queries.
+  Verify: vitest for timeline/compare logic; manual check of v1→v2→v3→revert noted in the task.
+
+- [ ] **T28 — Reports library, schedules, exports**
+  Depends on: T27, T21
+  Do: library per project (search, owner filter, last run), rerun, schedule dialog (daily/weekly, time, Europe/Istanbul), CSV export, print stylesheet for PDF via browser print.
+  Verify: viewer sees library and can rerun/export but has no ask/refine controls.
+
+- [ ] **T29 — Data sources and dictionary**
+  Depends on: T25, T16, T17, T18
+  Do: data source list; CSV upload with progress; PostgreSQL connect form; profiling progress; dictionary editor (table/column descriptions, semantic type, sensitive flag, enable/disable table, approve); metrics glossary editor; verified queries list.
+  Verify: project admin can upload a small CSV and ask a question about it end to end (note the result).
+
+- [ ] **T30 — Members and permissions**
+  Depends on: T25, T22
+  Do: org members table (invite, org role, deactivate), project role matrix (users × projects), confirmation dialogs for privilege changes.
+  Verify: changes appear in the audit log; non-admins cannot open the page.
+
+- [ ] **T31 — Audit and activity**
+  Depends on: T25, T07
+  Do: audit log page (filters: user, project, action, date range; detail drawer showing JSON details and SQL), per-user activity view (reports created/run/refined/exported/received), CSV export of filtered audit rows (audited).
+  Verify: every action from T26–T30 appears with the right actor and project.
+
+### Phase 6 — Mobile (Flutter)
+
+- [ ] **T32 — Mobile scaffold**
+  Depends on: T11, T25 (for the generated Dart theme)
+  Do: `flutter create` in `apps/mobile` (org `com.yavuzsoylu`, project `neko_insight`, platforms ios/android); packages via `flutter pub add`: `supabase_flutter` (2.x, initialize with `publishableKey`), `flutter_riverpod`, `go_router`, `fl_chart`, `speech_to_text`, `pdf`, `printing`, `intl`, `flutter_localizations`; generated theme from tokens; Turkish ARB; sign in (OTP + demo password); project picker; config via `--dart-define` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`). iOS/Android permission strings for microphone and speech recognition.
+  Verify: `flutter analyze` clean; `flutter test` green; app builds for the simulator (`flutter build ios --simulator` or `flutter build apk --debug`).
+
+- [ ] **T33 — Ask screen**
+  Depends on: T32, T19
+  Do: text input, microphone button with on-device speech-to-text (`tr_TR`), starter questions, live step timeline via Realtime.
+  Verify: widget tests for the timeline states.
+
+- [ ] **T34 — Report screen and refinement**
+  Depends on: T33, T20
+  Do: renderer for KPI/chart/table/narrative/assumptions using the same `ReportSpec`; "What the AI did" bottom sheet; suggestion chips; refine by text or voice; version switcher with change summaries; clarification options.
+  Verify: widget tests rendering fixture specs (one per block type) and the refine flow with a fake repository.
+
+- [ ] **T35 — Library, history, PDF share**
+  Depends on: T34, T21
+  Do: saved reports, my history (runs I triggered), rerun, PDF export/share of a report.
+  Verify: widget tests; manual run on the simulator noted in the task.
+
+### Phase 7 — Automation
+
+- [ ] **T36 — n8n and Mailpit stack**
+  Depends on: T01, M06
+  Do: `automation/n8n/docker-compose.yml` with n8n (official image, persistent volume, `Europe/Istanbul`, `N8N_ENCRYPTION_KEY` from env) and Mailpit (SMTP + web UI); `host.docker.internal` mapping; `make up` starts both. Script `automation/n8n/scripts/vault-secrets.sql` (run once by `make env-db`) storing the n8n webhook URL and token in Vault; migration with the `security definer` trigger function that posts sensitive audit events to n8n via `pg_net` (minimal payload, token header).
+  Verify: `docker compose ps` healthy; Mailpit UI reachable; inserting a sensitive audit event produces a row in `net._http_response` (n8n may answer 404 until T37).
+
+- [ ] **T37 — n8n workflows**
+  Depends on: T36, T21
+  Do: create WF-01, WF-02, WF-03 (PROJECT.md §3.3) as JSON in `automation/n8n/workflows/`; webhook nodes use Header Auth; Supabase calls use the secret key; email nodes use an SMTP credential named `Mailpit SMTP` (created manually in M08). Import with `docker exec -u node <container> n8n import:workflow --separate --input=/workflows` via `make n8n-import`. Document activation in README.
+  Verify: after M08, trigger WF-01 manually and see the email in Mailpit; mark `[!]` with "needs M08" until then.
+
+### Phase 8 — Hardening and delivery
+
+- [ ] **T38 — Security pass and threat model**
+  Depends on: T23, T31
+  Do: `docs/SECURITY_MODEL.md` (assets, actors, threats, controls, residual risks, mapping to tests); run Supabase security advisors and fix every ERROR and WARN that applies; verify CSP; verify no secret in client bundles (`grep` the built console and mobile outputs for `sb_secret`, `GEMINI`); check rate limits; run `gitleaks` and `osv-scanner -r .` and fix findings.
+  Verify: all of the above clean; results summarized in the task note.
+
+- [ ] **T39 — CI complete**
+  Depends on: T38, T24, T35
+  Do: `ci.yml` jobs: `db` (supabase start + `supabase test db`), `functions` (deno check/test with mock LLM), `console` (lint, vitest, build), `mobile` (flutter analyze, test), `deps` (OSV-Scanner), `secrets` (gitleaks), `evals` (only when the `GEMINI_API_KEY` repository secret exists; uploads `evals/report.md` as an artifact). All actions pinned to SHAs; least-privilege permissions per job.
+  Verify: push and confirm the workflow passes on GitHub (`gh run watch`).
+
+- [ ] **T40 — README and demo guide**
+  Depends on: T39
+  Do: `README.md` with one-paragraph pitch, Scorecard and CI badges, Mermaid architecture, 10-minute quickstart (`make up`, `make env`, `make reset`, `make seed`, run console and mobile), demo users table, screenshots placeholders, security summary, repo health section, eval results. `docs/DEMO.md` with the 5-minute script from PROJECT.md §11 and 15 ready-to-paste example questions per project.
+  Verify: follow the quickstart from a clean clone in a temp folder; it works end to end (note any fix).
+
+- [ ] **T41 — Final end-to-end check**
+  Depends on: T40
+  Do: run the full demo script; fix every issue found; final `make test`; tidy `TASKS.md`; print the final summary (done, blocked, manual steps left).
+  Verify: all tests green; every Part B task is `[x]` or `[!]` with a reason.
+
+---
+
+## Part C — Manual steps (human, during or after the run)
+
+- [ ] **M08 — n8n owner account and SMTP credential** (when the agent reaches T37)
+  1. Open http://localhost:5678 and create the owner account.
+  2. Credentials → New → SMTP. Name: `Mailpit SMTP`. Host: `mailpit`, port `1025`, no SSL, no auth.
+  3. Run `make n8n-import`, open each workflow, select the credential if asked, activate WF-01, WF-02, WF-03.
+  4. Tell the agent "M08 done" (or restart it with the kickoff message) so it can finish T37.
+
+- [ ] **M09 — GitHub settings**
+  1. Settings → Code security: enable Dependabot alerts and security updates, secret scanning.
+  2. Settings → Branches: protect `main` (require PR and the CI checks to pass).
+  3. Optional: add `GEMINI_API_KEY` as a repository secret so CI runs evals.
+
+- [ ] **M10 — Final review and demo rehearsal**
+  1. Follow `docs/DEMO.md` once end to end on your Mac.
+  2. Record a 2–3 minute screen video as a backup for the interview.
+  3. Check `evals/report.md` and the Scorecard result.
