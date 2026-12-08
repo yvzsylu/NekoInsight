@@ -153,7 +153,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify: `supabase db reset` succeeds; lint clean.
   Done: 2026-12-09 — `can_read_report()` (saved: any member; drafts: owner analyst+ and project admins) drives reports/versions/runs RLS and Realtime. Runs are written only by functions. Schedules compute `next_run_at` in a trigger via `schedule_next_run()` (checked: weekly Mon 08:30 Istanbul after Wed 2026-12-09 → 2026-12-14 05:30 UTC). Reset, lint and advisors clean.
 
-- [ ] **T07 — Migration: audit log and rate limits**
+- [x] **T07 — Migration: audit log and rate limits**
   Depends on: T04
   Do:
   - `audit_log` (append-only): revoke update/delete from everyone; trigger raising an exception on update/delete; insert only through `log_event(action, entity, entity_id, project_id, details)` (security definer) and from triggers.
@@ -161,6 +161,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - `ai_usage` + `check_rate_limit(user_id, per_minute)` function.
   - RLS: org admins read all audit rows of their org; project admins read their project's rows; users read their own rows.
   Verify: `supabase db reset` succeeds; lint clean.
+  Done: 2026-12-09 — append-only by trigger (update/delete/truncate) and revoked privileges, also for service_role. `log_event` is executable by service_role only (clients cannot forge events that would trigger WF-03 alerts). Triggers write before/after values with the actor. `check_rate_limit(user, per_minute, project?, project_daily_cap?)` (service_role only) counts per minute and enforces an optional per-project daily cap (Istanbul day); rejected calls are not counted. Smoke-tested in a rolled-back transaction; pgTAP coverage follows in T09. Reset, lint and advisors clean.
 
 - [ ] **T08 — Migration: project data schemas and reader roles**
   Depends on: T05
