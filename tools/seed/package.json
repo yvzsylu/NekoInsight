@@ -7,13 +7,15 @@
     "seed": "node src/main.ts",
     "verify-logins": "node src/verify-logins.ts",
     "test": "node --test test/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify": "node src/verify-logins.ts && node src/verify-datasets.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "postgres": "^4.2.0"
   }
 }

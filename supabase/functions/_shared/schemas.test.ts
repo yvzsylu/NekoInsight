@@ -33,7 +33,10 @@ Deno.test('a spec needs blocks unless it asks for clarification', () => {
 
 Deno.test('report agent actions are a closed set', () => {
   const projectId = dataSourceId;
-  assertEquals(ReportAgentRequest.safeParse({ action: 'create', projectId, question: 'Satışlar nasıl?' }).success, true);
+  assertEquals(
+    ReportAgentRequest.safeParse({ action: 'create', projectId, question: 'Satışlar nasıl?' }).success,
+    true,
+  );
   assertEquals(ReportAgentRequest.safeParse({ action: 'drop', projectId }).success, false);
   assertEquals(ReportAgentRequest.safeParse({ action: 'create', projectId, question: 'x' }).success, false);
 });

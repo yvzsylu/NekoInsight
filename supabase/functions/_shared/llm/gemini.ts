@@ -94,7 +94,8 @@ export class GeminiProvider implements LlmProvider {
         });
       } catch (error) {
         const status = error instanceof ApiError ? error.status : undefined;
-        const timedOut = error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError');
+        const timedOut = error instanceof DOMException &&
+          (error.name === 'TimeoutError' || error.name === 'AbortError');
         const retryable = timedOut || isRetryableStatus(status) || (status === undefined && error instanceof TypeError);
         if (!retryable || attempt === this.#retry.maxAttempts) {
           const reason = timedOut ? 'timeout' : status ? `HTTP ${status}` : 'network error';
@@ -107,7 +108,13 @@ export class GeminiProvider implements LlmProvider {
       usage = addUsage(usage, usageOf(response.usageMetadata));
       const parsed = parseModelJson(request.schema, response.text);
       if (parsed.ok) {
-        return { data: parsed.data, model, usage, latencyMs: Math.round(performance.now() - started), attempts: attempt };
+        return {
+          data: parsed.data,
+          model,
+          usage,
+          latencyMs: Math.round(performance.now() - started),
+          attempts: attempt,
+        };
       }
       lastIssues = parsed.issues;
       if (response.text) messages.push({ role: 'model', text: response.text });

@@ -12,7 +12,12 @@ const smart = Deno.env.get('GEMINI_MODEL_SMART');
 const fast = Deno.env.get('GEMINI_MODEL_FAST');
 const ignore = !key || !smart || !fast;
 
-const env = () => ({ LLM_PROVIDER: 'gemini' as const, GEMINI_API_KEY: key, GEMINI_MODEL_SMART: smart, GEMINI_MODEL_FAST: fast });
+const env = () => ({
+  LLM_PROVIDER: 'gemini' as const,
+  GEMINI_API_KEY: key,
+  GEMINI_MODEL_SMART: smart,
+  GEMINI_MODEL_FAST: fast,
+});
 
 Deno.test({ name: 'live: fast model returns schema-valid JSON', ignore, sanitizeResources: false }, async () => {
   const Capital = z.strictObject({ city: z.string(), country: z.string() });
@@ -41,5 +46,7 @@ Deno.test({ name: 'live: smart model fills a ReportSpec', ignore, sanitizeResour
     model: 'smart',
   });
   assert(result.data.blocks.length >= 1);
-  console.log(`smart: ${result.model} ${result.latencyMs} ms, ${result.usage.totalTokens} tokens, attempts ${result.attempts}`);
+  console.log(
+    `smart: ${result.model} ${result.latencyMs} ms, ${result.usage.totalTokens} tokens, attempts ${result.attempts}`,
+  );
 });

@@ -129,7 +129,12 @@ export const IngestFileRequest = z.strictObject({
   /** Storage path inside the `uploads` bucket: `<projectId>/<file>.csv` */
   path: z.string().min(3).max(300).regex(/^[0-9a-f-]{36}\/[\w.\- ]+\.csv$/i, 'must be <projectId>/<name>.csv'),
   dataSourceName: z.string().trim().min(1).max(200),
-  tableName: z.string().regex(/^[a-z][a-z0-9_]{0,62}$/, 'snake_case table name'),
+  tableName: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]{0,62}$/, 'snake_case table name')
+    .refine((name) => !name.startsWith('pg_') && name !== 'nekoinsight_q', 'reserved table name'),
+  /** Overwrite an existing table of the same data source. */
+  replace: z.boolean().default(false),
 });
 export type IngestFileRequest = z.infer<typeof IngestFileRequest>;
 

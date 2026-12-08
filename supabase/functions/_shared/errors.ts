@@ -66,7 +66,10 @@ export function errorResponse(error: unknown, requestId: string): Response {
   }
   if (error instanceof z.ZodError) {
     const issues = error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }));
-    const body: ErrorBody = { error: { code: 'bad_request', message: 'Invalid request', details: { issues } }, requestId };
+    const body: ErrorBody = {
+      error: { code: 'bad_request', message: 'Invalid request', details: { issues } },
+      requestId,
+    };
     return jsonResponse(body, 400);
   }
   logError(requestId, error);

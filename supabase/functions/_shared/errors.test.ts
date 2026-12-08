@@ -5,7 +5,10 @@ import { AppError, errorResponse } from './errors.ts';
 Deno.test('AppError keeps its public message and status', async () => {
   const res = errorResponse(new AppError('forbidden', 'Requires analyst role'), 'req-1');
   assertEquals(res.status, 403);
-  assertEquals(await res.json(), { error: { code: 'forbidden', message: 'Requires analyst role' }, requestId: 'req-1' });
+  assertEquals(await res.json(), {
+    error: { code: 'forbidden', message: 'Requires analyst role' },
+    requestId: 'req-1',
+  });
 });
 
 Deno.test('zod errors become 400 with paths, not values', async () => {

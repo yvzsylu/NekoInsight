@@ -3,7 +3,9 @@ import { parseModelJson } from './parse.ts';
 import { LlmOutputError, type LlmProvider, type LlmRequest, type LlmResult } from './types.ts';
 
 /** Deterministic key for a request: `<name>:<sha256 of fixtureKey or full prompt>` (first 16 hex chars). */
-export async function fixtureKeyOf(request: Pick<LlmRequest<z.ZodType>, 'name' | 'system' | 'messages' | 'fixtureKey'>) {
+export async function fixtureKeyOf(
+  request: Pick<LlmRequest<z.ZodType>, 'name' | 'system' | 'messages' | 'fixtureKey'>,
+) {
   const input = request.fixtureKey ??
     [request.system, ...request.messages.map((m) => `${m.role}: ${m.text}`)].join('\n---\n');
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
@@ -45,7 +47,9 @@ export class MockProvider implements LlmProvider {
     const parsed = parseModelJson(request.schema, JSON.stringify(raw));
     if (!parsed.ok) throw new LlmOutputError(request.name, parsed.issues);
     const text = JSON.stringify(raw);
-    const inputTokens = Math.ceil((request.system.length + request.messages.reduce((n, m) => n + m.text.length, 0)) / 4);
+    const inputTokens = Math.ceil(
+      (request.system.length + request.messages.reduce((n, m) => n + m.text.length, 0)) / 4,
+    );
     const outputTokens = Math.ceil(text.length / 4);
     return {
       data: parsed.data,

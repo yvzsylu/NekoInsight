@@ -32,7 +32,12 @@ function scripted(steps: Array<string | Error>): { fn: GenerateContentFn; seen: 
 }
 
 const gemini = (fn: GenerateContentFn) =>
-  new GeminiProvider({ apiKey: 'test', models: { smart: 'model-smart', fast: 'model-fast' }, generateContent: fn, retry: noSleep });
+  new GeminiProvider({
+    apiKey: 'test',
+    models: { smart: 'model-smart', fast: 'model-fast' },
+    generateContent: fn,
+    retry: noSleep,
+  });
 
 Deno.test('gemini: structured output config, model tier and token capture', async () => {
   const { fn, seen } = scripted(['{"answer":"ok","count":3}']);
@@ -159,7 +164,12 @@ Deno.test('mock: responder fallback, missing fixture and invalid fixture', async
 
 Deno.test('createProvider selects by LLM_PROVIDER and requires Gemini settings', () => {
   assertEquals(createProvider({ LLM_PROVIDER: 'mock' }) instanceof MockProvider, true);
-  const gem = createProvider({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', GEMINI_MODEL_SMART: 's', GEMINI_MODEL_FAST: 'f' });
+  const gem = createProvider({
+    LLM_PROVIDER: 'gemini',
+    GEMINI_API_KEY: 'k',
+    GEMINI_MODEL_SMART: 's',
+    GEMINI_MODEL_FAST: 'f',
+  });
   assertEquals(gem instanceof GeminiProvider, true);
   let threw = false;
   try {

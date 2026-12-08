@@ -1,6 +1,6 @@
 import type { Env } from '../env.ts';
 import { GeminiProvider } from './gemini.ts';
-import { MockProvider, type MockOptions } from './mock.ts';
+import { type MockOptions, MockProvider } from './mock.ts';
 import type { LlmProvider } from './types.ts';
 
 export * from './types.ts';

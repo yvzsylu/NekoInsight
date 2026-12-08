@@ -21,5 +21,7 @@ export function parseModelJson<T extends z.ZodType>(schema: T, text: string | un
 
 /** Follow-up turn asking the model to fix its previous output. */
 export function correctionMessage(issues: string[]): string {
-  return `Your previous JSON did not match the required schema:\n- ${issues.join('\n- ')}\nReturn the corrected JSON only.`;
+  return `Your previous JSON did not match the required schema:\n- ${
+    issues.join('\n- ')
+  }\nReturn the corrected JSON only.`;
 }

@@ -88,7 +88,9 @@ class Rollback {
 }
 
 function toQueryError(error: unknown): unknown {
-  if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error instanceof Error) {
+  if (
+    error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error instanceof Error
+  ) {
     const timedOut = error.code === '57014';
     const message = timedOut ? 'query exceeded the time limit' : error.message;
     return new QueryError(message, error.code, timedOut);
@@ -116,7 +118,9 @@ export async function runReadOnly(pool: Sql, options: RunOptions & { role?: stri
       const columns = result.columns ?? [];
       const rows = Array.from(result).slice(0, cap).map((row) => {
         const out: Record<string, unknown> = {};
-        for (const column of columns) out[column.name] = normalizeValue(column.type, (row as Record<string, unknown>)[column.name]);
+        for (const column of columns) {
+          out[column.name] = normalizeValue(column.type, (row as Record<string, unknown>)[column.name]);
+        }
         return out;
       });
       throw new Rollback({
@@ -138,7 +142,13 @@ let internalPool: Sql | undefined;
 
 /** Pool on SUPABASE_DB_URL (one per isolate). */
 export function getInternalPool(dbUrl: string): Sql {
-  internalPool ??= postgres(dbUrl, { max: 4, idle_timeout: 20, connect_timeout: 10, prepare: false, onnotice: () => {} });
+  internalPool ??= postgres(dbUrl, {
+    max: 4,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    prepare: false,
+    onnotice: () => {},
+  });
   return internalPool;
 }
 
@@ -163,7 +173,13 @@ export async function loadVaultSecret(dbUrl: string, name: string): Promise<stri
 
 /** External PostgreSQL: credentials are a read-only user (checked by connect-source); same transaction rules. */
 export async function executeExternal(connectionUrl: string, options: RunOptions): Promise<QueryResult> {
-  const pool = postgres(connectionUrl, { max: 1, idle_timeout: 5, connect_timeout: 10, prepare: false, onnotice: () => {} });
+  const pool = postgres(connectionUrl, {
+    max: 1,
+    idle_timeout: 5,
+    connect_timeout: 10,
+    prepare: false,
+    onnotice: () => {},
+  });
   try {
     return await runReadOnly(pool, options);
   } finally {
@@ -174,7 +190,11 @@ export async function executeExternal(connectionUrl: string, options: RunOptions
 export type Settled<R> = { ok: true; value: R } | { ok: false; error: unknown };
 
 /** Runs `fn` over items with bounded concurrency; results keep input order and never reject. */
-export async function runAll<T, R>(items: T[], fn: (item: T, index: number) => Promise<R>, concurrency = 3): Promise<Settled<R>[]> {
+export async function runAll<T, R>(
+  items: T[],
+  fn: (item: T, index: number) => Promise<R>,
+  concurrency = 3,
+): Promise<Settled<R>[]> {
   const results: Settled<R>[] = new Array(items.length);
   let next = 0;
   const worker = async () => {

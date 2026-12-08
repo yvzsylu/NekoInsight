@@ -14,7 +14,8 @@ env: ## Copy values from .env.local into the per-runtime env files
 	@scripts/sync-env.sh
 
 up: env ## Start Supabase, Edge Functions (background), n8n and Mailpit
-	supabase start
+	@supabase start >/dev/null
+	@supabase status -o env | grep -E '^(API_URL|STUDIO_URL|MAILPIT_URL)=' | tr -d '"'
 	@mkdir -p .tmp
 	@if [ -f $(FUNCTIONS_PID) ] && kill -0 $$(cat $(FUNCTIONS_PID)) 2>/dev/null; then \
 		echo "functions already running (pid $$(cat $(FUNCTIONS_PID)))"; \

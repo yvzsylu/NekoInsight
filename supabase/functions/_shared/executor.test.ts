@@ -1,6 +1,14 @@
 import { assert, assertEquals, assertRejects } from 'jsr:@std/assert@1';
 import { postgres } from './deps.ts';
-import { closeInternalPool, executeInternal, getInternalPool, normalizeValue, QueryError, readerRoleFor, runAll } from './executor.ts';
+import {
+  closeInternalPool,
+  executeInternal,
+  getInternalPool,
+  normalizeValue,
+  QueryError,
+  readerRoleFor,
+  runAll,
+} from './executor.ts';
 import { guardSql } from './sql-guard.ts';
 
 Deno.test('reader role is derived only from a valid project schema', () => {
@@ -64,7 +72,10 @@ Deno.test({ name: 'executor (local db)', ...integration }, async (t) => {
   const guardCtx = { schema, tables: [{ name: table, sensitiveColumns: [] }], canSeeSensitive: false, rowCap: 10 };
   try {
     await t.step('a guarded query returns typed, capped rows', async () => {
-      const guarded = await guardSql(`select region, sum(amount) as total, min(day) as first_day from ${table} group by region order by region`, guardCtx);
+      const guarded = await guardSql(
+        `select region, sum(amount) as total, min(day) as first_day from ${table} group by region order by region`,
+        guardCtx,
+      );
       assert(guarded.ok);
       const result = await executeInternal(dbUrl!, options(guarded.sql, { rowCap: 10 }));
       assertEquals(result.columns, [
@@ -106,7 +117,10 @@ Deno.test({ name: 'executor (local db)', ...integration }, async (t) => {
     });
 
     await t.step('the reader role cannot read outside its schema', async () => {
-      const error = await assertRejects(() => executeInternal(dbUrl!, options('select id from public.profiles')), QueryError);
+      const error = await assertRejects(
+        () => executeInternal(dbUrl!, options('select id from public.profiles')),
+        QueryError,
+      );
       assertEquals(error.code, '42501');
       const other = await assertRejects(
         () => executeInternal(dbUrl!, options('select 1 from ds_a1b2c3d40002.anything')),
@@ -117,7 +131,8 @@ Deno.test({ name: 'executor (local db)', ...integration }, async (t) => {
 
     await t.step('role and settings do not leak past the transaction', async () => {
       const pool = getInternalPool(dbUrl!);
-      const probe = 'select current_user as u, current_setting(\'statement_timeout\') as t, current_setting(\'search_path\') as p';
+      const probe =
+        "select current_user as u, current_setting('statement_timeout') as t, current_setting('search_path') as p";
       const [before] = await pool.unsafe(probe);
       await executeInternal(dbUrl!, options(`select 1 as x`, { timeoutMs: 1234 }));
       const [after] = await pool.unsafe(probe);

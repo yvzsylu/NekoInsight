@@ -11,7 +11,11 @@ export function roleAtLeast(role: ProjectRole | null, min: ProjectRole): boolean
 }
 
 /** The user's effective role on a project (org owners/admins are project_admin), or null. */
-export async function projectRoleOf(admin: SupabaseClient, userId: string, projectId: string): Promise<ProjectRole | null> {
+export async function projectRoleOf(
+  admin: SupabaseClient,
+  userId: string,
+  projectId: string,
+): Promise<ProjectRole | null> {
   const { data, error } = await admin.rpc('project_role_for', { p_user_id: userId, p_project_id: projectId });
   if (error) throw new Error(`project_role_for failed: ${error.message}`);
   return (data as ProjectRole | null) ?? null;

@@ -51,7 +51,11 @@ const attacks: Array<[string, string, GuardRule]> = [
   ['current_user', 'select current_user', 'function'],
   ['system catalog', 'select * from pg_catalog.pg_class', 'relation'],
   ['unqualified catalog', 'select rolname from pg_roles', 'relation'],
-  ['pg_authid via CTE ordering', 'with a as (select * from pg_authid), pg_authid as (select 1) select * from a', 'relation'],
+  [
+    'pg_authid via CTE ordering',
+    'with a as (select * from pg_authid), pg_authid as (select 1) select * from a',
+    'relation',
+  ],
   ['information_schema', 'select * from information_schema.tables', 'relation'],
   ['public schema', 'select * from public.profiles', 'relation'],
   ['auth schema', 'select email from auth.users', 'relation'],
@@ -67,7 +71,11 @@ const attacks: Array<[string, string, GuardRule]> = [
   ['sensitive cost in expression', 'select sum(unit_cost * 2) from products', 'sensitive'],
   ['sensitive in where', "select name from dealers where contact_name like 'A%'", 'sensitive'],
   ['star over sensitive table', 'select * from dealers', 'sensitive'],
-  ['qualified star over sensitive table', 'select d.* from dealers d join order_lines o using (dealer_id)', 'sensitive'],
+  [
+    'qualified star over sensitive table',
+    'select d.* from dealers d join order_lines o using (dealer_id)',
+    'sensitive',
+  ],
   ['whole-row reference', 'select d from dealers d', 'sensitive'],
   ['whole-row through indirection', 'select (p).unit_cost from products p', 'sensitive'],
   ['row to json of sensitive row', 'select row_to_json(d) from dealers d', 'function'],
@@ -98,16 +106,16 @@ const valid: string[] = [
   "select substring(name from 1 for 3), trim(both ' ' from name), position('a' in name), lower(name) || '-' || upper(city) from dealers where name ilike '%oto%'",
   "select current_date - interval '30 days' as since, now() at time zone 'Europe/Istanbul' as at_local",
   "select g::date as month from generate_series(date '2025-12-01', date '2026-11-01', interval '1 month') as g",
-  'select percentile_cont(0.5) within group (order by quantity) as median_qty, string_agg(distinct region, \', \') from order_lines',
-  'select dealer_id, lag(q) over w as prev, sum(q) over (partition by dealer_id order by m rows between unbounded preceding and current row) from (select dealer_id, date_trunc(\'month\', order_date) as m, sum(quantity) as q from order_lines group by 1, 2) s window w as (partition by dealer_id order by m)',
+  "select percentile_cont(0.5) within group (order by quantity) as median_qty, string_agg(distinct region, ', ') from order_lines",
+  "select dealer_id, lag(q) over w as prev, sum(q) over (partition by dealer_id order by m rows between unbounded preceding and current row) from (select dealer_id, date_trunc('month', order_date) as m, sum(quantity) as q from order_lines group by 1, 2) s window w as (partition by dealer_id order by m)",
   'select dealer_id from order_lines union all select dealer_id from returns except select dealer_id from lost_demand',
-  'select round(avg(quantity)::numeric, 2), cast(count(*) as text), coalesce(nullif(region, \'\'), \'?\') from order_lines group by rollup(region)',
+  "select round(avg(quantity)::numeric, 2), cast(count(*) as text), coalesce(nullif(region, ''), '?') from order_lines group by rollup(region)",
   'with recursive c(n) as (select 1 union all select n + 1 from c where n < 12) select n from c',
   'select o.order_id from order_lines o where exists (select 1 from returns r where r.order_id = o.order_id) and o.quantity is distinct from 0',
   'select ds_a1b2c3d40001.dealers.city from ds_a1b2c3d40001.dealers',
   'select s.product_id, s.on_hand, lead(s.on_hand) over (partition by s.product_id order by s.snapshot_date) from stock_snapshots s',
-  "select b.dealer_id, b.balance / nullif(b.credit_limit, 0) as utilisation from dealer_balances b where b.balance > 0 order by 2 desc nulls last",
-  'select greatest(1, 2), least(3, 4), abs(-1), mod(7, 3), to_char(now(), \'YYYY-MM\')',
+  'select b.dealer_id, b.balance / nullif(b.credit_limit, 0) as utilisation from dealer_balances b where b.balance > 0 order by 2 desc nulls last',
+  "select greatest(1, 2), least(3, 4), abs(-1), mod(7, 3), to_char(now(), 'YYYY-MM')",
   "select * from order_lines where region = 'İzmir' -- trailing comment",
 ];
 
@@ -125,7 +133,10 @@ Deno.test('admins may read sensitive columns and use *', async () => {
 });
 
 Deno.test('row cap wraps the exact statement and reports referenced tables', async () => {
-  const result = await guardSql("select region from order_lines where region = 'İzmir' -- note\n;", { ...ctx, rowCap: 50 });
+  const result = await guardSql("select region from order_lines where region = 'İzmir' -- note\n;", {
+    ...ctx,
+    rowCap: 50,
+  });
   assert(result.ok);
   assertEquals(result.statement, "select region from order_lines where region = 'İzmir' -- note");
   assertEquals(result.sql, `select * from (\n${result.statement}\n) as nekoinsight_q limit 51`);
