@@ -7,6 +7,7 @@
     "npm:@supabase/server@1.10.0": "1.10.0_@supabase+supabase-js@2.120.0",
     "npm:@supabase/supabase-js@2.120.0": "2.120.0",
     "npm:libpg-query@18.3.0": "18.3.0",
+    "npm:postgres@4.2.0": "4.2.0",
     "npm:zod@4.6.7": "4.6.7"
   },
   "jsr": {
@@ -268,6 +269,9 @@
         "@types/retry",
         "retry"
       ]
+    },
+    "postgres@4.2.0": {
+      "integrity": "sha512-9/HKJPaDuY7bhg97y8aYcTaF9hNAXGu85Fo/TNGnPkVoTGZWLsJNcLmhjv291K4mxC4glRdsfsbV42986JbntQ=="
     },
     "protobufjs@7.6.6": {
       "integrity": "sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==",

@@ -46,7 +46,7 @@ test-db: ## pgTAP tests
 	supabase test db
 
 test-functions: ## Deno tests with the mock LLM provider
-	cd supabase/functions && deno task test
+	scripts/with-local-env.sh sh -c 'cd supabase/functions && deno task test'
 
 test-console: ## Console unit tests
 	npm test --workspace apps/console
