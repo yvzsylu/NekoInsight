@@ -26,7 +26,7 @@ If the session ends or the context fills up, start a new session and send the sa
 
 ## Part A — Manual setup (human, before the agent)
 
-- [ ] **M01 — Toolchain installed and checked**
+- [x] **M01 — Toolchain installed and checked**
   ```bash
   brew install node supabase/tap/supabase gh pre-commit gitleaks osv-scanner deno
   brew install --cask docker   # skip if Docker Desktop is already installed
@@ -36,10 +36,10 @@ If the session ends or the context fills up, start a new session and send the sa
   ```
   Docker Desktop → Settings → Resources: give it at least 6 GB memory.
 
-- [ ] **M02 — Claude Code installed and signed in**
+- [x] **M02 — Claude Code installed and signed in**
   Install Claude Code by following https://code.claude.com/docs, then run `claude` once and sign in.
 
-- [ ] **M03 — Repository created**
+- [x] **M03 — Repository created**
   ```bash
   mkdir nekoinsight && cd nekoinsight
   git init -b main
@@ -50,7 +50,7 @@ If the session ends or the context fills up, start a new session and send the sa
   ```
   The repository must be **public** so the OpenSSF Scorecard Action runs for free.
 
-- [ ] **M04 — Gemini API key and model IDs**
+- [x] **M04 — Gemini API key and model IDs**
   1. Create an API key in Google AI Studio.
   2. Open https://ai.google.dev/gemini-api/docs/models and pick two current stable models: a stronger one (planning SQL) and a fast one (narration). Write down their exact IDs.
   3. Create `.env.local` in the repo root (git-ignored):
@@ -72,16 +72,18 @@ If the session ends or the context fills up, start a new session and send the sa
      source .env.local && curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$GEMINI_API_KEY" | head -c 400
      ```
 
-- [ ] **M05 — 21st.dev MCP for Claude Code**
+- [x] **M05 — 21st.dev MCP for Claude Code**
   1. Get an API key at https://21st.dev/mcp.
   2. In the repo root: `npx @21st-dev/cli@latest init --client claude` and follow the prompts.
   3. Start `claude`, run `/mcp`, confirm the 21st server is listed, then exit.
 
-- [ ] **M06 — Docker running**
+- [x] **M06 — Docker running**
   Start Docker Desktop and keep it running during the whole agent session.
 
-- [ ] **M07 — Mobile target ready**
+- [x] **M07 — Mobile target ready**
   Open an iOS simulator (`open -a Simulator`) or start an Android emulator. `flutter devices` must list it.
+
+Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini free tier (SMART `gemini-3.8-flash`, FAST `gemini-3.5-flash-lite`, structured output verified); 21st MCP available through the claude.ai connector; Docker 8 GB; this Xcode has no Simulator GUI, so the iPhone 17 simulator is booted headless with `xcrun simctl boot` (Flutter lists it). `.env.local` also holds `N8N_OWNER_EMAIL`, `N8N_OWNER_FIRST_NAME`, `N8N_OWNER_LAST_NAME`, `N8N_OWNER_PASSWORD_HASH` (bcrypt, single-quoted; escape `$` as `$$` when writing it to a docker compose env file).
 
 ---
 
@@ -303,6 +305,7 @@ If the session ends or the context fills up, start a new session and send the sa
 - [ ] **T32 — Mobile scaffold**
   Depends on: T11, T25 (for the generated Dart theme)
   Do: `flutter create` in `apps/mobile` (org `com.yavuzsoylu`, project `neko_insight`, platforms ios/android); packages via `flutter pub add`: `supabase_flutter` (2.x, initialize with `publishableKey`), `flutter_riverpod`, `go_router`, `fl_chart`, `speech_to_text`, `pdf`, `printing`, `intl`, `flutter_localizations`; generated theme from tokens; Turkish ARB; sign in (OTP + demo password); project picker; config via `--dart-define` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`). iOS/Android permission strings for microphone and speech recognition.
+  App icon: use `design/app-icon/` (`icon-1024.png` full-bleed, no alpha, for iOS and the legacy Android icon; `android-foreground.png` plus a white background for the Android adaptive icon) through `flutter_launcher_icons`. Do not pre-round the corners; the OS applies the mask. `icon-rounded-preview.png` is only a preview.
   Verify: `flutter analyze` clean; `flutter test` green; app builds for the simulator (`flutter build ios --simulator` or `flutter build apk --debug`).
 
 - [ ] **T33 — Ask screen**
@@ -329,8 +332,8 @@ If the session ends or the context fills up, start a new session and send the sa
 
 - [ ] **T37 — n8n workflows**
   Depends on: T36, T21
-  Do: create WF-01, WF-02, WF-03 (PROJECT.md §3.3) as JSON in `automation/n8n/workflows/`; webhook nodes use Header Auth; Supabase calls use the secret key; email nodes use an SMTP credential named `Mailpit SMTP` (created manually in M08). Import with `docker exec -u node <container> n8n import:workflow --separate --input=/workflows` via `make n8n-import`. Document activation in README.
-  Verify: after M08, trigger WF-01 manually and see the email in Mailpit; mark `[!]` with "needs M08" until then.
+  Do: create WF-01, WF-02, WF-03 (PROJECT.md §3.3) as JSON in `automation/n8n/workflows/`; webhook nodes use Header Auth; Supabase calls use the secret key; email nodes use an SMTP credential named `Mailpit SMTP` (host `mailpit`, port `1025`, no SSL, no auth) imported with `n8n import:credentials`. `make n8n-import` imports the credential and workflows (`docker exec -u node <container> n8n import:workflow --separate --input=/workflows`) and publishes each one with `n8n publish:workflow --id=<id>` (`update:workflow --active` is deprecated). Check the current n8n CLI docs first. Document it in README.
+  Verify: trigger WF-01 manually and see the email in Mailpit. If credential import or publishing cannot be automated, mark `[!]` with "needs M08" and say exactly which step is missing.
 
 ### Phase 8 — Hardening and delivery
 
@@ -358,8 +361,9 @@ If the session ends or the context fills up, start a new session and send the sa
 
 ## Part C — Manual steps (human, during or after the run)
 
-- [ ] **M08 — n8n owner account and SMTP credential** (when the agent reaches T37)
-  1. Open http://localhost:5678 and create the owner account.
+- [ ] **M08 — n8n fallback (only if T37 is blocked)**
+  The agent normally automates the owner account, SMTP credential and workflow activation. Only if T37 is marked `[!]`, do the steps below (the owner account already exists: sign in with the email and password from setup).
+  1. Open http://localhost:5678 and sign in with the owner email and password.
   2. Credentials → New → SMTP. Name: `Mailpit SMTP`. Host: `mailpit`, port `1025`, no SSL, no auth.
   3. Run `make n8n-import`, open each workflow, select the credential if asked, activate WF-01, WF-02, WF-03.
   4. Tell the agent "M08 done" (or restart it with the kickoff message) so it can finish T37.
