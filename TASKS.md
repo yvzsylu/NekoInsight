@@ -147,10 +147,11 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify: `supabase db reset` succeeds; lint clean.
   Done: 2026-12-09 — plus `starter_questions` (profiling output for the Ask screen) and profiling stats on columns (`null_ratio`, `distinct_count`, `ai_suggested_sensitive`). Sensitive column rows (with sample values) are hidden from non-admins by RLS. Structure rows are written only with the secret key; admins get column-level UPDATE on descriptions, flags and approval. `uploads` bucket: 50 MB, CSV/text MIME types, path `<project_id>/…` parsed safely by `storage_path_project_id()`. Reset, lint and advisors clean.
 
-- [ ] **T06 — Migration: reports**
+- [x] **T06 — Migration: reports**
   Depends on: T04
   Do: `reports`, `report_versions`, `report_runs`, `report_schedules`, `report_feedback` with RLS (read: project members; create/refine: analyst+; schedules: owner only; viewers read saved reports only). Add `report_runs` to the `supabase_realtime` publication.
   Verify: `supabase db reset` succeeds; lint clean.
+  Done: 2026-12-09 — `can_read_report()` (saved: any member; drafts: owner analyst+ and project admins) drives reports/versions/runs RLS and Realtime. Runs are written only by functions. Schedules compute `next_run_at` in a trigger via `schedule_next_run()` (checked: weekly Mon 08:30 Istanbul after Wed 2026-12-09 → 2026-12-14 05:30 UTC). Reset, lint and advisors clean.
 
 - [ ] **T07 — Migration: audit log and rate limits**
   Depends on: T04
