@@ -173,10 +173,11 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Verify: `supabase db reset` succeeds; manual SQL check that `authenticated` cannot select from a `ds_*` table.
   Done: 2026-12-09 — `provision_project_schema()` (idempotent) runs from an after-insert trigger on projects. `postgres` (the Edge Function DB user, non-superuser with CREATEROLE) gets `SET` on each reader role with `INHERIT FALSE`. Deleting a project drops its schema and role. Checked manually: authenticated/anon get `permission denied for schema`; the reader reads its table but cannot insert or read `public.projects`. Note: reader roles still have PUBLIC defaults (e.g. pg_catalog, functions executable by PUBLIC); the SQL guard is the control there. Lint and advisors clean.
 
-- [ ] **T09 — pgTAP tests for the database**
+- [x] **T09 — pgTAP tests for the database**
   Depends on: T04, T05, T06, T07, T08
   Do: tests in `supabase/tests/` covering: org isolation; project isolation (member of A cannot read B); role matrix (viewer cannot insert report versions; analyst can); audit log cannot be updated or deleted; `authenticated` cannot read `ds_*`; rate limit function; security definer functions have empty search_path.
   Verify: `supabase test db` all green.
+  Done: 2026-12-09 — 40 tests in 3 files, all green: org/project isolation, viewer/analyst/admin matrix, saved vs draft visibility, sensitive columns, ds_* unreachable for anon/authenticated, reader role scope (checked with has_*_privilege: the reader cannot even use the `extensions` schema), audit immutability (update/delete/truncate), clients cannot call log_event/check_rate_limit, rate limit and daily cap, every public security definer function has `search_path=""` and no anon EXECUTE.
 
 ### Phase 2 — Demo data
 
