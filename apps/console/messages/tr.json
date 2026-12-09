@@ -1,0 +1,96 @@
+{
+  "app": {
+    "name": "NekoInsight",
+    "tagline": "Sorunuzu sorun, raporunuz hazır olsun."
+  },
+  "nav": {
+    "primary": "Ana menü",
+    "ask": "Sor",
+    "reports": "Raporlar",
+    "data": "Veri",
+    "members": "Üyeler",
+    "audit": "Denetim",
+    "collapse": "Menüyü daralt",
+    "expand": "Menüyü genişlet",
+    "open": "Menüyü aç"
+  },
+  "project": {
+    "label": "Proje",
+    "switch": "Proje değiştir",
+    "none": "Henüz bir projeye eklenmediniz.",
+    "noneHint": "Bir organizasyon yöneticisinden sizi bir projeye eklemesini isteyin.",
+    "roles": {
+      "viewer": "İzleyici",
+      "analyst": "Analist",
+      "project_admin": "Proje yöneticisi"
+    }
+  },
+  "user": {
+    "menu": "Hesap menüsü",
+    "signOut": "Çıkış yap",
+    "theme": "Tema",
+    "themeLight": "Açık",
+    "themeDark": "Koyu",
+    "themeSystem": "Sistem",
+    "orgRoles": {
+      "owner": "Sahip",
+      "admin": "Yönetici",
+      "member": "Üye"
+    }
+  },
+  "auth": {
+    "title": "NekoInsight'a giriş yapın",
+    "subtitle": "Şirket hesabınızla devam edin.",
+    "email": "E-posta",
+    "password": "Parola",
+    "signIn": "Giriş yap",
+    "signingIn": "Giriş yapılıyor…",
+    "tabPassword": "Parola",
+    "tabCode": "E-posta kodu",
+    "sendCode": "Kod gönder",
+    "sendingCode": "Kod gönderiliyor…",
+    "codeSent": "{email} adresine 6 haneli bir kod gönderdik.",
+    "code": "Doğrulama kodu",
+    "verify": "Doğrula",
+    "verifying": "Doğrulanıyor…",
+    "changeEmail": "Farklı bir e-posta kullan",
+    "demoHint": "Yerel demo: admin@demo.local, analyst@demo.local, viewer@demo.local (parola .env.local içinde).",
+    "errors": {
+      "invalidCredentials": "E-posta veya parola hatalı.",
+      "invalidCode": "Kod hatalı ya da süresi dolmuş.",
+      "rateLimited": "Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.",
+      "inactive": "Hesabınız devre dışı bırakılmış. Yöneticinizle iletişime geçin.",
+      "noProfile": "Hesabınız henüz bir organizasyona bağlı değil.",
+      "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    }
+  },
+  "mfa": {
+    "title": "İki adımlı doğrulama",
+    "enrollTitle": "Doğrulama uygulamasını bağlayın",
+    "enrollBody": "Yönetici hesapları için iki adımlı doğrulama zorunludur. QR kodunu bir doğrulama uygulamasıyla (ör. Google Authenticator, 1Password) okutun ve üretilen kodu girin.",
+    "secret": "Kodu okutamıyorsanız bu anahtarı girin:",
+    "challengeBody": "Doğrulama uygulamanızdaki 6 haneli kodu girin.",
+    "code": "Doğrulama kodu",
+    "verify": "Doğrula",
+    "verifying": "Doğrulanıyor…",
+    "error": "Kod doğrulanamadı. Tekrar deneyin.",
+    "loading": "Hazırlanıyor…"
+  },
+  "pages": {
+    "ask": { "title": "Sor", "description": "Verinize Türkçe soru sorun; yapay zekâ raporu hazırlasın." },
+    "reports": { "title": "Raporlar", "description": "Kayıtlı raporlar, yeniden çalıştırma, zamanlama ve dışa aktarma." },
+    "data": { "title": "Veri", "description": "Veri kaynakları, veri sözlüğü ve onaylı metrikler." },
+    "members": { "title": "Üyeler", "description": "Organizasyon üyeleri ve proje rolleri." },
+    "audit": { "title": "Denetim", "description": "Kim, ne zaman, hangi projede ne yaptı." }
+  },
+  "states": {
+    "loading": "Yükleniyor…",
+    "empty": "Burada henüz bir şey yok.",
+    "comingSoon": "Bu bölüm bir sonraki adımda geliyor.",
+    "error": "Bu sayfa yüklenemedi.",
+    "retry": "Tekrar dene",
+    "notFound": "Aradığınız sayfa bulunamadı.",
+    "forbidden": "Bu sayfayı görme yetkiniz yok.",
+    "home": "Ana sayfaya dön"
+  }
+}

@@ -344,11 +344,27 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 5 — Console (Next.js)
 
-- [ ] **T25 — Console scaffold, auth and design system**
+- [x] **T25 — Console scaffold, auth and design system**
   Depends on: T11
   Do: Next.js (App Router, TypeScript strict) in `apps/console`; Tailwind + shadcn/ui; `design/tokens.json` + generator script producing CSS variables (light/dark) and the Dart theme file for mobile; `@supabase/ssr` auth (email OTP + password for demo users), middleware-protected routes, MFA enrolment/challenge screen for admins; app shell with sidebar (Ask, Reports, Data, Members, Audit) and project switcher; Turkish l10n file; security headers and CSP in `next.config`.
   Use the 21st MCP to choose the shell, sidebar and sign-in components.
   Verify: `npm run lint && npm run build` in `apps/console`; sign in as each demo user works; sidebar items hidden according to role.
+  Done: 2026-12-09 — `apps/console` runs Next.js 16.5 (App Router, strict TS), Tailwind 4 and shadcn/ui (radix-nova).
+  - Design tokens: `design/tokens.json` holds light/dark colours, radius, spacing and fonts. `tools/tokens` (`npm run tokens`; `--check` in `make check`) generates `apps/console/app/tokens.css` (`--ni-*` variables mapped onto the shadcn roles) and `apps/mobile/lib/theme/tokens.g.dart` (a `NekoColors` ThemeExtension plus `NekoTokens`).
+  - Auth: `@supabase/ssr` browser and server clients. `proxy.ts` (Next 16's middleware) refreshes the session with `getClaims()` and redirects signed-out visitors to `/login?next=…`. Sign-in works by password or by e-mail OTP; OTP uses `shouldCreateUser: false` because users are invited, never self-registered. Auth errors map to Turkish messages, and `next` only accepts same-site paths.
+  - MFA: `/mfa` enrols TOTP (QR code plus secret) or challenges an existing factor. The app layout sends org admins there while `require_admin_mfa` is on and the session is not aal2.
+  - Session layer: `lib/session.ts` gives profile, org role, projects with the effective role (org admins count as project_admin) and the current project from an httpOnly cookie. A server action switches projects and only accepts the user's own projects. Deactivated or profile-less users are signed out with a reason.
+  - Shell: modelled on the 21st "Dashboard Shell" (https://21st.dev/@isaiahbjork/components/app-dashboard-shell) and rebuilt on shadcn and the tokens. It has a collapsible 240 px/64 px rail (state in a cookie, so it never flashes), a Sheet drawer under 768 px, a project switcher, breadcrumb and a user menu (theme light/dark/system via next-themes, sign out).
+  - Roles: `lib/nav.ts` decides what each role sees — Ask analyst+, Reports viewer+, Data project_admin, Members org admin, Audit org admin or project_admin. Every area page renders a forbidden state when not allowed; RLS and functions still enforce the real rules.
+  - Pages and messages: area pages are placeholders for T26–T31. Every area has loading, error and empty states, and there is a not-found page. All UI text is in `messages/tr.json` via next-intl (single locale `tr`).
+  - Security: the CSP is set in `proxy.ts`, not in `next.config`, because a per-request nonce needs the proxy. It is `script-src 'self' 'nonce-…' 'strict-dynamic'` (all 18 script tags carry the nonce); `connect-src` allows only the Supabase API (http + ws); `frame-ancestors 'none'`. `next.config` sets the static headers (nosniff, DENY, Referrer-Policy, Permissions-Policy, COOP, HSTS in production) and `poweredByHeader: false`. Cache Components and partial prefetching stay off because every page is per-user.
+  - Verify results:
+    - `npm run lint` and `npm run build` are green.
+    - 14 vitest tests cover nav/roles, CSP, auth helpers and initials.
+    - `make smoke-console` signs in all four demo users with real auth cookies against `next start`: home redirect, sidebar items, forbidden pages and `/login` redirect all pass.
+    - With `require_admin_mfa` on, the admin was sent to `/mfa`.
+  - Tooling: `scripts/console-env.sh` (run by `make up` / `make console`) writes the console's `.env.local` with only the API URL and the publishable key.
+  - Note: the root now has a `typescript ~5.9` dev dependency. npm had hoisted TypeScript 7 as the peer of `ts-api-utils`, which typescript-eslint cannot load yet.
 
 - [ ] **T26 — Ask and report view**
   Depends on: T25, T19

@@ -4,7 +4,8 @@
   "description": "AI-native reporting specialist: ask in plain language, get tables, charts and analysis.",
   "license": "MIT",
   "workspaces": [
-    "tools/*"
+    "tools/*",
+    "apps/console"
   ],
   "engines": {
     "node": ">=24"
@@ -15,6 +16,10 @@
     "seed": "npm run seed --workspace tools/seed",
     "seed:verify": "npm run verify --workspace tools/seed",
     "eval": "cd evals && deno task eval",
-    "eval:mock": "cd evals && deno task eval:mock"
+    "eval:mock": "cd evals && deno task eval:mock",
+    "tokens": "npm run tokens --workspace tools/tokens"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
   }
 }

@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile eval eval-mock lint
+.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile eval eval-mock lint console smoke-console
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -37,7 +37,9 @@ functions: env ## Serve Edge Functions in the foreground
 check: ## Everything that must pass before a commit (format, lint, types, tests, pgTAP)
 	cd supabase/functions && deno fmt --check && deno lint && deno task check
 	cd evals && deno fmt --check src golden && deno lint src && deno task check
-	$(MAKE) test-functions test-evals
+	npm run check --workspace tools/tokens
+	npm run lint --workspace apps/console && npm run typecheck --workspace apps/console
+	$(MAKE) test-functions test-evals test-console
 	supabase test db
 
 reset: ## Recreate the local database (migrations + seed.sql)
@@ -62,13 +64,20 @@ test-evals: ## Eval comparator unit tests
 test-integration: ## Permission matrix across all functions (serves them with the mock LLM)
 	scripts/test-integration.sh
 
-test-console: ## Console unit tests
-	@if [ -f apps/console/package.json ]; then npm test --workspace apps/console; \
-	else echo "test-console: skipped, apps/console is not scaffolded yet (T25)"; fi
+test-console: ## Console and token generator unit tests
+	npm test --workspace tools/tokens
+	npm test --workspace apps/console
 
 test-mobile: ## Flutter tests
 	@if [ -f apps/mobile/pubspec.yaml ]; then cd apps/mobile && flutter test; \
 	else echo "test-mobile: skipped, apps/mobile is not scaffolded yet (T32)"; fi
+
+console: ## Run the console (Next.js dev server) on http://localhost:3000
+	scripts/console-env.sh
+	npm run dev --workspace apps/console
+
+smoke-console: ## Sign in as each demo user against a running console and check navigation and guards
+	scripts/with-local-env.sh npm run smoke --workspace apps/console
 
 eval: env ## NL->SQL evals against Gemini (needs GEMINI_API_KEY); writes evals/report.md
 	scripts/with-local-env.sh npm run eval

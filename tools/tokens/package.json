@@ -1,0 +1,11 @@
+{
+  "name": "@nekoinsight/tokens",
+  "private": true,
+  "type": "module",
+  "description": "Generates console CSS variables and the mobile Dart theme from design/tokens.json",
+  "scripts": {
+    "tokens": "node src/main.ts",
+    "check": "node src/main.ts --check",
+    "test": "node --test test/"
+  }
+}
