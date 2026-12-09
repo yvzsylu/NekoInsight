@@ -77,11 +77,26 @@
     "loading": "Hazırlanıyor…"
   },
   "pages": {
-    "ask": { "title": "Sor", "description": "Verinize Türkçe soru sorun; yapay zekâ raporu hazırlasın." },
-    "reports": { "title": "Raporlar", "description": "Kayıtlı raporlar, yeniden çalıştırma, zamanlama ve dışa aktarma." },
-    "data": { "title": "Veri", "description": "Veri kaynakları, veri sözlüğü ve onaylı metrikler." },
-    "members": { "title": "Üyeler", "description": "Organizasyon üyeleri ve proje rolleri." },
-    "audit": { "title": "Denetim", "description": "Kim, ne zaman, hangi projede ne yaptı." }
+    "ask": {
+      "title": "Sor",
+      "description": "Verinize Türkçe soru sorun; yapay zekâ raporu hazırlasın."
+    },
+    "reports": {
+      "title": "Raporlar",
+      "description": "Kayıtlı raporlar, yeniden çalıştırma, zamanlama ve dışa aktarma."
+    },
+    "data": {
+      "title": "Veri",
+      "description": "Veri kaynakları, veri sözlüğü ve onaylı metrikler."
+    },
+    "members": {
+      "title": "Üyeler",
+      "description": "Organizasyon üyeleri ve proje rolleri."
+    },
+    "audit": {
+      "title": "Denetim",
+      "description": "Kim, ne zaman, hangi projede ne yaptı."
+    }
   },
   "states": {
     "loading": "Yükleniyor…",
@@ -92,5 +107,97 @@
     "notFound": "Aradığınız sayfa bulunamadı.",
     "forbidden": "Bu sayfayı görme yetkiniz yok.",
     "home": "Ana sayfaya dön"
+  },
+  "ask": {
+    "placeholder": "Örn. Geçen ay bölgelere göre ciro nasıldı?",
+    "label": "Sorunuz",
+    "submit": "Raporu hazırla",
+    "submitting": "Gönderiliyor…",
+    "hint": "Enter ile gönderin, Shift+Enter yeni satır.",
+    "voiceStart": "Sesle sor",
+    "voiceStop": "Dinlemeyi durdur",
+    "listening": "Dinliyorum…",
+    "voiceError": "Ses tanıma başlatılamadı. Mikrofon izni verdiğinizden emin olun.",
+    "starterTitle": "Bu projede sorabilecekleriniz",
+    "starterEmpty": "Veri profillendikten sonra burada örnek sorular görünecek.",
+    "recentTitle": "Son raporlarınız",
+    "recentEmpty": "Henüz rapor oluşturmadınız. İlk sorunuzu sorun.",
+    "noProject": "Soru sormak için bir proje seçin."
+  },
+  "report": {
+    "loading": "Rapor yükleniyor…",
+    "notFound": "Rapor bulunamadı ya da görme yetkiniz yok.",
+    "question": "Soru",
+    "version": "Sürüm {version}",
+    "assumptions": "Varsayımlar",
+    "analysis": "Analiz",
+    "suggestions": "Devam etmek için",
+    "aiDetails": "Yapay zekâ ne yaptı?",
+    "runFailed": "Rapor oluşturulamadı.",
+    "runFailedHint": "Soruyu farklı ifade etmeyi deneyin ya da daha sonra tekrar deneyin.",
+    "narrativeMissing": "Analiz metni bu sefer oluşturulamadı; sonuçlar aşağıda.",
+    "updated": "Rapor güncellendi.",
+    "blockEmpty": "Bu sorgu sonuç döndürmedi.",
+    "blockError": "Bu bölüm hesaplanamadı.",
+    "truncated": "İlk {count} satır gösteriliyor.",
+    "rows": "{count, plural, one {# satır} other {# satır}}",
+    "vsPrevious": "karşılaştırma: {value}",
+    "sortAsc": "Artan sırala",
+    "sortDesc": "Azalan sırala",
+    "clarifyTitle": "Biraz netleştirelim",
+    "clarifyOther": "Başka bir şey yazın",
+    "clarifySend": "Yanıtla",
+    "clarifyWaiting": "Rapor sahibinin yanıtı bekleniyor.",
+    "steps": {
+      "title": "Rapor hazırlanıyor",
+      "titleDone": "Rapor hazır",
+      "titleFailed": "Rapor tamamlanamadı",
+      "titleClarify": "Netleştirme gerekiyor",
+      "progress": "{done}/{total} adım",
+      "understand": "Soru anlaşılıyor",
+      "plan": "Rapor planlanıyor",
+      "guard": "Sorgular güvenlik kontrolünden geçiyor",
+      "execute": "Sorgular çalıştırılıyor",
+      "repair": "Hatalı sorgular düzeltiliyor",
+      "narrate": "Analiz yazılıyor",
+      "save": "Kaydediliyor",
+      "pending": "Bekliyor",
+      "skipped": "Atlandı",
+      "failed": "Başarısız"
+    },
+    "details": {
+      "title": "Yapay zekâ ne yaptı?",
+      "description": "Her bölüm için sorulan soru, çalıştırılan SQL ve sonuç.",
+      "intent": "Amaç",
+      "sql": "SQL",
+      "rows": "Satır",
+      "duration": "Süre",
+      "repairs": "Düzeltmeler",
+      "repairError": "Hata",
+      "noRepairs": "Düzeltme gerekmedi.",
+      "run": "Çalıştırma",
+      "tokens": "Model token",
+      "totalDuration": "Toplam süre",
+      "rowsRead": "Okunan satır",
+      "noSql": "Bu rolde SQL gösterilmez.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı"
+    },
+    "types": {
+      "kpi": "Gösterge",
+      "chart": "Grafik",
+      "table": "Tablo"
+    }
+  },
+  "errors": {
+    "bad_request": "İstek geçersiz. Projede onaylı veri olduğundan emin olun.",
+    "unauthorized": "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.",
+    "forbidden": "Bu işlem için yetkiniz yok.",
+    "not_found": "Kayıt bulunamadı.",
+    "conflict": "Bu kayıt az önce değişti. Sayfayı yenileyip tekrar deneyin.",
+    "rate_limited": "Çok sık istek gönderildi. Bir dakika sonra tekrar deneyin.",
+    "upstream_unavailable": "Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.",
+    "internal": "Beklenmeyen bir hata oluştu.",
+    "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin."
   }
 }

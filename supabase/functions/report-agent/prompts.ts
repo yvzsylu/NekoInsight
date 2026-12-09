@@ -17,6 +17,7 @@ Rules for SQL (each block has exactly one SELECT; CTEs are fine):
 
 Block shapes:
 - kpi: one row; valueColumn holds the number; optional compareColumn holds the comparison value (e.g. previous period).
+  format: number, currency (Turkish lira) or percent; a percent value is already in percent (12.5 means 12.5 %, not 0.125).
 - chart: x is the category/period column; y lists numeric columns. For several series use long format: x, series column, one y column (bar/line/stacked_bar/area). pie: x labels, one y.
 - table: optional columns list in display order.
 Typical report: 1–3 KPIs, 1–2 charts, optionally one table. 2–5 blocks. Block ids: short lowercase snake_case.

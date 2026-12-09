@@ -366,10 +366,31 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - Tooling: `scripts/console-env.sh` (run by `make up` / `make console`) writes the console's `.env.local` with only the API URL and the publishable key.
   - Note: the root now has a `typescript ~5.9` dev dependency. npm had hoisted TypeScript 7 as the peer of `ts-api-utils`, which typescript-eslint cannot load yet.
 
-- [ ] **T26 — Ask and report view**
+- [x] **T26 — Ask and report view**
   Depends on: T25, T19
   Do: Ask page (prompt box, optional Web Speech API voice button, AI starter questions for the project). Report page: live step timeline via Realtime; KPI cards (count-up), charts (Recharts per `chart` type), sortable data table (TanStack), narrative, assumptions, "What the AI did" drawer (intent, SQL with syntax highlight, rows, duration, repairs), suggestion chips, clarification UI with options. Loading/empty/error states.
   Verify: vitest for the block renderer with fixture specs; manual check noted in the task (ask 3 questions as analyst).
+  Done: 2026-12-09 — Ask page and live report view.
+  - Ask page: prompt box (Enter sends, Shift+Enter adds a line), Turkish voice dictation through the Web Speech API (hidden when unsupported; Permissions-Policy allows the microphone for this origin only), 10 AI starter questions from profiling, and the user's 5 most recent reports. Function errors map to Turkish messages via the error codes.
+  - Report page:
+    - The server renders the first state; `useReport` then follows `report_runs` over Realtime, with a 3 s poll while a run is active as a fallback.
+    - Step timeline built from `report_runs.steps`: pending, running, skipped and failed steps, an n/m count and durations.
+    - KPI cards (count-up, which respects reduced motion; Turkish number, ₺ and % formats; change against `compareColumn`).
+    - Recharts line/bar/stacked/area/pie charts. Long-format results are pivoted per series, and colours come from the chart tokens.
+    - Sortable TanStack Table v9 (numeric sort, planned columns only, truncation note).
+    - Narrative rendered as plain text: paragraphs, bullets and bold only, no HTML from the model.
+    - Assumptions, suggestion chips (they refine the report), clarification options or a free answer.
+    - "What the AI did" drawer: per block the intent, highlighted SQL with a copy button, rows, duration and repairs (failed SQL plus error), and run totals (duration, rows read, tokens).
+    - Every block has loading (skeleton), error and empty states. Refine controls follow report-agent's `assertCanChange` rule (owner or project admin).
+  - Planning prompt now states that percent KPIs are already in percent.
+  - Verify results:
+    - 30 vitest tests pass (block renderer with a fixture spec covering KPI/chart/table/error/empty/skeleton states and sorting; narrative escaping; timeline; chart pivot; formatting; SQL tokenizer; tolerant run parsing).
+    - Lint, typecheck and build are green.
+    - Manual check with `npm run smoke:ask --workspace apps/console`: the analyst asked 3 questions with Gemini.
+      - "Bu yıl bölgelere göre toplam ciro" → KPI + chart (5 rows), 3.3 s.
+      - "Son 6 ayda aylık sipariş sayısı" → line chart (6 rows), 3.1 s.
+      - "En çok ciro getiren 10 ürün" → table (10 rows), 3.1 s.
+      - All succeeded with a narrative. Realtime delivered 8–12 run events per report, and each report page rendered all of its blocks and the analysis.
 
 - [ ] **T27 — Refinement UX**
   Depends on: T26, T20

@@ -1,7 +1,7 @@
 /**
  * Signs in each demo user with real Supabase auth cookies and checks what the running
  * console (CONSOLE_URL, default http://localhost:3000) shows them: home redirect, sidebar
- * entries and the role guard. Usage: DEMO_PASSWORD=… node scripts/smoke-roles.ts
+ * entries and the role guard. Usage: DEMO_PASSWORD=… node scripts/smoke-roles.mts
  */
 import { createServerClient } from '@supabase/ssr';
 
