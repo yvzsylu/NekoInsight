@@ -653,10 +653,21 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 8 — Hardening and delivery
 
-- [ ] **T38 — Security pass and threat model**
+- [x] **T38 — Security pass and threat model**
   Depends on: T23, T31
   Do: `docs/SECURITY_MODEL.md` (assets, actors, threats, controls, residual risks, mapping to tests); run Supabase security advisors and fix every ERROR and WARN that applies; verify CSP; verify no secret in client bundles (`grep` the built console and mobile outputs for `sb_secret`, `GEMINI`); check rate limits; run `gitleaks` and `osv-scanner -r .` and fix findings.
   Verify: all of the above clean; results summarized in the task note.
+  Done: 2026-12-09 — `docs/SECURITY_MODEL.md` (assets, actors, 16 threats with controls and the tests that prove them, residual risks, this pass's results).
+  - Supabase advisors (`db advisors` and `issues`):
+    - No security findings.
+    - The performance info about 10 unindexed foreign keys is fixed (`foreign_key_indexes` migration). Missing primary keys on uploaded `ds_*` tables and unused indexes are accepted as info.
+  - CSP and headers checked on the production console: per-request nonce + `strict-dynamic`, `object-src 'none'`, `frame-ancestors 'none'`, `connect-src` = self + Supabase, HSTS, nosniff, `X-Frame-Options DENY`, Referrer- and Permissions-Policy, COOP.
+  - Client builds (fresh console production build; obfuscated iOS release build): no secret key, Gemini key, caller secret or webhook token values. The only `sb_secret_` strings are supabase-js and mobile config prefix checks.
+  - Rate limits: database-enforced per user per minute (10) and per project per day (300); Deno and pgTAP tests pass.
+  - gitleaks: history clean. Working-tree hits are only in git-ignored local files (`.env*`, `supabase/.temp`, `.next` caches, Dart build caches with third-party placeholder keys).
+  - osv-scanner `-r .`: no issues (npm 869, pub 119, SwiftPM 1). `deno.lock` isn't supported by osv-scanner, so its 58 npm packages were checked against the OSV API: none vulnerable.
+  - Gap found and closed: the `uploads` storage policies had no test. New pgTAP `storage_uploads` (8 checks: private bucket, own-project admin only, no analyst/other-admin/anon access); 80 checks in total.
+  - Mobile README documents obfuscated release builds.
 
 - [ ] **T39 — CI complete**
   Depends on: T38, T24, T35
