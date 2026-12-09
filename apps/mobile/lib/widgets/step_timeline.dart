@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/format.dart';
 import '../data/run.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
@@ -73,7 +74,7 @@ class _StepRow extends StatelessWidget {
       StepStatus.pending => Icon(Icons.radio_button_unchecked, size: 20, color: colors.border),
     };
     final trailing = switch (item.status) {
-      StepStatus.done when item.durationMs != null => l.durationSeconds((item.durationMs! / 1000).toStringAsFixed(1)),
+      StepStatus.done when item.durationMs != null => formatDuration(item.durationMs!),
       StepStatus.pending => l.stepPending,
       StepStatus.skipped => l.stepSkipped,
       StepStatus.failed => l.stepFailed,

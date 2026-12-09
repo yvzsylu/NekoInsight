@@ -49,6 +49,11 @@ void main() {
       expect(redirectFor(signedIn: true, projectChosen: false, location: Routes.home), Routes.projects);
       expect(redirectFor(signedIn: true, projectChosen: true, location: Routes.login), Routes.home);
       expect(redirectFor(signedIn: true, projectChosen: true, location: Routes.projects), isNull, reason: 'switching projects');
+      expect(
+        redirectFor(signedIn: true, projectChosen: true, location: Routes.projects, singleProject: true),
+        Routes.home,
+        reason: 'a single project needs no picker, even when the session loaded on the picker',
+      );
     });
   });
 

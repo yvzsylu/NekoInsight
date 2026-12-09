@@ -99,7 +99,7 @@ void main() {
       expect(find.text('Rapor hazırlanıyor'), findsOneWidget);
       expect(find.text('1/5 adım'), findsOneWidget);
       expect(find.byKey(const Key('step-understand-done')), findsOneWidget);
-      expect(find.text('1.2 sn'), findsOneWidget);
+      expect(find.text('1,2 sn'), findsOneWidget);
       expect(find.byKey(const Key('step-plan-running')), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('Bekliyor'), findsNWidgets(3));

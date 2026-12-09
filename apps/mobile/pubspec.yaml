@@ -25,9 +25,20 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  integration_test:
+    sdk: flutter
 flutter:
   uses-material-design: true
   generate: true
+  # Inter (SIL OFL 1.1, assets/fonts/OFL.txt): the token font, also embedded in PDF exports.
+  assets:
+    - assets/fonts/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
 
 flutter_launcher_icons:
   android: true

@@ -22,16 +22,16 @@ class ChartView extends StatelessWidget {
     final data = toChartData(block, result);
     final palette = chartPalette(context.neko);
     Color color(int i) => palette[i % palette.length];
-    final chart = switch (block.chart) {
-      ChartKind.pie => _pie(context, data, color),
-      ChartKind.bar || ChartKind.stackedBar => _bars(context, data, color),
-      ChartKind.line || ChartKind.area => _lines(context, data, color),
-    };
+    Widget chart(double width) => switch (block.chart) {
+          ChartKind.pie => _pie(context, data, color),
+          ChartKind.bar || ChartKind.stackedBar => _bars(context, data, color, width),
+          ChartKind.line || ChartKind.area => _lines(context, data, color, width),
+        };
     final legend = block.chart == ChartKind.pie ? data.labels : data.series;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 220, child: chart),
+        SizedBox(height: 220, child: LayoutBuilder(builder: (context, box) => chart(box.maxWidth))),
         if (legend.length > 1) ...[
           const SizedBox(height: NekoTokens.spaceSm),
           Wrap(
@@ -54,10 +54,11 @@ class ChartView extends StatelessWidget {
     );
   }
 
-  FlTitlesData _titles(BuildContext context, ChartData data, {required bool bars}) {
+  FlTitlesData _titles(BuildContext context, ChartData data, double width) {
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(color: context.neko.textMuted);
-    // Show at most ~6 x labels so they stay readable.
-    final step = math.max(1, (data.labels.length / 6).ceil());
+    // About 64 px per x label keeps them from overlapping.
+    final fit = math.max(1, (width - 44) ~/ 64);
+    final step = math.max(1, (data.labels.length / fit).ceil());
     return FlTitlesData(
       topTitles: const AxisTitles(),
       rightTitles: const AxisTitles(),
@@ -77,7 +78,7 @@ class ChartView extends StatelessWidget {
             final i = value.round();
             if (i < 0 || i >= data.labels.length || i % step != 0 || (value - i).abs() > 0.01) return const SizedBox.shrink();
             final label = data.labels[i];
-            return SideTitleWidget(meta: meta, child: Text(label.length > 10 ? '${label.substring(0, 9)}…' : label, style: style));
+            return SideTitleWidget(meta: meta, child: Text(label.length > 8 ? '${label.substring(0, 7)}…' : label, style: style));
           },
         ),
       ),
@@ -89,11 +90,11 @@ class ChartView extends StatelessWidget {
         getDrawingHorizontalLine: (_) => FlLine(color: context.neko.border, strokeWidth: 1),
       );
 
-  Widget _lines(BuildContext context, ChartData data, Color Function(int) color) => LineChart(
+  Widget _lines(BuildContext context, ChartData data, Color Function(int) color, double width) => LineChart(
         LineChartData(
           gridData: _grid(context),
           borderData: FlBorderData(show: false),
-          titlesData: _titles(context, data, bars: false),
+          titlesData: _titles(context, data, width),
           lineBarsData: [
             for (final (s, values) in data.values.indexed)
               LineChartBarData(
@@ -107,7 +108,7 @@ class ChartView extends StatelessWidget {
         ),
       );
 
-  Widget _bars(BuildContext context, ChartData data, Color Function(int) color) {
+  Widget _bars(BuildContext context, ChartData data, Color Function(int) color, double width) {
     final stacked = block.chart == ChartKind.stackedBar;
     final groups = <BarChartGroupData>[];
     for (var i = 0; i < data.labels.length; i++) {
@@ -140,7 +141,7 @@ class ChartView extends StatelessWidget {
       BarChartData(
         gridData: _grid(context),
         borderData: FlBorderData(show: false),
-        titlesData: _titles(context, data, bars: true),
+        titlesData: _titles(context, data, width),
         barGroups: groups,
       ),
     );

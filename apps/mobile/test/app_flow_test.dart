@@ -84,4 +84,22 @@ void main() {
     expect(find.text('Hesabınız devre dışı. Yöneticinizle görüşün.'), findsOneWidget);
     expect(find.text('Tekrar dene'), findsNothing);
   });
+
+  testWidgets('signing out and in again with one project opens it directly', (tester) async {
+    final auth = FakeAuthRepository(userId: 'user-1');
+    await tester.pumpWidget(testApp(auth, FakeSessionRepository([neko])));
+    await tester.pumpAndSettle();
+    expect(find.text('Sor'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Projeyi değiştir'), findsNothing);
+    await tester.tap(find.text('Çıkış yap'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('login-email')), 'analyst@demo.local');
+    await tester.enterText(find.byKey(const Key('login-password')), 'x');
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Proje seçin'), findsNothing);
+    expect(find.text('Sor'), findsOneWidget);
+  });
 }

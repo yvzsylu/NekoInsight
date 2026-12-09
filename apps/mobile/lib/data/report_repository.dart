@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'library.dart';
 import 'report.dart';
 import 'run.dart';
 
@@ -63,6 +64,15 @@ abstract interface class ReportRepository {
   Future<AgentResponse> revert(String reportId, int version);
 
   Future<AgentResponse> answerClarification(String reportId, String answer);
+
+  /// The project's reports the user can read (own and saved, by RLS), newest first.
+  Future<List<LibraryReport>> library(String projectId);
+
+  /// Runs the user triggered in the project, newest first.
+  Future<List<HistoryRun>> history({required String projectId, required String userId});
+
+  /// Reruns the current version now (synchronous); returns the run status.
+  Future<RunStatus> rerun(String reportId);
 }
 
 class SupabaseReportRepository implements ReportRepository {
@@ -121,6 +131,74 @@ class SupabaseReportRepository implements ReportRepository {
   @override
   Future<AgentResponse> answerClarification(String reportId, String answer) =>
       _agent({'action': 'answer_clarification', 'reportId': reportId, 'answer': answer.trim()});
+
+  @override
+  Future<List<LibraryReport>> library(String projectId) async {
+    final reports = await _client
+        .from('reports')
+        .select('id, title, owner_id, is_saved, current_version, updated_at, profiles(full_name, email)')
+        .eq('project_id', projectId)
+        .order('updated_at', ascending: false)
+        .limit(300);
+    if (reports.isEmpty) return const [];
+    final runs = await _client
+        .from('report_runs')
+        .select('report_id, status, created_at')
+        .inFilter('report_id', [for (final r in reports) r['id'] as String])
+        .order('created_at', ascending: false)
+        .limit(1000);
+    final latest = <String, Map<String, dynamic>>{};
+    for (final run in runs) {
+      latest.putIfAbsent(run['report_id'] as String, () => run);
+    }
+    return [
+      for (final r in reports)
+        LibraryReport(
+          id: r['id'] as String,
+          title: r['title'] as String,
+          ownerId: r['owner_id'] as String,
+          ownerName: switch (r['profiles']) {
+            {'full_name': final String name} when name.isNotEmpty => name,
+            {'email': final String email} => email,
+            _ => '–',
+          },
+          isSaved: r['is_saved'] == true,
+          currentVersion: (r['current_version'] as num).toInt(),
+          updatedAt: DateTime.parse(r['updated_at'] as String),
+          lastRunStatus: latest[r['id']] == null ? null : RunStatus.parse(latest[r['id']]!['status']),
+          lastRunAt: latest[r['id']] == null ? null : DateTime.parse(latest[r['id']]!['created_at'] as String),
+        ),
+    ];
+  }
+
+  @override
+  Future<List<HistoryRun>> history({required String projectId, required String userId}) async {
+    final rows = await _client
+        .from('report_runs')
+        .select('id, report_id, version, status, created_at, triggered_by, reports!inner(title, project_id)')
+        .eq('triggered_by_user', userId)
+        .eq('reports.project_id', projectId)
+        .order('created_at', ascending: false)
+        .limit(50);
+    return [
+      for (final r in rows)
+        HistoryRun(
+          runId: r['id'] as String,
+          reportId: r['report_id'] as String,
+          reportTitle: (r['reports'] as Map)['title'] as String,
+          version: (r['version'] as num).toInt(),
+          status: RunStatus.parse(r['status']),
+          at: DateTime.parse(r['created_at'] as String),
+          scheduled: r['triggered_by'] == 'schedule',
+        ),
+    ];
+  }
+
+  @override
+  Future<RunStatus> rerun(String reportId) async {
+    final data = await invoke('run-report', {'reportId': reportId});
+    return RunStatus.parse(data['status']);
+  }
 
   @override
   Future<ReportDetail?> loadReport(String reportId, {int? version}) async {

@@ -78,7 +78,7 @@ class ChartData {
 /// Long format (x, series, one y) is pivoted to one series per value; wide format (x, y1…yn)
 /// is used as is.
 ChartData toChartData(ChartBlock block, BlockResult result) {
-  String label(Object? v) => formatCell(v, result.typeOf(block.x));
+  final label = axisLabeler(result.typeOf(block.x), [for (final row in result.rows) row[block.x]]);
   final series = block.series;
   if (series != null && block.chart != ChartKind.pie) {
     final names = <String>[];
@@ -102,6 +102,21 @@ ChartData toChartData(ChartBlock block, BlockResult result) {
     series: block.y,
     values: [for (final y in block.y) [for (final row in result.rows) toNumber(row[y])]],
   );
+}
+
+/// Short labels for a chart's x axis: month starts become "Haz 26", other dates "3 Haz";
+/// everything else is formatted like a table cell.
+String Function(Object?) axisLabeler(String type, List<Object?> values) {
+  final t = type.toLowerCase();
+  if (!_dateTypes.contains(t)) return (v) => formatCell(v, type);
+  final dates = values.map((v) => v is String ? DateTime.tryParse(v) : null).toList();
+  if (dates.any((d) => d == null)) return (v) => formatCell(v, type);
+  final monthly = dates.every((d) => d!.day == 1);
+  final format = monthly ? DateFormat('MMM yy', _locale) : DateFormat('d MMM', _locale);
+  return (v) {
+    final d = v is String ? DateTime.tryParse(v) : null;
+    return d == null ? formatCell(v, type) : format.format(d);
+  };
 }
 
 /// Narrative as plain text: paragraphs, "- " bullet lists and **bold**. No markup is interpreted.

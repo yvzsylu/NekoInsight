@@ -116,10 +116,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tabReports => 'Raporlar';
 
   @override
-  String get reportsComingSoon =>
-      'Rapor kütüphanesi bir sonraki adımda geliyor.';
-
-  @override
   String get configErrorTitle => 'Uygulama yapılandırılmamış';
 
   @override
@@ -217,11 +213,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stepFailed => 'Başarısız';
-
-  @override
-  String durationSeconds(String seconds) {
-    return '$seconds sn';
-  }
 
   @override
   String get errorBadRequest =>
@@ -392,4 +383,85 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get voiceRefine => 'Sesle değiştir';
+
+  @override
+  String get librarySearch => 'Rapor veya kişi ara';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get filterSaved => 'Kaydedilenler';
+
+  @override
+  String get filterMine => 'Benim';
+
+  @override
+  String get libraryTab => 'Raporlar';
+
+  @override
+  String get historyTab => 'Geçmişim';
+
+  @override
+  String get libraryEmpty => 'Henüz rapor yok.';
+
+  @override
+  String get libraryEmptyAnalyst => 'İlk sorunuzu Sor sekmesinden sorun.';
+
+  @override
+  String get libraryEmptyViewer =>
+      'Paylaşılan (kaydedilen) raporlar burada görünür.';
+
+  @override
+  String get libraryNoMatch => 'Aramanızla eşleşen rapor yok.';
+
+  @override
+  String get historyEmpty => 'Henüz bir rapor çalıştırmadınız.';
+
+  @override
+  String get savedBadge => 'Kaydedildi';
+
+  @override
+  String ownerAndTime(String owner, String time) {
+    return '$owner · $time';
+  }
+
+  @override
+  String get runSucceeded => 'Başarılı';
+
+  @override
+  String get runFailedShort => 'Başarısız';
+
+  @override
+  String get runRunning => 'Çalışıyor';
+
+  @override
+  String get runClarify => 'Netleştirme bekliyor';
+
+  @override
+  String get runScheduled => 'Zamanlanmış';
+
+  @override
+  String get neverRun => 'Henüz çalıştırılmadı';
+
+  @override
+  String get rerun => 'Yeniden çalıştır';
+
+  @override
+  String get rerunning => 'Yeniden çalıştırılıyor…';
+
+  @override
+  String get rerunDone => 'Rapor güncel verilerle yeniden çalıştırıldı.';
+
+  @override
+  String get sharePdf => 'PDF olarak paylaş';
+
+  @override
+  String get pdfPreparing => 'PDF hazırlanıyor…';
+
+  @override
+  String get pdfError => 'PDF oluşturulamadı.';
+
+  @override
+  String get moreActions => 'Diğer işlemler';
 }

@@ -298,12 +298,6 @@ abstract class AppLocalizations {
   /// **'Raporlar'**
   String get tabReports;
 
-  /// No description provided for @reportsComingSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rapor kütüphanesi bir sonraki adımda geliyor.'**
-  String get reportsComingSoon;
-
   /// No description provided for @configErrorTitle.
   ///
   /// In tr, this message translates to:
@@ -489,12 +483,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Başarısız'**
   String get stepFailed;
-
-  /// No description provided for @durationSeconds.
-  ///
-  /// In tr, this message translates to:
-  /// **'{seconds} sn'**
-  String durationSeconds(String seconds);
 
   /// No description provided for @errorBadRequest.
   ///
@@ -783,6 +771,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sesle değiştir'**
   String get voiceRefine;
+
+  /// No description provided for @librarySearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor veya kişi ara'**
+  String get librarySearch;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get filterAll;
+
+  /// No description provided for @filterSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilenler'**
+  String get filterSaved;
+
+  /// No description provided for @filterMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benim'**
+  String get filterMine;
+
+  /// No description provided for @libraryTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporlar'**
+  String get libraryTab;
+
+  /// No description provided for @historyTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmişim'**
+  String get historyTab;
+
+  /// No description provided for @libraryEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz rapor yok.'**
+  String get libraryEmpty;
+
+  /// No description provided for @libraryEmptyAnalyst.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk sorunuzu Sor sekmesinden sorun.'**
+  String get libraryEmptyAnalyst;
+
+  /// No description provided for @libraryEmptyViewer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşılan (kaydedilen) raporlar burada görünür.'**
+  String get libraryEmptyViewer;
+
+  /// No description provided for @libraryNoMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramanızla eşleşen rapor yok.'**
+  String get libraryNoMatch;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir rapor çalıştırmadınız.'**
+  String get historyEmpty;
+
+  /// No description provided for @savedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi'**
+  String get savedBadge;
+
+  /// No description provided for @ownerAndTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'{owner} · {time}'**
+  String ownerAndTime(String owner, String time);
+
+  /// No description provided for @runSucceeded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarılı'**
+  String get runSucceeded;
+
+  /// No description provided for @runFailedShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarısız'**
+  String get runFailedShort;
+
+  /// No description provided for @runRunning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışıyor'**
+  String get runRunning;
+
+  /// No description provided for @runClarify.
+  ///
+  /// In tr, this message translates to:
+  /// **'Netleştirme bekliyor'**
+  String get runClarify;
+
+  /// No description provided for @runScheduled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zamanlanmış'**
+  String get runScheduled;
+
+  /// No description provided for @neverRun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz çalıştırılmadı'**
+  String get neverRun;
+
+  /// No description provided for @rerun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden çalıştır'**
+  String get rerun;
+
+  /// No description provided for @rerunning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden çalıştırılıyor…'**
+  String get rerunning;
+
+  /// No description provided for @rerunDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor güncel verilerle yeniden çalıştırıldı.'**
+  String get rerunDone;
+
+  /// No description provided for @sharePdf.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF olarak paylaş'**
+  String get sharePdf;
+
+  /// No description provided for @pdfPreparing.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF hazırlanıyor…'**
+  String get pdfPreparing;
+
+  /// No description provided for @pdfError.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF oluşturulamadı.'**
+  String get pdfError;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer işlemler'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile mobile mobile-android eval eval-mock lint console smoke-console
+.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile mobile mobile-e2e mobile-android eval eval-mock lint console smoke-console
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -75,6 +75,9 @@ test-mobile: ## Flutter analyze and tests
 mobile: ## Run the mobile app on the iOS Simulator against the local stack
 	scripts/mobile-env.sh
 	cd apps/mobile && flutter run --dart-define-from-file=config/local.json
+
+mobile-e2e: ## Drive the mobile app on a booted iOS Simulator against the local stack (screenshots in .tmp/mobile-e2e)
+	scripts/with-local-env.sh scripts/mobile-e2e.sh
 
 mobile-android: ## Run the mobile app on an Android emulator against the local stack
 	scripts/mobile-env.sh

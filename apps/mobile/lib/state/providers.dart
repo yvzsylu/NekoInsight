@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/auth_repository.dart';
+import '../data/library.dart';
 import '../data/models.dart';
+import '../data/pdf_share.dart';
 import '../data/report.dart';
 import '../data/report_repository.dart';
 import '../data/run.dart';
@@ -69,4 +71,14 @@ final reportDetailProvider = FutureProvider.autoDispose.family<ReportDetail?, (S
 
 final versionsProvider = FutureProvider.autoDispose.family<List<VersionEntry>, String>(
   (ref, reportId) => ref.watch(reportRepositoryProvider).loadVersions(reportId),
+);
+
+final pdfShareProvider = Provider<PdfShare>((ref) => SystemPdfShare());
+
+final libraryProvider = FutureProvider.autoDispose.family<List<LibraryReport>, String>(
+  (ref, projectId) => ref.watch(reportRepositoryProvider).library(projectId),
+);
+
+final historyProvider = FutureProvider.autoDispose.family<List<HistoryRun>, (String, String)>(
+  (ref, key) => ref.watch(reportRepositoryProvider).history(projectId: key.$1, userId: key.$2),
 );

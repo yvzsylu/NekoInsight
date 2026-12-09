@@ -576,10 +576,32 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - The live test against the local stack also covers this screen's data: report load (KPI and chart blocks with results and narrative), then refine (v2 "Bölgeler Marmara ve Ege ile sınırlandırıldı."), versions [2, 1], and v1 shown as an old version with a successful run.
     - The simulator build passes.
 
-- [ ] **T35 — Library, history, PDF share**
+- [x] **T35 — Library, history, PDF share**
   Depends on: T34, T21
   Do: saved reports, my history (runs I triggered), rerun, PDF export/share of a report.
   Verify: widget tests; manual run on the simulator noted in the task.
+  Done: 2026-12-09 — Mobile Reports tab, rerun and PDF.
+  - Reports tab:
+    - "Raporlar": the project's readable reports (own and saved, by RLS) with Turkish-folded search over title and owner ("IZMIR" finds "İzmir"), filters Tümü / Kaydedilenler / Benim (analyst+), a saved badge, version, and last run status and time.
+    - "Geçmişim": runs I triggered in the project (status, version, time, scheduled tag).
+    - Pull to refresh, loading, empty (analyst and viewer variants) and error states. Lists refresh when the tab opens or a report closes.
+  - Report menu:
+    - "Yeniden çalıştır" (any reader, through `run-report`).
+    - "PDF olarak paylaş": the `pdf` package builds an A4 document (header, title, question, KPIs, chart data and tables up to 50 rows, analysis, assumptions, page numbers) and `printing` opens the system share sheet.
+    - Inter (SIL OFL, licence bundled) is bundled for Turkish glyphs offline, and is now also the app font from the tokens.
+  - Fixes found on the simulator:
+    - Signing out and in again could leave a single-project user on the picker; `/projects` now redirects home when there is only one project, and "Projeyi değiştir" is hidden then.
+    - Month axes on charts use short labels ("Haz 26") and label density follows the width (they overlapped).
+    - Step durations use Turkish formatting ("1,2 sn").
+  - Verify results:
+    - `flutter analyze` clean; 45 tests pass. New tests cover: library search and filters, history list, the viewer variant, rerun and PDF from the report menu with a fake share, PDF bytes with the bundled font and safe file names, the single-project redirect, and sign-out/sign-in.
+    - Live repository test: library 16 reports including the new one, history 30 runs, rerun succeeded.
+    - Manual run on the iPhone 17 simulator, automated as `make mobile-e2e` (integration_test plus `xcrun simctl` screenshots), passed in 55 s. As analyst@demo.local against the local stack:
+      - Password sign-in opened Neko Parts directly.
+      - Asked "Son 6 ayda aylık sipariş sayısı"; the live timeline went 1/5 → 5/5; the report showed a KPI (49.623) and a monthly bar chart.
+      - The AI details sheet opened. Geçmişim listed the new run first.
+      - In the library the report was opened and rerun ("Rapor güncel verilerle yeniden çalıştırıldı.").
+      - "PDF olarak paylaş" opened the iOS share sheet with son-6-ayda-aylik-siparis-sayisi (PDF, 12 KB).
 
 ### Phase 7 — Automation
 

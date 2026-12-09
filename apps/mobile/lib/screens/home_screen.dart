@@ -7,6 +7,7 @@ import '../router.dart';
 import '../state/providers.dart';
 import '../widgets/states.dart';
 import 'ask_screen.dart';
+import 'library_screen.dart';
 import 'projects_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -41,7 +42,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _ => ref.read(authRepositoryProvider).signOut(),
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'project', child: Text(l.switchProject)),
+              if ((ref.read(sessionProvider).value?.projects.length ?? 0) > 1)
+                PopupMenuItem(value: 'project', child: Text(l.switchProject)),
               PopupMenuItem(value: 'signout', child: Text(l.signOut)),
             ],
           ),
@@ -51,12 +53,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         index: _tab,
         children: [
           AskScreen(project: project),
-          MessageState(icon: Icons.insert_chart_outlined, title: l.reportsComingSoon),
+          LibraryScreen(project: project),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          // Reports may have changed on the Ask tab or elsewhere: reload when the tab opens.
+          if (i == 1) {
+            ref
+              ..invalidate(libraryProvider(project.id))
+              ..invalidate(historyProvider((project.id, ref.read(userIdProvider).value ?? '')));
+          }
+          setState(() => _tab = i);
+        },
         destinations: [
           NavigationDestination(icon: const Icon(Icons.chat_bubble_outline), label: l.tabAsk),
           NavigationDestination(icon: const Icon(Icons.insert_chart_outlined), label: l.tabReports),

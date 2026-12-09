@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neko_insight/app.dart';
 import 'package:neko_insight/data/auth_repository.dart';
+import 'package:neko_insight/data/library.dart';
 import 'package:neko_insight/data/models.dart';
+import 'package:neko_insight/data/pdf_share.dart';
 import 'package:neko_insight/data/report.dart';
 import 'package:neko_insight/data/report_repository.dart';
 import 'package:neko_insight/data/run.dart';
@@ -87,6 +90,7 @@ Widget testApp(
   FakeSessionRepository sessions, {
   FakeReportRepository? reports,
   FakeSpeechInput? speech,
+  FakePdfShare? pdf,
 }) =>
     ProviderScope(
       overrides: [
@@ -94,6 +98,7 @@ Widget testApp(
         sessionRepositoryProvider.overrideWithValue(sessions),
         reportRepositoryProvider.overrideWithValue(reports ?? FakeReportRepository()),
         speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput()),
+        pdfShareProvider.overrideWithValue(pdf ?? FakePdfShare()),
       ],
       child: const NekoApp(),
     );
@@ -152,6 +157,31 @@ class FakeReportRepository implements ReportRepository {
 
   @override
   Future<AgentResponse> answerClarification(String reportId, String answer) => _agent('answer:$answer');
+
+  final libraryReports = <LibraryReport>[];
+  final historyRuns = <HistoryRun>[];
+
+  @override
+  Future<List<LibraryReport>> library(String projectId) async => libraryReports;
+
+  @override
+  Future<List<HistoryRun>> history({required String projectId, required String userId}) async => historyRuns;
+
+  @override
+  Future<RunStatus> rerun(String reportId) async {
+    actions.add('rerun:$reportId');
+    final failure = failNext;
+    failNext = null;
+    if (failure != null) throw AgentException(failure);
+    return RunStatus.succeeded;
+  }
+}
+
+class FakePdfShare implements PdfShare {
+  final shared = <(Uint8List, String)>[];
+
+  @override
+  Future<void> share(Uint8List bytes, String filename) async => shared.add((bytes, filename));
 }
 
 class FakeSpeechInput implements SpeechInput {

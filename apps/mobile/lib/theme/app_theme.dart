@@ -31,6 +31,7 @@ ThemeData buildTheme(Brightness brightness) {
   final inputRadius = BorderRadius.circular(NekoTokens.radiusInput);
   final buttonShape = RoundedRectangleBorder(borderRadius: inputRadius);
   return ThemeData(
+    fontFamily: NekoTokens.fontSans,
     colorScheme: scheme,
     scaffoldBackgroundColor: c.background,
     extensions: [c],

@@ -19,11 +19,14 @@ abstract final class Routes {
 
 /// Where a user in this state must be sent, or null to stay.
 /// [signedIn] is null while the stored session is being restored.
-String? redirectFor({required bool? signedIn, required bool projectChosen, required String location}) {
+/// [singleProject] is true when the user has exactly one project: there is nothing to pick,
+/// so the picker is skipped (also after the session finishes loading on the picker).
+String? redirectFor({required bool? signedIn, required bool projectChosen, required String location, bool singleProject = false}) {
   if (signedIn == null) return location == Routes.splash ? null : Routes.splash;
   if (!signedIn) return location == Routes.login ? null : Routes.login;
   if (!projectChosen) return location == Routes.projects ? null : Routes.projects;
   if (location == Routes.login || location == Routes.splash) return Routes.home;
+  if (location == Routes.projects && singleProject) return Routes.home;
   return null;
 }
 
@@ -42,6 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         signedIn: user.isLoading && !user.hasValue ? null : user.value != null,
         projectChosen: ref.read(currentProjectProvider) != null,
         location: state.matchedLocation,
+        singleProject: ref.read(sessionProvider).value?.projects.length == 1,
       );
     },
     routes: [

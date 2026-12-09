@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
+import '../data/pdf_share.dart';
 import '../data/report.dart';
+import '../data/report_pdf.dart';
 import '../data/report_repository.dart';
 import '../data/run.dart';
 import '../l10n/app_localizations.dart';
@@ -66,6 +68,41 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         ..invalidate(versionsProvider(widget.reportId));
     } on AgentException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(agentErrorMessage(AppLocalizations.of(context), e.code))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _rerun() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    messenger.showSnackBar(SnackBar(content: Text(l.rerunning)));
+    try {
+      final status = await ref.read(reportRepositoryProvider).rerun(widget.reportId);
+      ref.invalidate(reportDetailProvider((widget.reportId, null)));
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(status == RunStatus.succeeded ? l.rerunDone : l.runFailed)));
+    } on AgentException catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(agentErrorMessage(l, e.code))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _sharePdf(ReportDetail detail) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final fonts = await loadPdfFonts();
+      final bytes = await buildReportPdf(detail, regular: fonts.regular, bold: fonts.bold);
+      await ref.read(pdfShareProvider).share(bytes, pdfFileName(detail.spec!.title));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.pdfError)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -163,6 +200,22 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               tooltip: l.aiDetails,
               icon: const Icon(Icons.auto_awesome_outlined),
               onPressed: () => showAiDetails(context, spec, d.run!),
+            ),
+          if (spec != null && !running)
+            PopupMenuButton<String>(
+              key: const Key('report-menu'),
+              tooltip: l.moreActions,
+              enabled: !_busy,
+              onSelected: (value) => switch (value) {
+                'rerun' => _rerun(),
+                _ => _sharePdf(d),
+              },
+              itemBuilder: (_) => [
+                if (d.isCurrent && status != RunStatus.needsClarification)
+                  PopupMenuItem(value: 'rerun', child: ListTile(leading: const Icon(Icons.refresh), title: Text(l.rerun))),
+                if (status == RunStatus.succeeded)
+                  PopupMenuItem(value: 'pdf', child: ListTile(leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(l.sharePdf))),
+              ],
             ),
         ],
       ),

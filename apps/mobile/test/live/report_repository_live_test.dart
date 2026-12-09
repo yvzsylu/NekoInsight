@@ -65,6 +65,16 @@ void main() {
     expect(old.isCurrent, isFalse);
     expect(old.run!.status, RunStatus.succeeded);
 
+    final library = await reports.library(project.id);
+    final history = await reports.history(projectId: project.id, userId: auth.user!.id);
+    final rerun = await reports.rerun(started.reportId);
+    // ignore: avoid_print
+    print('library=${library.length} (has new: ${library.any((r) => r.id == started.reportId)}) '
+        'history=${history.length} first="${history.first.reportTitle}" v${history.first.version} rerun=${rerun.name}');
+    expect(library.any((r) => r.id == started.reportId && r.lastRunStatus == RunStatus.succeeded), isTrue);
+    expect(history.first.reportId, started.reportId);
+    expect(rerun, RunStatus.succeeded);
+
     await expectLater(
       reports.ask(projectId: '00000000-0000-0000-0000-000000000000', question: 'x'),
       throwsA(isA<AgentException>()),

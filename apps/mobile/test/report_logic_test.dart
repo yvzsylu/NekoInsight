@@ -43,7 +43,7 @@ void main() {
     final trend = spec.blocks.firstWhere((b) => b.id == 'aylik_trend') as ChartBlock;
     final long = toChartData(trend, result.resultFor('aylik_trend')!);
     expect(long.series, ['Bayi', 'Online']);
-    expect(long.labels, ['1 Oca 2026', '1 Şub 2026']);
+    expect(long.labels, ['Oca 26', 'Şub 26']);
     expect(long.values, [[10, 12], [5, 7]]);
     final bars = spec.blocks.firstWhere((b) => b.id == 'bolge_grafik') as ChartBlock;
     final wide = toChartData(bars, result.resultFor('bolge_grafik')!);
