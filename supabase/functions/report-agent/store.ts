@@ -74,3 +74,63 @@ export async function finishRun(pool: Sql, finish: FinishRun): Promise<void> {
       where id = ${finish.ids.runId}`;
   });
 }
+
+export interface StoredReport {
+  id: string;
+  projectId: string;
+  ownerId: string;
+  currentVersion: number;
+  isSaved: boolean;
+}
+
+export async function loadReport(pool: Sql, reportId: string): Promise<StoredReport | undefined> {
+  const [row] =
+    await pool`select id, project_id, owner_id, current_version, is_saved from public.reports where id = ${reportId}`;
+  if (!row) return undefined;
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    ownerId: row.owner_id,
+    currentVersion: row.current_version,
+    isSaved: row.is_saved,
+  };
+}
+
+export async function loadVersionSpec(pool: Sql, reportId: string, version: number): Promise<ReportSpec | undefined> {
+  const [row] =
+    await pool`select spec from public.report_versions where report_id = ${reportId} and version = ${version}`;
+  return row?.spec as ReportSpec | undefined;
+}
+
+/** Block results of the latest successful run of a version, by block id. */
+export async function latestResults(pool: Sql, reportId: string, version: number): Promise<Map<string, BlockResult>> {
+  const [row] = await pool`select result from public.report_runs
+    where report_id = ${reportId} and version = ${version} and status = 'succeeded'
+    order by created_at desc limit 1`;
+  const blocks = (row?.result as { blocks?: BlockResult[] } | null)?.blocks ?? [];
+  return new Map(blocks.filter((b) => !b.error).map((b) => [b.blockId, b]));
+}
+
+/**
+ * Next version (current + 1, under a row lock so concurrent changes cannot
+ * collide) with a provisional spec and a running run; moves current_version.
+ */
+export async function createVersionRecords(
+  pool: Sql,
+  input: { reportId: string; userId: string; instruction: string; provisional: ReportSpec },
+): Promise<ReportIds> {
+  return await pool.begin(async (tx) => {
+    const [report] = await tx`select current_version from public.reports where id = ${input.reportId} for update`;
+    const [latest] =
+      await tx`select coalesce(max(version), 0)::int as v from public.report_versions where report_id = ${input.reportId}`;
+    const version = Math.max(report!.current_version as number, latest!.v as number) + 1;
+    await tx`insert into public.report_versions (report_id, version, instruction, spec, created_by)
+      values (${input.reportId}, ${version}, ${input.instruction.slice(0, 4000)}, ${
+      tx.json(input.provisional)
+    }, ${input.userId})`;
+    await tx`update public.reports set current_version = ${version}, updated_at = now() where id = ${input.reportId}`;
+    const [run] = await tx`insert into public.report_runs (report_id, version, triggered_by, triggered_by_user, status)
+      values (${input.reportId}, ${version}, 'user', ${input.userId}, 'running') returning id`;
+    return { reportId: input.reportId, version, runId: run!.id as string };
+  });
+}

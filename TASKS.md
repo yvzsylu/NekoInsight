@@ -262,10 +262,18 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - "Mart ayında hangi ürün gruplarında stok yüzünden satış kaçırdık?" → 2,489 units lost, filters lead (oil filter 1,132); 102 s.
   - Known limit: the first attempt at three concurrent creates hit a free-tier 429 on one of them; the retry fix above handles this. Plan latency of 40–100 s is dominated by free-tier thinking time.
 
-- [ ] **T20 — `report-agent`: refine, block refine, revert**
+- [x] **T20 — `report-agent`: refine, block refine, revert**
   Depends on: T19
   Do: PROJECT.md §6.3. Actions `refine` (whole report), `refine_block`, `revert` (creates a new version copying an old spec), `answer_clarification`. Re-run only changed blocks. Every version gets a one-line `change_summary`.
   Verify: tests for each action with `MockProvider`; version numbers increase; unchanged blocks are not re-executed.
+  Done: 2026-12-09 — `report-agent` now handles `refine`, `refine_block`, `revert` and `answer_clarification`.
+  - Access: analyst or higher, and only the report owner or a project admin (`access.ts`). Every action except revert is rate-limited.
+  - Versioning: `createVersionRecords` takes current+1 under a row lock, moves `current_version` and adds a running run; the response is 202 and the pipeline runs in the background through a generic `runReportJob` that audits `report.<action>`.
+  - `finishSpec` runs only new blocks, blocks with changed SQL (whitespace and trailing `;` normalized) or blocks with no reusable result. It reuses the results of the latest successful run, and re-narrates unless nothing ran and the block set is unchanged.
+  - refine (smart model → `RefinedSpec` + change summary). refine_block (`RefinedBlock`; id forced, target always re-runs). revert (copies the old spec; reuses that version's results and narrative; no LLM call). answer_clarification (re-plans "question (clarification → answer)", keeps the original question; summary "Netleştirme: …").
+  - Tests: 3 Deno tests including an integration test with 4 steps and an execution counter. refine: v2, 2 of 3 blocks ran and the KPI result was reused. refine_block: v3, 1 ran. revert: v4, 0 ran and 0 LLM calls. Clarification: v2 has a full report.
+  - Live check over HTTP: viewer 403. Analyst refine "Sadece İzmir ve Ankara… ilk 10" → succeeded in 13 s with change summary "Rapor İzmir ve Ankara şehirleriyle sınırlandırıldı…".
+  - Found during the live check: the free-tier `gemini-3.8-flash` allows only 20 requests/day. GeminiProvider now falls back smart → fast immediately on a daily-quota 429 (and skips the smart model for 15 min); SQL repairs now use the fast model, so a report costs one smart call.
 
 - [ ] **T21 — `run-report`, schedules and `export-report`**
   Depends on: T19

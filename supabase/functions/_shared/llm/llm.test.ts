@@ -113,6 +113,45 @@ Deno.test('gemini: output that never validates raises LlmOutputError', async () 
   await assertRejects(() => gemini(fn).generateJson(request), LlmOutputError);
 });
 
+Deno.test('gemini: a daily quota on the smart model falls back to the fast model at once', async () => {
+  GeminiProvider.exhausted.clear();
+  const daily = () =>
+    new ApiError({
+      message: '{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","retryDelay":"28066s"}',
+      status: 429,
+    });
+  const sleeps: number[] = [];
+  let clock = 1_000;
+  const { fn, seen } = scripted([daily(), '{"answer":"from fast","count":1}', '{"answer":"again","count":2}']);
+  const provider = new GeminiProvider({
+    apiKey: 'test',
+    models: { smart: 'model-smart', fast: 'model-fast' },
+    generateContent: fn,
+    retry: { sleep: (ms) => (sleeps.push(ms), Promise.resolve()), random: () => 0.5 },
+    now: () => clock,
+  });
+  const first = await provider.generateJson(request);
+  assertEquals([first.model, first.attempts, sleeps.length], ['model-fast', 1, 0]);
+  clock += 60_000; // within the skip window: go straight to the fast model
+  const second = await provider.generateJson(request);
+  assertEquals(second.model, 'model-fast');
+  assertEquals(seen.map((s) => s.model), ['model-smart', 'model-fast', 'model-fast']);
+  GeminiProvider.exhausted.clear();
+});
+
+Deno.test('a daily quota on the fast model has no fallback and fails as unavailable', async () => {
+  GeminiProvider.exhausted.clear();
+  const daily = () => new ApiError({ message: 'GenerateRequestsPerDayPerProjectPerModel', status: 429 });
+  const { fn } = scripted([daily(), daily(), daily()]);
+  const provider = new GeminiProvider({
+    apiKey: 'test',
+    models: { smart: 's', fast: 'f' },
+    generateContent: fn,
+    retry: noSleep,
+  });
+  await assertRejects(() => provider.generateJson({ ...request, model: 'fast' }), LlmUnavailableError, 'HTTP 429');
+});
+
 Deno.test('backoff is capped and jittered', () => {
   const policy = { baseDelayMs: 600, maxDelayMs: 8_000, random: () => 1 };
   assertEquals(backoffMs(1, policy), 600);

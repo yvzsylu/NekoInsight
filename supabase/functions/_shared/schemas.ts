@@ -84,6 +84,19 @@ export const Narration = z.strictObject({
 });
 export type Narration = z.infer<typeof Narration>;
 
+/** Whole-report refinement: the complete new spec plus a one-line summary of the change. */
+export const RefinedSpec = z.strictObject({
+  spec: PlannedSpec,
+  changeSummary: z.string().min(1).max(160),
+});
+export type RefinedSpec = z.infer<typeof RefinedSpec>;
+
+/** Block refinement: the replacement block plus a one-line summary. */
+export const RefinedBlock = z.strictObject({
+  block: ReportBlock,
+  changeSummary: z.string().min(1).max(160),
+});
+
 /** Self-repair output: a corrected statement for one block. */
 export const RepairedSql = z.strictObject({ sql: sqlText });
 

@@ -152,7 +152,8 @@ async function runBlock(
       schema: RepairedSql,
       system: REPAIR_SYSTEM,
       messages: repairMessages(context, block, sql, problem),
-      model: 'smart',
+      // Repairs are small and frequent: the fast model keeps the smart model's daily quota for planning.
+      model: 'fast',
       thinking: 'low',
       fixtureKey: `${block.id}:${attempt}:${sql}`,
     });

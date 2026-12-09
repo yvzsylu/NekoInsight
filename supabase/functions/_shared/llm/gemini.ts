@@ -39,6 +39,17 @@ export interface GeminiOptions {
   retry?: Partial<RetryPolicy>;
   /** Override for tests; defaults to the official SDK. */
   generateContent?: GenerateContentFn;
+  /** Tier to use when a tier's daily quota is exhausted (default: smart → fast). */
+  fallback?: Partial<Record<ModelTier, ModelTier>>;
+  now?: () => number;
+}
+
+/** How long a model whose daily quota ran out is skipped before trying it again. */
+const EXHAUSTED_SKIP_MS = 15 * 60 * 1000;
+
+/** Free-tier daily quota errors name a per-day quota id (e.g. GenerateRequestsPerDayPerProjectPerModel-FreeTier). */
+export function isDailyQuotaError(status: number | undefined, message: string): boolean {
+  return status === 429 && /PerDay/i.test(message);
 }
 
 function usageOf(meta: Awaited<ReturnType<GenerateContentFn>>['usageMetadata']): LlmUsage {
@@ -56,8 +67,14 @@ export class GeminiProvider implements LlmProvider {
   readonly #timeoutMs: number;
   readonly #retry: RetryPolicy;
   readonly #generate: GenerateContentFn;
+  readonly #fallback: Partial<Record<ModelTier, ModelTier>>;
+  readonly #now: () => number;
+  /** Models whose daily quota ran out, with the time it was seen (per isolate). */
+  static readonly exhausted = new Map<string, number>();
 
   constructor(options: GeminiOptions) {
+    this.#fallback = options.fallback ?? { smart: 'fast' };
+    this.#now = options.now ?? Date.now;
     this.#models = options.models;
     this.#timeoutMs = options.timeoutMs ?? 90_000;
     this.#retry = { ...DEFAULT_RETRY, ...options.retry };
@@ -71,7 +88,11 @@ export class GeminiProvider implements LlmProvider {
   }
 
   async generateJson<T extends z.ZodType>(request: LlmRequest<T>): Promise<LlmResult<z.infer<T>>> {
-    const model = this.#models[request.model];
+    const fallbackTier = this.#fallback[request.model];
+    const fallbackModel = fallbackTier ? this.#models[fallbackTier] : undefined;
+    let model = this.#models[request.model];
+    const seen = GeminiProvider.exhausted.get(model);
+    if (fallbackModel && seen !== undefined && this.#now() - seen < EXHAUSTED_SKIP_MS) model = fallbackModel;
     const responseJsonSchema = toResponseSchema(request.schema);
     const messages = [...request.messages];
     const started = performance.now();
@@ -94,6 +115,15 @@ export class GeminiProvider implements LlmProvider {
         });
       } catch (error) {
         const status = error instanceof ApiError ? error.status : undefined;
+        const message = error instanceof Error ? error.message : '';
+        if (isDailyQuotaError(status, message) && fallbackModel && model !== fallbackModel) {
+          // Waiting hours for a daily quota is pointless: switch tiers now, without spending an attempt.
+          GeminiProvider.exhausted.set(model, this.#now());
+          console.warn(JSON.stringify({ level: 'warn', event: 'llm_daily_quota', model, fallback: fallbackModel }));
+          model = fallbackModel;
+          attempt -= 1;
+          continue;
+        }
         const timedOut = error instanceof DOMException &&
           (error.name === 'TimeoutError' || error.name === 'AbortError');
         const retryable = timedOut || isRetryableStatus(status) || (status === undefined && error instanceof TypeError);
@@ -102,7 +132,7 @@ export class GeminiProvider implements LlmProvider {
           throw new LlmUnavailableError(`${request.name}: model call failed (${reason})`, { cause: error });
         }
         const backoff = backoffMs(attempt, this.#retry);
-        const delay = status === 429 ? rateLimitDelayMs((error as Error).message, backoff) : backoff;
+        const delay = status === 429 ? rateLimitDelayMs(message, backoff) : backoff;
         await this.#retry.sleep(delay);
         continue;
       }

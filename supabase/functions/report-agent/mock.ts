@@ -64,3 +64,13 @@ export function mockNarration(): Narration {
     suggestions: ['Geçen yılla karşılaştır', 'Sadece ilk 10'],
   };
 }
+
+/** Mock refinements keep the report as it is (offline mode cannot interpret instructions). */
+export function mockRefine(current: PlannedSpec) {
+  return { spec: current, changeSummary: 'Mock mod: değişiklik uygulanmadı' };
+}
+
+export function mockRefineBlock(current: PlannedSpec, blockId: string) {
+  const block = current.blocks.find((b) => b.id === blockId) ?? current.blocks[0]!;
+  return { block, changeSummary: 'Mock mod: değişiklik uygulanmadı' };
+}

@@ -80,3 +80,52 @@ export function narrateMessages(spec: PlannedSpec, results: BlockResult[], acces
   const payload = { question: spec.question, assumptions: spec.assumptions, dataAccess: access, blocks };
   return [{ role: 'user', text: `<data>\n${JSON.stringify(payload)}\n</data>` }];
 }
+
+export const REFINE_SYSTEM = `${PLAN_SYSTEM}
+
+You are changing an existing report (given in <current_spec>) according to <instruction>.
+- Keep every block the instruction does not affect exactly as it is: same id, same SQL, same fields.
+- Change or add only what the instruction needs; remove blocks only when asked. Keep ids stable for changed blocks.
+- Update title and assumptions when the meaning changes.
+- changeSummary: one short Turkish line describing the change (e.g. "Sadece 2026 ve bölge kırılımı").`;
+
+export const REFINE_BLOCK_SYSTEM = `${PLAN_SYSTEM}
+
+You are changing ONE block (given in <block>) of an existing report according to <instruction>.
+Return the full replacement block with the same id, and changeSummary: one short Turkish line.`;
+
+function specForPrompt(spec: PlannedSpec) {
+  return {
+    title: spec.title,
+    question: spec.question,
+    dataSourceId: spec.dataSourceId,
+    assumptions: spec.assumptions,
+    blocks: spec.blocks,
+  };
+}
+
+export function refineMessages(context: AgentContext, spec: PlannedSpec, instruction: string): LlmMessage[] {
+  return [{
+    role: 'user',
+    text: `<data>\n${describeContext(context)}\n</data>\n\n<current_spec>\n${
+      JSON.stringify(specForPrompt(spec))
+    }\n</current_spec>\n\n<instruction>\n${instruction}\n</instruction>`,
+  }];
+}
+
+export function refineBlockMessages(
+  context: AgentContext,
+  spec: PlannedSpec,
+  block: ReportBlock,
+  instruction: string,
+): LlmMessage[] {
+  return [{
+    role: 'user',
+    text: [
+      `<data>\n${describeContext(context)}\n</data>`,
+      `Report: ${spec.title} — ${spec.question}`,
+      `<block>\n${JSON.stringify(block)}\n</block>`,
+      `<instruction>\n${instruction}\n</instruction>`,
+    ].join('\n\n'),
+  }];
+}

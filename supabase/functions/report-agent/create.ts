@@ -3,7 +3,7 @@ import type { Sql } from '../_shared/deps.ts';
 import { executeExternal, executeInternal, loadVaultSecret, type QueryResult } from '../_shared/executor.ts';
 import { LlmOutputError, type LlmProvider, LlmUnavailableError } from '../_shared/llm/index.ts';
 import type { AgentContext, SourceContext } from './context.ts';
-import { type CreateOutcome, runCreatePipeline } from './pipeline.ts';
+import { type CreateOutcome, type PipelineDeps, runCreatePipeline } from './pipeline.ts';
 import { StepTracker } from './steps.ts';
 import { finishRun, type ReportIds, updateSteps } from './store.ts';
 
@@ -13,6 +13,20 @@ export interface JobDeps {
   execute: (source: SourceContext, sql: string) => Promise<QueryResult>;
   audit: (event: AuditEvent) => Promise<void>;
   rowCap: number;
+}
+
+export type ReportAction = 'create' | 'refine' | 'refine_block' | 'revert' | 'answer_clarification';
+
+export interface JobOutcome extends CreateOutcome {
+  changeSummary: string;
+}
+
+export interface ReportJob {
+  ids: ReportIds;
+  context: AgentContext;
+  userId: string;
+  action: ReportAction;
+  pipeline: (deps: PipelineDeps) => Promise<JobOutcome>;
 }
 
 export interface CreateJob {
@@ -43,7 +57,7 @@ export function safeFailure(error: unknown): string {
   return 'Report generation failed';
 }
 
-async function auditQueries(deps: JobDeps, job: CreateJob, outcome: CreateOutcome): Promise<void> {
+async function auditQueries(deps: JobDeps, job: ReportJob, outcome: CreateOutcome): Promise<void> {
   for (const result of outcome.results) {
     await deps.audit({
       action: 'query.execute',
@@ -62,23 +76,19 @@ async function auditQueries(deps: JobDeps, job: CreateJob, outcome: CreateOutcom
   }
 }
 
-/** Background part of `create`: pipeline, persistence and audit. Never throws. */
-export async function runCreateJob(deps: JobDeps, job: CreateJob): Promise<CreateOutcome | undefined> {
+/** Background part of every report action: pipeline, persistence and audit. Never throws. */
+export async function runReportJob(deps: JobDeps, job: ReportJob): Promise<JobOutcome | undefined> {
   const started = performance.now();
   const steps = new StepTracker((s) => updateSteps(deps.pool, job.ids.runId, s));
   try {
-    const outcome = await runCreatePipeline(
-      { provider: deps.provider, execute: deps.execute, steps, rowCap: deps.rowCap },
-      job.context,
-      job.question,
-    );
+    const outcome = await job.pipeline({ provider: deps.provider, execute: deps.execute, steps, rowCap: deps.rowCap });
     await steps.start('save');
     await steps.finish('save', 'done');
     await finishRun(deps.pool, {
       ids: job.ids,
       status: outcome.status,
       spec: outcome.spec,
-      changeSummary: 'İlk sürüm',
+      changeSummary: outcome.changeSummary,
       results: outcome.results,
       steps: steps.steps,
       durationMs: Math.round(performance.now() - started),
@@ -86,13 +96,14 @@ export async function runCreateJob(deps: JobDeps, job: CreateJob): Promise<Creat
       error: outcome.error ?? null,
     });
     await deps.audit({
-      action: 'report.create',
+      action: `report.${job.action}`,
       actorId: job.userId,
       projectId: job.context.project.id,
       entity: 'report',
       entityId: job.ids.reportId,
       details: {
         runId: job.ids.runId,
+        version: job.ids.version,
         status: outcome.status,
         blocks: outcome.results.length,
         tokens: outcome.usage.totalTokens,
@@ -102,7 +113,13 @@ export async function runCreateJob(deps: JobDeps, job: CreateJob): Promise<Creat
     return outcome;
   } catch (error) {
     console.error(
-      JSON.stringify({ level: 'error', event: 'report_create_failed', runId: job.ids.runId, error: String(error) }),
+      JSON.stringify({
+        level: 'error',
+        event: 'report_job_failed',
+        action: job.action,
+        runId: job.ids.runId,
+        error: String(error),
+      }),
     );
     for (const step of steps.steps.filter((s) => s.status === 'running')) await steps.finish(step.key, 'failed');
     try {
@@ -118,12 +135,12 @@ export async function runCreateJob(deps: JobDeps, job: CreateJob): Promise<Creat
         error: safeFailure(error),
       });
       await deps.audit({
-        action: 'report.create_failed',
+        action: 'report.failed',
         actorId: job.userId,
         projectId: job.context.project.id,
         entity: 'report',
         entityId: job.ids.reportId,
-        details: { runId: job.ids.runId, reason: error instanceof Error ? error.name : 'unknown' },
+        details: { runId: job.ids.runId, action: job.action, reason: error instanceof Error ? error.name : 'unknown' },
       });
     } catch (persistError) {
       console.error(
@@ -132,4 +149,15 @@ export async function runCreateJob(deps: JobDeps, job: CreateJob): Promise<Creat
     }
     return undefined;
   }
+}
+
+/** `create`: plan a new report from a question. */
+export function runCreateJob(deps: JobDeps, job: CreateJob): Promise<JobOutcome | undefined> {
+  return runReportJob(deps, {
+    ids: job.ids,
+    context: job.context,
+    userId: job.userId,
+    action: 'create',
+    pipeline: async (p) => ({ ...(await runCreatePipeline(p, job.context, job.question)), changeSummary: 'İlk sürüm' }),
+  });
 }
