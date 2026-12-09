@@ -13,10 +13,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SUPABASE_CLI_VERSION: 3.5.0
+  DENO_VERSION: 2.9.8
+  NODE_VERSION: 26
+  FLUTTER_VERSION: 3.47.6
+  # Services the tests never touch; skipping them makes `supabase start` faster.
+  SUPABASE_SKIP: studio,imgproxy,vector,logflare,mailpit,supavisor,postgres-meta
+
 jobs:
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
@@ -46,3 +56,184 @@ jobs:
       scan-args: |-
         --recursive
         ./
+
+  db:
+    name: Database (pgTAP)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13  # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Start Supabase (migrations + seed.sql)
+        run: supabase start -x "${SUPABASE_SKIP},edge-runtime"
+      - name: pgTAP
+        run: supabase test db
+      - name: Lint database functions
+        run: supabase db lint --level warning --fail-on warning
+      - name: Security advisors
+        run: supabase db advisors --type security --level warn --fail-on warn
+
+  functions:
+    name: Edge Functions (Deno, mock LLM)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed  # v2.0.5
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13  # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Format, lint and type-check
+        run: |
+          cd supabase/functions && deno fmt --check && deno lint && deno task check
+          cd ../../evals && deno fmt --check src golden && deno lint src && deno task check
+      - name: Eval comparator tests
+        run: cd evals && deno task test
+      - name: Install npm workspaces
+        run: npm ci
+      - name: Throwaway env (mock LLM, random secrets)
+        run: scripts/ci-env.sh && scripts/sync-env.sh
+      - name: Start Supabase
+        run: supabase start -x "${SUPABASE_SKIP}"
+      - name: Seed demo users and datasets
+        run: make seed
+      - name: Deno tests against the local stack
+        run: make test-functions
+      - name: Permission matrix over HTTP (functions served with the mock LLM)
+        run: make test-integration
+
+  console:
+    name: Console (lint, typecheck, vitest, build) and automation tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Build-time public values only; no secrets in the console.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_build_placeholder_00000000
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install npm workspaces
+        run: npm ci
+      - name: Token generator check and tests
+        run: |
+          npm run check --workspace tools/tokens
+          npm test --workspace tools/tokens
+      - name: Lint
+        run: npm run lint --workspace apps/console
+      - name: Typecheck
+        run: npm run typecheck --workspace apps/console
+      - name: Unit tests
+        run: npm test --workspace apps/console
+      - name: Build
+        run: npm run build --workspace apps/console
+      - name: No secrets in the client bundle
+        run: |
+          if grep -rlE 'sb_secret_[A-Za-z0-9]|GEMINI_API_KEY' apps/console/.next/static; then
+            echo "::error::secret-looking strings in the client bundle"; exit 1
+          fi
+      - name: n8n workflow tests
+        run: node --test automation/n8n/tests/
+
+  mobile:
+    name: Mobile (flutter analyze, test)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Analyze and test
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  evals:
+    name: NL→SQL evals (Gemini)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL_SMART: ${{ vars.GEMINI_MODEL_SMART }}
+      GEMINI_MODEL_FAST: ${{ vars.GEMINI_MODEL_FAST }}
+    steps:
+      - name: Skip without a Gemini key
+        if: env.GEMINI_API_KEY == ''
+        run: echo "GEMINI_API_KEY repository secret not set; evals skipped."
+      - name: Checkout
+        if: env.GEMINI_API_KEY != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Deno
+        if: env.GEMINI_API_KEY != ''
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed  # v2.0.5
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Set up Node
+        if: env.GEMINI_API_KEY != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Set up Supabase CLI
+        if: env.GEMINI_API_KEY != ''
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13  # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Stack, seed and evals
+        if: env.GEMINI_API_KEY != ''
+        env:
+          LLM_PROVIDER: gemini
+        run: |
+          npm ci
+          scripts/ci-env.sh && scripts/sync-env.sh
+          supabase start -x "${SUPABASE_SKIP}"
+          make seed
+          make eval
+      - name: Upload eval report
+        if: env.GEMINI_API_KEY != '' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: eval-report
+          path: evals/report.md
+          if-no-files-found: warn
