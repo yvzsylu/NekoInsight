@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neko_insight/app.dart';
 import 'package:neko_insight/data/auth_repository.dart';
 import 'package:neko_insight/data/models.dart';
+import 'package:neko_insight/data/report_repository.dart';
+import 'package:neko_insight/data/run.dart';
 import 'package:neko_insight/data/session_repository.dart';
+import 'package:neko_insight/data/speech.dart';
 import 'package:neko_insight/state/providers.dart';
 
 class FakeAuthRepository implements AuthRepository {
@@ -78,10 +81,71 @@ class FakeSessionRepository implements SessionRepository {
 const neko = Project(id: 'p-neko', name: 'Neko Parts', role: ProjectRole.analyst);
 const foods = Project(id: 'p-foods', name: 'Fresh Foods', role: ProjectRole.viewer);
 
-Widget testApp(FakeAuthRepository auth, FakeSessionRepository sessions) => ProviderScope(
+Widget testApp(
+  FakeAuthRepository auth,
+  FakeSessionRepository sessions, {
+  FakeReportRepository? reports,
+  FakeSpeechInput? speech,
+}) =>
+    ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         sessionRepositoryProvider.overrideWithValue(sessions),
+        reportRepositoryProvider.overrideWithValue(reports ?? FakeReportRepository()),
+        speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput()),
       ],
       child: const NekoApp(),
+    );
+
+class FakeReportRepository implements ReportRepository {
+  FakeReportRepository({this.starters = const ['Bu yıl bölgelere göre toplam ciro', 'En çok satan 10 ürün']});
+
+  final List<String> starters;
+  final asked = <String>[];
+  final runs = StreamController<ReportRun>.broadcast();
+  AgentErrorCode? failNext;
+
+  @override
+  Future<List<String>> starterQuestions(String projectId) async => starters;
+
+  @override
+  Future<AgentResponse> ask({required String projectId, required String question}) async {
+    asked.add(question);
+    final failure = failNext;
+    failNext = null;
+    if (failure != null) throw AgentException(failure);
+    return const AgentResponse(reportId: 'r-1', version: 1, runId: 'run-1');
+  }
+
+  @override
+  Stream<ReportRun> watchRun(String runId) => runs.stream;
+}
+
+class FakeSpeechInput implements SpeechInput {
+  FakeSpeechInput({this.available = true, this.words = 'Son 6 ayda aylık sipariş sayısı'});
+
+  final bool available;
+  final String words;
+  bool listening = false;
+
+  @override
+  Future<bool> initialize() async => available;
+
+  @override
+  Future<void> start({required void Function(String text, bool isFinal) onText, required void Function() onDone}) async {
+    listening = true;
+    onText(words, true);
+  }
+
+  @override
+  Future<void> stop() async => listening = false;
+}
+
+ReportRun run(RunStatus status, List<(StepKey, StepStatus)> steps, {String? error}) => ReportRun(
+      id: 'run-1',
+      reportId: 'r-1',
+      version: 1,
+      status: status,
+      error: error,
+      steps: [for (final (k, s) in steps) RunStep(key: k, status: s, durationMs: s == StepStatus.done ? 1200 : null)],
     );

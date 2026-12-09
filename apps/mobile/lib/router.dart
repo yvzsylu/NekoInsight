@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/projects_screen.dart';
+import 'screens/report_screen.dart';
 import 'screens/splash_screen.dart';
 import 'state/providers.dart';
 
@@ -13,6 +14,7 @@ abstract final class Routes {
   static const login = '/login';
   static const projects = '/projects';
   static const home = '/home';
+  static String report(String id) => '/reports/$id';
 }
 
 /// Where a user in this state must be sent, or null to stay.
@@ -47,6 +49,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.projects, builder: (_, _) => const ProjectsScreen()),
       GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: '/reports/:id',
+        builder: (_, state) => ReportScreen(reportId: state.pathParameters['id']!),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

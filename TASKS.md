@@ -528,10 +528,26 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - `flutter test`: 11 tests pass. They cover config, roles and projects, redirects and the auth error map, plus widget flows with fake repositories: password sign-in with a wrong-password message, then picker, home and sign-out; e-mail code sign-in with code validation that opens the only project; empty projects; a deactivated account.
     - `flutter build ios --simulator --debug --dart-define-from-file=config/local.json` built `Runner.app` in 36 s. It was installed and launched on the iPhone 17 simulator and the login screen rendered.
 
-- [ ] **T33 — Ask screen**
+- [x] **T33 — Ask screen**
   Depends on: T32, T19
   Do: text input, microphone button with on-device speech-to-text (`tr_TR`), starter questions, live step timeline via Realtime.
   Verify: widget tests for the timeline states.
+  Done: 2026-12-09 — Ask tab in the mobile app.
+  - Ask screen:
+    - Question box with a microphone button. `speech_to_text` uses `tr_TR` with `onDevice: true` and dictation mode, so audio stays on the device. Permission is asked on first use, and a Turkish message appears when recognition is unavailable.
+    - The project's starter questions are tappable chips, with loading, empty and error states.
+    - Agent error codes map to Turkish messages. Viewers get a "requires analyst" state instead of the form.
+  - Live progress:
+    - `SupabaseReportRepository.watchRun` follows the `report_runs` row over Realtime, with a 3 s poll fallback, and completes when the run finishes.
+    - `StepTimeline` shows pending, running, done (with duration), failed and skipped steps with an n/m progress bar. It is a port of the console's timeline rules: guard and repair appear only when reported, a cut-short step shows as failed, and steps after an early stop show as skipped.
+    - When the run succeeds, "Raporu aç" opens `/reports/:id` (filled in by T34); a clarification leads to the same page. "Yeni soru" starts over.
+  - Verify results:
+    - `flutter analyze` is clean; 25 tests pass.
+      - Timeline logic: active, guard/repair, failed, succeeded, tolerant parsing, error codes.
+      - StepTimeline widget states: running, succeeded, failed/skipped, clarification.
+      - Ask flow with fake repositories: starter chip, then live timeline, then open report; a rate-limit error; voice dictation filling the box; voice unavailable; viewer blocked.
+    - Opt-in live test (`flutter test test/live --dart-define=LIVE=true`) as the analyst against the local stack: 10 starter questions; "Bu yıl bölgelere göre toplam ciro" succeeded with 6 live updates (running, then succeeded), all five steps done; an unknown project returned an AgentException.
+    - The simulator build passes.
 
 - [ ] **T34 — Report screen and refinement**
   Depends on: T33, T20

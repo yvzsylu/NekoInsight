@@ -10,7 +10,13 @@
   "codeTab": "E-posta kodu",
   "sendCode": "Kod gönder",
   "codeSent": "{email} adresine 6 haneli bir kod gönderdik.",
-  "@codeSent": { "placeholders": { "email": { "type": "String" } } },
+  "@codeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "code": "Doğrulama kodu",
   "verifyCode": "Doğrula",
   "demoHint": "Demo kullanıcıları: analyst@demo.local, viewer@demo.local",
@@ -35,8 +41,62 @@
   "signOut": "Çıkış yap",
   "tabAsk": "Sor",
   "tabReports": "Raporlar",
-  "askComingSoon": "Soru sorma ekranı bir sonraki adımda geliyor.",
   "reportsComingSoon": "Rapor kütüphanesi bir sonraki adımda geliyor.",
   "configErrorTitle": "Uygulama yapılandırılmamış",
-  "configErrorBody": "SUPABASE_URL ve SUPABASE_PUBLISHABLE_KEY değerleri --dart-define-from-file ile verilmeli."
+  "configErrorBody": "SUPABASE_URL ve SUPABASE_PUBLISHABLE_KEY değerleri --dart-define-from-file ile verilmeli.",
+  "askTitle": "Ne öğrenmek istersiniz?",
+  "askPlaceholder": "Örn. Geçen ay bölgelere göre ciro nasıldı?",
+  "askSubmit": "Raporu hazırla",
+  "askViewerOnly": "Soru sormak için analist rolü gerekir.",
+  "askViewerHint": "Raporlar sekmesinden paylaşılan raporları görebilirsiniz.",
+  "voiceStart": "Sesle sor",
+  "voiceStop": "Dinlemeyi durdur",
+  "listening": "Dinliyorum…",
+  "voiceError": "Ses tanıma başlatılamadı. Mikrofon ve konuşma tanıma izinlerini kontrol edin.",
+  "starterTitle": "Bu projede sorabilecekleriniz",
+  "starterEmpty": "Veri profillendikten sonra burada örnek sorular görünecek.",
+  "newQuestion": "Yeni soru",
+  "openReport": "Raporu aç",
+  "answerClarification": "Netleştirmeyi yanıtla",
+  "stepsTitle": "Rapor hazırlanıyor",
+  "stepsTitleDone": "Rapor hazır",
+  "stepsTitleFailed": "Rapor tamamlanamadı",
+  "stepsTitleClarify": "Netleştirme gerekiyor",
+  "stepsProgress": "{done}/{total} adım",
+  "@stepsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepUnderstand": "Soru anlaşılıyor",
+  "stepPlan": "Rapor planlanıyor",
+  "stepGuard": "Sorgular güvenlik kontrolünden geçiyor",
+  "stepExecute": "Sorgular çalıştırılıyor",
+  "stepRepair": "Hatalı sorgular düzeltiliyor",
+  "stepNarrate": "Analiz yazılıyor",
+  "stepSave": "Kaydediliyor",
+  "stepPending": "Bekliyor",
+  "stepSkipped": "Atlandı",
+  "stepFailed": "Başarısız",
+  "durationSeconds": "{seconds} sn",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBadRequest": "İstek geçersiz. Projede onaylı veri olduğundan emin olun.",
+  "errorUnauthorized": "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.",
+  "errorForbidden": "Bu işlem için yetkiniz yok.",
+  "errorNotFound": "Kayıt bulunamadı.",
+  "errorConflict": "Bu kayıt az önce değişti. Yenileyip tekrar deneyin.",
+  "errorUpstream": "Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.",
+  "errorTooLarge": "İstek çok büyük.",
+  "reportTitle": "Rapor"
 }

@@ -6,7 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'config.dart';
 import 'data/auth_repository.dart';
+import 'data/report_repository.dart';
 import 'data/session_repository.dart';
+import 'data/speech.dart';
 import 'l10n/app_localizations.dart';
 import 'state/providers.dart';
 import 'theme/app_theme.dart';
@@ -29,6 +31,8 @@ Future<void> main() async {
       overrides: [
         authRepositoryProvider.overrideWithValue(SupabaseAuthRepository(client.auth)),
         sessionRepositoryProvider.overrideWithValue(SupabaseSessionRepository(client)),
+        reportRepositoryProvider.overrideWithValue(SupabaseReportRepository(client)),
+        speechInputProvider.overrideWithValue(DeviceSpeechInput()),
       ],
       child: const NekoApp(),
     ),

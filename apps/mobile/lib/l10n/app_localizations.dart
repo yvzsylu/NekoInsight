@@ -298,12 +298,6 @@ abstract class AppLocalizations {
   /// **'Raporlar'**
   String get tabReports;
 
-  /// No description provided for @askComingSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Soru sorma ekranı bir sonraki adımda geliyor.'**
-  String get askComingSoon;
-
   /// No description provided for @reportsComingSoon.
   ///
   /// In tr, this message translates to:
@@ -321,6 +315,234 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'SUPABASE_URL ve SUPABASE_PUBLISHABLE_KEY değerleri --dart-define-from-file ile verilmeli.'**
   String get configErrorBody;
+
+  /// No description provided for @askTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne öğrenmek istersiniz?'**
+  String get askTitle;
+
+  /// No description provided for @askPlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Geçen ay bölgelere göre ciro nasıldı?'**
+  String get askPlaceholder;
+
+  /// No description provided for @askSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporu hazırla'**
+  String get askSubmit;
+
+  /// No description provided for @askViewerOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soru sormak için analist rolü gerekir.'**
+  String get askViewerOnly;
+
+  /// No description provided for @askViewerHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporlar sekmesinden paylaşılan raporları görebilirsiniz.'**
+  String get askViewerHint;
+
+  /// No description provided for @voiceStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesle sor'**
+  String get voiceStart;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlemeyi durdur'**
+  String get voiceStop;
+
+  /// No description provided for @listening.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinliyorum…'**
+  String get listening;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses tanıma başlatılamadı. Mikrofon ve konuşma tanıma izinlerini kontrol edin.'**
+  String get voiceError;
+
+  /// No description provided for @starterTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu projede sorabilecekleriniz'**
+  String get starterTitle;
+
+  /// No description provided for @starterEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri profillendikten sonra burada örnek sorular görünecek.'**
+  String get starterEmpty;
+
+  /// No description provided for @newQuestion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni soru'**
+  String get newQuestion;
+
+  /// No description provided for @openReport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporu aç'**
+  String get openReport;
+
+  /// No description provided for @answerClarification.
+  ///
+  /// In tr, this message translates to:
+  /// **'Netleştirmeyi yanıtla'**
+  String get answerClarification;
+
+  /// No description provided for @stepsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor hazırlanıyor'**
+  String get stepsTitle;
+
+  /// No description provided for @stepsTitleDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor hazır'**
+  String get stepsTitleDone;
+
+  /// No description provided for @stepsTitleFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor tamamlanamadı'**
+  String get stepsTitleFailed;
+
+  /// No description provided for @stepsTitleClarify.
+  ///
+  /// In tr, this message translates to:
+  /// **'Netleştirme gerekiyor'**
+  String get stepsTitleClarify;
+
+  /// No description provided for @stepsProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done}/{total} adım'**
+  String stepsProgress(int done, int total);
+
+  /// No description provided for @stepUnderstand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soru anlaşılıyor'**
+  String get stepUnderstand;
+
+  /// No description provided for @stepPlan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor planlanıyor'**
+  String get stepPlan;
+
+  /// No description provided for @stepGuard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorgular güvenlik kontrolünden geçiyor'**
+  String get stepGuard;
+
+  /// No description provided for @stepExecute.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorgular çalıştırılıyor'**
+  String get stepExecute;
+
+  /// No description provided for @stepRepair.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatalı sorgular düzeltiliyor'**
+  String get stepRepair;
+
+  /// No description provided for @stepNarrate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz yazılıyor'**
+  String get stepNarrate;
+
+  /// No description provided for @stepSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydediliyor'**
+  String get stepSave;
+
+  /// No description provided for @stepPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get stepPending;
+
+  /// No description provided for @stepSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atlandı'**
+  String get stepSkipped;
+
+  /// No description provided for @stepFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarısız'**
+  String get stepFailed;
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} sn'**
+  String durationSeconds(String seconds);
+
+  /// No description provided for @errorBadRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek geçersiz. Projede onaylı veri olduğundan emin olun.'**
+  String get errorBadRequest;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yetkiniz yok.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunamadı.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kayıt az önce değişti. Yenileyip tekrar deneyin.'**
+  String get errorConflict;
+
+  /// No description provided for @errorUpstream.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.'**
+  String get errorUpstream;
+
+  /// No description provided for @errorTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek çok büyük.'**
+  String get errorTooLarge;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor'**
+  String get reportTitle;
 }
 
 class _AppLocalizationsDelegate

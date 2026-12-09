@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../router.dart';
 import '../state/providers.dart';
 import '../widgets/states.dart';
+import 'ask_screen.dart';
 import 'projects_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -49,7 +50,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: IndexedStack(
         index: _tab,
         children: [
-          MessageState(icon: Icons.chat_bubble_outline, title: l.askComingSoon),
+          AskScreen(project: project),
           MessageState(icon: Icons.insert_chart_outlined, title: l.reportsComingSoon),
         ],
       ),

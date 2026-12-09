@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/auth_repository.dart';
 import '../data/models.dart';
+import '../data/report_repository.dart';
+import '../data/run.dart';
 import '../data/session_repository.dart';
+import '../data/speech.dart';
 
 /// Overridden in main() (Supabase) and in tests (fakes).
 final authRepositoryProvider = Provider<AuthRepository>((ref) => throw UnimplementedError('authRepositoryProvider'));
@@ -46,3 +49,14 @@ final currentProjectProvider = Provider<Project?>((ref) {
   }
   return id == null && projects.length == 1 ? projects.single : null;
 });
+
+final reportRepositoryProvider = Provider<ReportRepository>((ref) => throw UnimplementedError('reportRepositoryProvider'));
+final speechInputProvider = Provider<SpeechInput>((ref) => throw UnimplementedError('speechInputProvider'));
+
+final starterQuestionsProvider = FutureProvider.autoDispose.family<List<String>, String>(
+  (ref, projectId) => ref.watch(reportRepositoryProvider).starterQuestions(projectId),
+);
+
+final runProvider = StreamProvider.autoDispose.family<ReportRun, String>(
+  (ref, runId) => ref.watch(reportRepositoryProvider).watchRun(runId),
+);

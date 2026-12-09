@@ -116,9 +116,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tabReports => 'Raporlar';
 
   @override
-  String get askComingSoon => 'Soru sorma ekranı bir sonraki adımda geliyor.';
-
-  @override
   String get reportsComingSoon =>
       'Rapor kütüphanesi bir sonraki adımda geliyor.';
 
@@ -128,4 +125,129 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get configErrorBody =>
       'SUPABASE_URL ve SUPABASE_PUBLISHABLE_KEY değerleri --dart-define-from-file ile verilmeli.';
+
+  @override
+  String get askTitle => 'Ne öğrenmek istersiniz?';
+
+  @override
+  String get askPlaceholder => 'Örn. Geçen ay bölgelere göre ciro nasıldı?';
+
+  @override
+  String get askSubmit => 'Raporu hazırla';
+
+  @override
+  String get askViewerOnly => 'Soru sormak için analist rolü gerekir.';
+
+  @override
+  String get askViewerHint =>
+      'Raporlar sekmesinden paylaşılan raporları görebilirsiniz.';
+
+  @override
+  String get voiceStart => 'Sesle sor';
+
+  @override
+  String get voiceStop => 'Dinlemeyi durdur';
+
+  @override
+  String get listening => 'Dinliyorum…';
+
+  @override
+  String get voiceError =>
+      'Ses tanıma başlatılamadı. Mikrofon ve konuşma tanıma izinlerini kontrol edin.';
+
+  @override
+  String get starterTitle => 'Bu projede sorabilecekleriniz';
+
+  @override
+  String get starterEmpty =>
+      'Veri profillendikten sonra burada örnek sorular görünecek.';
+
+  @override
+  String get newQuestion => 'Yeni soru';
+
+  @override
+  String get openReport => 'Raporu aç';
+
+  @override
+  String get answerClarification => 'Netleştirmeyi yanıtla';
+
+  @override
+  String get stepsTitle => 'Rapor hazırlanıyor';
+
+  @override
+  String get stepsTitleDone => 'Rapor hazır';
+
+  @override
+  String get stepsTitleFailed => 'Rapor tamamlanamadı';
+
+  @override
+  String get stepsTitleClarify => 'Netleştirme gerekiyor';
+
+  @override
+  String stepsProgress(int done, int total) {
+    return '$done/$total adım';
+  }
+
+  @override
+  String get stepUnderstand => 'Soru anlaşılıyor';
+
+  @override
+  String get stepPlan => 'Rapor planlanıyor';
+
+  @override
+  String get stepGuard => 'Sorgular güvenlik kontrolünden geçiyor';
+
+  @override
+  String get stepExecute => 'Sorgular çalıştırılıyor';
+
+  @override
+  String get stepRepair => 'Hatalı sorgular düzeltiliyor';
+
+  @override
+  String get stepNarrate => 'Analiz yazılıyor';
+
+  @override
+  String get stepSave => 'Kaydediliyor';
+
+  @override
+  String get stepPending => 'Bekliyor';
+
+  @override
+  String get stepSkipped => 'Atlandı';
+
+  @override
+  String get stepFailed => 'Başarısız';
+
+  @override
+  String durationSeconds(String seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get errorBadRequest =>
+      'İstek geçersiz. Projede onaylı veri olduğundan emin olun.';
+
+  @override
+  String get errorUnauthorized =>
+      'Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.';
+
+  @override
+  String get errorForbidden => 'Bu işlem için yetkiniz yok.';
+
+  @override
+  String get errorNotFound => 'Kayıt bulunamadı.';
+
+  @override
+  String get errorConflict =>
+      'Bu kayıt az önce değişti. Yenileyip tekrar deneyin.';
+
+  @override
+  String get errorUpstream =>
+      'Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.';
+
+  @override
+  String get errorTooLarge => 'İstek çok büyük.';
+
+  @override
+  String get reportTitle => 'Rapor';
 }
