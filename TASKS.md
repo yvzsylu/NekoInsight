@@ -458,10 +458,21 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
       - "Kampanya bütçelerinde kanallara göre toplam bütçe ne kadar?" succeeded in 3.1 s with exactly the CSV totals (Arama Motoru 175 000, Sosyal Medya 135 000, Etkinlik 88 000, E-posta 28 500).
       - The table was then disabled so it stays out of the demo's AI context.
 
-- [ ] **T30 — Members and permissions**
+- [x] **T30 — Members and permissions**
   Depends on: T25, T22
   Do: org members table (invite, org role, deactivate), project role matrix (users × projects), confirmation dialogs for privilege changes.
   Verify: changes appear in the audit log; non-admins cannot open the page.
+  Done: 2026-12-09 — Members page for org admins, built on the `admin` function.
+  - Org members table: name, e-mail, org role select, active/deactivated status, deactivate button, and an invite dialog (e-mail, name, org role).
+  - Project role matrix: users × projects with none/viewer/analyst/project_admin; org admins show as "Tüm projeler (yönetici)".
+  - Every privilege change goes through a confirmation dialog that warns about elevations; revokes and deactivation use a destructive button.
+  - The UI mirrors the server rules: only owners see or assign the owner role, and you cannot edit yourself. Conflict and forbidden errors have their own Turkish messages.
+  - Verify results:
+    - 56 vitest tests pass (matrix, elevation, request mapping, Turkish sort); lint, typecheck and build are green.
+    - `npm run smoke:members --workspace apps/console` passes:
+      - The owner sees the page and the analyst gets the forbidden state; the admin function returns 403 to the analyst.
+      - Invite → grant viewer → analyst → revoke → org admin → member → deactivate all returned 200, and changing your own role is refused (400).
+      - The audit log has admin.invite_user, member.project_role_insert/update/delete (with the project), member.org_role_change and admin.deactivate_user, all with the owner as actor.
 
 - [ ] **T31 — Audit and activity**
   Depends on: T25, T07

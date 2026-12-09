@@ -472,5 +472,43 @@
     "delete": "Sil",
     "deleted": "Doğrulanmış sorgu silindi.",
     "addedBy": "{name} · {date}"
+  },
+  "members": {
+    "orgTitle": "Organizasyon üyeleri",
+    "matrixTitle": "Proje rolleri",
+    "matrixHint": "Organizasyon yöneticileri tüm projelerde proje yöneticisidir.",
+    "invite": "Üye davet et",
+    "inviteTitle": "Üye davet et",
+    "inviteBody": "Davet e-postası gönderilir; kişi bağlantıyla parolasını belirler.",
+    "email": "E-posta",
+    "fullName": "Ad soyad",
+    "orgRole": "Organizasyon rolü",
+    "send": "Davet gönder",
+    "invited": "{email} davet edildi.",
+    "name": "Ad",
+    "status": "Durum",
+    "active": "Aktif",
+    "inactive": "Devre dışı",
+    "you": "siz",
+    "deactivate": "Devre dışı bırak",
+    "deactivateTitle": "{name} devre dışı bırakılsın mı?",
+    "deactivateBody": "Oturumları kapatılır, giriş yapamaz ve zamanlanmış raporları durdurulur. Raporları ve denetim kayıtları korunur.",
+    "deactivated": "{name} devre dışı bırakıldı.",
+    "changeOrgRoleTitle": "Organizasyon rolü değiştirilsin mi?",
+    "changeOrgRoleBody": "{name}: {from} → {to}",
+    "changeProjectRoleTitle": "Proje rolü değiştirilsin mi?",
+    "changeProjectRoleBody": "{name} · {project}: {from} → {to}",
+    "elevated": "Bu değişiklik yetkileri artırır.",
+    "confirm": "Onayla",
+    "cancel": "Vazgeç",
+    "updated": "Yetki güncellendi.",
+    "noAccess": "Erişim yok",
+    "allProjects": "Tüm projeler (yönetici)",
+    "noProjects": "Henüz proje yok.",
+    "mfaRequired": "Bu işlem için iki adımlı doğrulama gerekir.",
+    "errors": {
+      "conflict": "Bu değişiklik yapılamaz (ör. son sahip kaldırılamaz ya da e-posta zaten kayıtlı).",
+      "forbidden": "Bu işlem için yetkiniz yok."
+    }
   }
 }
