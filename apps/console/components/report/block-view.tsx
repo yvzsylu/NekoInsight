@@ -4,14 +4,11 @@ import { AlertTriangle, Inbox } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { blockTitleOf } from '@/lib/report/blocks';
 import type { BlockResult, ReportBlock } from '@/lib/report/schema';
 import { ChartView } from './chart-view';
 import { KpiCard } from './kpi-card';
 import { TableView } from './table-view';
-
-export function blockTitle(block: ReportBlock): string {
-  return block.type === 'kpi' ? block.label : block.title;
-}
 
 /** One report block with its loading (no result yet), error and empty states. */
 export function BlockView({ block, result, actions }: { block: ReportBlock; result?: BlockResult; actions?: ReactNode }) {
@@ -19,8 +16,8 @@ export function BlockView({ block, result, actions }: { block: ReportBlock; resu
 
   if (!result) {
     return block.type === 'kpi'
-      ? <Skeleton className="h-32 rounded-card" aria-label={blockTitle(block)} />
-      : <Skeleton className="h-80 rounded-card" aria-label={blockTitle(block)} />;
+      ? <Skeleton className="h-32 rounded-card" aria-label={blockTitleOf(block)} />
+      : <Skeleton className="h-80 rounded-card" aria-label={blockTitleOf(block)} />;
   }
   if (block.type === 'kpi' && !result.error && result.rows.length > 0) {
     return <KpiCard block={block} result={result} />;
@@ -38,9 +35,9 @@ export function BlockView({ block, result, actions }: { block: ReportBlock; resu
   }
 
   return (
-    <section className="rounded-card border border-border bg-card p-5" aria-label={blockTitle(block)}>
+    <section className="rounded-card border border-border bg-card p-5" aria-label={blockTitleOf(block)}>
       <header className="mb-4 flex items-start justify-between gap-3">
-        <h3 className={block.type === 'kpi' ? 'text-sm text-muted-foreground' : 'font-medium'}>{blockTitle(block)}</h3>
+        <h3 className={block.type === 'kpi' ? 'text-sm text-muted-foreground' : 'font-medium'}>{blockTitleOf(block)}</h3>
         {actions}
       </header>
       {body}

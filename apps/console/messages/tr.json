@@ -199,5 +199,94 @@
     "upstream_unavailable": "Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.",
     "internal": "Beklenmeyen bir hata oluştu.",
     "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin."
+  },
+  "refine": {
+    "placeholder": "Raporu değiştirin… (örn. Sadece Marmara bölgesini göster)",
+    "label": "Rapor için değişiklik isteği",
+    "submit": "Güncelle",
+    "working": "Rapor güncelleniyor…",
+    "blockMenu": "{title} için seçenekler",
+    "blockCustom": "Bu bölümü değiştir…",
+    "blockDialogTitle": "“{title}” bölümünü değiştir",
+    "blockDialogBody": "Bu bölüm için ne değişsin? Diğer bölümler aynı kalır.",
+    "blockPlaceholder": "Örn. Son 12 ayı göster",
+    "presets": {
+      "bar": "Çubuk grafik yap",
+      "line": "Çizgi grafik yap",
+      "pie": "Pasta grafik yap",
+      "table": "Tablo olarak göster",
+      "chart": "Grafiğe çevir",
+      "top10": "Sadece ilk 10'u göster"
+    },
+    "presetInstructions": {
+      "bar": "Bu bölümü çubuk grafik olarak göster.",
+      "line": "Bu bölümü çizgi grafik olarak göster.",
+      "pie": "Bu bölümü pasta grafik olarak göster.",
+      "table": "Bu bölümü tablo olarak göster.",
+      "chart": "Bu bölümü uygun bir grafik olarak göster.",
+      "top10": "Bu bölümde sadece en yüksek 10 kaydı göster."
+    },
+    "notRight": "Doğru değil",
+    "notRightPrefill": "Şu varsayım doğru değil: “{assumption}”. Doğrusu: ",
+    "cancel": "Vazgeç",
+    "apply": "Uygula"
+  },
+  "versions": {
+    "open": "Sürümler",
+    "title": "Sürüm geçmişi",
+    "description": "Her değişiklik yeni bir sürüm oluşturur; istediğiniz sürüme dönebilirsiniz.",
+    "current": "Güncel",
+    "first": "İlk sürüm",
+    "by": "{name} · {date}",
+    "revert": "Bu sürüme dön",
+    "revertTitle": "Sürüm {version} geri yüklensin mi?",
+    "revertBody": "Sürüm {version} yeni bir sürüm olarak kopyalanır ve sorguları yeniden çalıştırılır. Mevcut sürüm silinmez.",
+    "compare": "Karşılaştır",
+    "compareHint": "Karşılaştırmak için iki sürüm seçin.",
+    "select": "Sürüm {version} karşılaştırmaya ekle",
+    "loading": "Sürümler yükleniyor…",
+    "empty": "Bu raporun tek sürümü var."
+  },
+  "compare": {
+    "title": "Sürüm {a} ↔ Sürüm {b}",
+    "back": "Rapora dön",
+    "summary": "Değişiklikler",
+    "titleChanged": "Başlık değişti",
+    "noChanges": "Bölümlerde değişiklik yok.",
+    "assumptionAdded": "Yeni varsayım",
+    "assumptionRemoved": "Kaldırılan varsayım",
+    "noResults": "Bu sürümün başarılı bir çalıştırması yok.",
+    "needTwo": "Karşılaştırmak için en az iki sürüm gerekir.",
+    "changes": {
+      "added": "Eklendi",
+      "removed": "Kaldırıldı",
+      "changed": "Değişti",
+      "same": "Aynı"
+    }
+  },
+  "save": {
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "savedToast": "Rapor kaydedildi; proje izleyicileri artık görebilir.",
+    "unsavedToast": "Rapor kayıtlı raporlardan çıkarıldı.",
+    "unsave": "Kaydı kaldır"
+  },
+  "feedback": {
+    "label": "Bu rapor işinize yaradı mı?",
+    "up": "Faydalı",
+    "down": "Faydalı değil",
+    "comment": "Yorum (isteğe bağlı)",
+    "commentPlaceholder": "Neyi daha iyi yapabiliriz?",
+    "send": "Gönder",
+    "thanks": "Geri bildiriminiz için teşekkürler."
+  },
+  "promote": {
+    "open": "Doğrulanmış sorgu yap",
+    "title": "Doğrulanmış sorgulara ekle",
+    "body": "Seçilen sorgular, yapay zekânın bu projedeki benzer sorularda örnek alacağı doğrulanmış sorgular olur.",
+    "question": "Soru",
+    "submit": "Ekle",
+    "done": "{count, plural, one {# sorgu} other {# sorgu}} doğrulanmış sorgulara eklendi.",
+    "needsRating": "Önce olumlu bir değerlendirme gerekir."
   }
 }

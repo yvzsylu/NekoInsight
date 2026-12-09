@@ -1,8 +1,8 @@
 'use client';
 
-import { AlertTriangle, Lightbulb, Sparkle } from 'lucide-react';
+import { AlertTriangle, Lightbulb, Sparkle, ThumbsDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,17 +10,37 @@ import { AgentError, type AgentRequest, callReportAgent } from '@/lib/report/api
 import type { ReportState } from '@/lib/report/load';
 import { type BlockResult, isActive } from '@/lib/report/schema';
 import { useReport } from '@/lib/report/use-report';
+import { createClient } from '@/lib/supabase/client';
 import { AiDetails } from './ai-details';
+import { BlockMenu } from './block-menu';
 import { ReportBlocks } from './block-view';
 import { Clarification } from './clarification';
+import { FeedbackButtons } from './feedback-buttons';
 import { Narrative } from './narrative';
+import { PromoteDialog } from './promote-dialog';
+import { RefineBar } from './refine-bar';
+import { SaveButton } from './save-button';
 import { StepTimeline } from './step-timeline';
+import { VersionsPanel } from './versions-panel';
 
-export function ReportView({ initial, canChange }: { initial: ReportState; canChange: boolean }) {
+export interface ReportViewer {
+  userId: string;
+  /** Owner (analyst+) or project admin: may refine, revert, answer and save. */
+  canChange: boolean;
+  isProjectAdmin: boolean;
+}
+
+export function ReportView({ initial, viewer }: { initial: ReportState; viewer: ReportViewer }) {
+  const { canChange } = viewer;
   const t = useTranslations('report');
+  const tr = useTranslations('refine');
   const te = useTranslations('errors');
   const { state, reload } = useReport(initial);
   const [busy, setBusy] = useState(false);
+  const [refineText, setRefineText] = useState('');
+  const refineInput = useRef<HTMLInputElement>(null);
+  const hasPositive = usePositiveRating(state.report.id, viewer.isProjectAdmin);
+  const [ratedUp, setRatedUp] = useState(false);
   const { report, spec, run } = state;
   const status = run?.status ?? 'queued';
   const active = isActive(status);
@@ -34,6 +54,7 @@ export function ReportView({ initial, canChange }: { initial: ReportState; canCh
     setBusy(true);
     try {
       await callReportAgent(body);
+      if (body.action === 'refine') setRefineText('');
       await reload();
     } catch (error) {
       toast.error(te(error instanceof AgentError ? error.code : 'internal'));
@@ -55,7 +76,20 @@ export function ReportView({ initial, canChange }: { initial: ReportState; canCh
           </div>
           {spec && <p className="text-sm text-muted-foreground"><span className="sr-only">{t('question')}: </span>{spec.question}</p>}
         </div>
-        {blocks.length > 0 && !active && <AiDetails blocks={blocks} results={results} run={run} />}
+        <div className="flex flex-wrap items-center gap-2">
+          <VersionsPanel
+            reportId={report.id}
+            currentVersion={report.currentVersion}
+            canChange={canChange}
+            busy={busy || active}
+            onRevert={(version) => void send({ action: 'revert', reportId: report.id, version })}
+          />
+          {canChange && <SaveButton reportId={report.id} initialSaved={report.isSaved} />}
+          {viewer.isProjectAdmin && (hasPositive || ratedUp) && spec && results && status === 'succeeded' && (
+            <PromoteDialog spec={spec} results={results} projectId={report.projectId} userId={viewer.userId} />
+          )}
+          {blocks.length > 0 && !active && <AiDetails blocks={blocks} results={results} run={run} />}
+        </div>
       </header>
 
       {showTimeline && <StepTimeline steps={run?.steps ?? []} status={status} />}
@@ -87,12 +121,44 @@ export function ReportView({ initial, canChange }: { initial: ReportState; canCh
             {t('assumptions')}
           </h2>
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-            {spec.assumptions.map((a) => <li key={a}>{a}</li>)}
+            {spec.assumptions.map((a) => (
+              <li key={a}>
+                {a}
+                {canChange && (
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="ml-1 h-auto p-0 text-xs"
+                    onClick={() => {
+                      setRefineText(tr('notRightPrefill', { assumption: a }));
+                      refineInput.current?.focus();
+                    }}
+                  >
+                    <ThumbsDown className="size-3" aria-hidden />
+                    {tr('notRight')}
+                  </Button>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
       )}
 
-      {blocks.length > 0 && <ReportBlocks blocks={blocks} results={active ? undefined : results} />}
+      {blocks.length > 0 && (
+        <ReportBlocks
+          blocks={blocks}
+          results={active ? undefined : results}
+          blockActions={canChange && status === 'succeeded'
+            ? (block) => (
+              <BlockMenu
+                block={block}
+                busy={busy}
+                onRefine={(instruction) => void send({ action: 'refine_block', reportId: report.id, blockId: block.id, instruction })}
+              />
+            )
+            : undefined}
+        />
+      )}
 
       {status === 'succeeded' && (
         <section className="space-y-3 rounded-card border border-border bg-card p-5">
@@ -104,6 +170,12 @@ export function ReportView({ initial, canChange }: { initial: ReportState; canCh
             ? <Narrative text={spec.narrative} />
             : <p className="text-sm text-muted-foreground">{t('narrativeMissing')}</p>}
         </section>
+      )}
+
+      {status === 'succeeded' && run && (
+        <div className="flex justify-end">
+          <FeedbackButtons runId={run.id} userId={viewer.userId} onRated={(r) => setRatedUp(r === 1)} />
+        </div>
       )}
 
       {status === 'succeeded' && canChange && spec?.suggestions && spec.suggestions.length > 0 && (
@@ -125,6 +197,41 @@ export function ReportView({ initial, canChange }: { initial: ReportState; canCh
           </div>
         </section>
       )}
+
+      {canChange && (status === 'succeeded' || status === 'failed') && (
+        <div className="sticky bottom-4 z-10">
+          <RefineBar
+            value={refineText}
+            onChange={setRefineText}
+            onSubmit={(instruction) => void send({ action: 'refine', reportId: report.id, instruction })}
+            busy={busy}
+            inputRef={refineInput}
+          />
+        </div>
+      )}
     </div>
   );
+}
+
+
+/** For project admins: whether any run of this report was rated up (needed to promote queries). */
+function usePositiveRating(reportId: string, enabled: boolean): boolean {
+  const [positive, setPositive] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const { data: runs } = await supabase.from('report_runs').select('id').eq('report_id', reportId);
+      const ids = (runs ?? []).map((r) => r.id as string);
+      if (ids.length === 0) return;
+      const { count } = await supabase.from('report_feedback').select('run_id', { count: 'exact', head: true })
+        .in('run_id', ids).eq('rating', 1);
+      if (!cancelled) setPositive((count ?? 0) > 0);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reportId, enabled]);
+  return positive;
 }

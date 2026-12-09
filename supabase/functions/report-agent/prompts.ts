@@ -94,7 +94,10 @@ You are changing an existing report (given in <current_spec>) according to <inst
 export const REFINE_BLOCK_SYSTEM = `${PLAN_SYSTEM}
 
 You are changing ONE block (given in <block>) of an existing report according to <instruction>.
-Return the full replacement block with the same id, and changeSummary: one short Turkish line.`;
+Change only what the instruction asks for. Keep the block's filters (WHERE), period, grouping and measures exactly as
+they are unless the instruction changes them: turning a chart into a table must not drop a region or date filter.
+Return the full replacement block with the same id, and changeSummary: one short Turkish line that names only the
+changes you made.`;
 
 function specForPrompt(spec: PlannedSpec) {
   return {

@@ -392,10 +392,27 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
       - "En çok ciro getiren 10 ürün" → table (10 rows), 3.1 s.
       - All succeeded with a narrative. Realtime delivered 8–12 run events per report, and each report page rendered all of its blocks and the analysis.
 
-- [ ] **T27 — Refinement UX**
+- [x] **T27 — Refinement UX**
   Depends on: T26, T20
   Do: refine input on the report, per-block refine menu, assumption "Not right" action, version timeline with change summaries, compare two versions side by side, revert, save, rate (thumbs + comment); project admins can promote a positively rated report's queries to verified queries.
   Verify: vitest for timeline/compare logic; manual check of v1→v2→v3→revert noted in the task.
+  Done: 2026-12-09 — Refinement UX on the report page.
+  - Refine and block menu: a sticky refine bar; a per-block menu with presets (other chart types, table, chart, top 10) and a free instruction dialog; "Doğru değil" on each assumption prefills the refine bar.
+  - Versions panel: a timeline with change summaries, instruction, author and time; a revert confirmation; pick two versions to compare. `/reports/[id]/compare` shows both versions side by side (each with its latest successful run) plus a block diff (added/removed/changed/same, title and assumption changes).
+  - Save, rate and promote:
+    - Save toggle. Saving shares the report with viewers.
+    - Thumbs up/down with an optional comment for every reader. Writes use update-then-insert, because the column grant only allows changing rating and comment, so an upsert is refused.
+    - Project admins can promote the queries of an up-rated report to verified queries (checkbox per block; the question names the block when there are several).
+  - New migration `report_curation_audit`: audits `report.save`/`report.unsave` and `verified_query.insert|update|delete` (pgTAP: 6 new checks, 46 in total).
+  - Prompt: block refinement must keep the block's filters, period and grouping unless the instruction changes them. The first walk-through had dropped the v2 region filter while turning a chart into a table.
+  - Verify results:
+    - 40 vitest tests pass (spec diff, compare pair/selection, presets, promotion rows, feedback save).
+    - Lint, typecheck and build are green.
+    - Manual check with `npm run smoke:refine --workspace apps/console` (Gemini), all checks passed:
+      - v1 "Bu yıl bölgelere göre ciro ve sipariş sayısı" → v2 "Rapor Marmara ve Ege bölgeleri ile sınırlandırıldı." → v3 block `bolge_ciro_grafik` turned into a table, keeping the `region IN ('Marmara','Ege')` filter → v4 "v1 sürümüne geri dönüldü", with the same blocks as v1.
+      - Save, rating (down, then changed to up) and admin promotion work; an analyst cannot promote.
+      - The audit log has create/refine/refine_block/revert/save/verified_query.insert.
+      - The compare page shows v1 ↔ v3 with the changed block.
 
 - [ ] **T28 — Reports library, schedules, exports**
   Depends on: T27, T21
