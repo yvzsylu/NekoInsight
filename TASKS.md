@@ -687,10 +687,19 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - The Edge Function env treated an empty `GEMINI_API_KEY=` line as invalid even with the mock LLM. Empty values now count as unset (with a test).
     - CI must keep Auth's Mailpit for invite emails.
 
-- [ ] **T40 — README and demo guide**
+- [x] **T40 — README and demo guide**
   Depends on: T39
   Do: `README.md` with one-paragraph pitch, Scorecard and CI badges, Mermaid architecture, 10-minute quickstart (`make up`, `make env`, `make reset`, `make seed`, run console and mobile), demo users table, screenshots placeholders, security summary, repo health section, eval results. `docs/DEMO.md` with the 5-minute script from PROJECT.md §11 and 15 ready-to-paste example questions per project.
   Verify: follow the quickstart from a clean clone in a temp folder; it works end to end (note any fix).
+  Done: 2026-12-09 — README and demo guide.
+  - `README.md`: pitch, CI/Scorecard/license badges, real screenshots (mobile timeline and report, WF-01 email; console placeholders), Mermaid architecture, 10-minute quickstart with an `.env.local` key table and local URLs, demo users table, commands, automation, security summary, repo health and eval results (36/40, 90%).
+  - `docs/DEMO.md`: the §11 script with exact clicks and commands (including how to make a schedule due for WF-01), 15 example questions per project (★ marks planted insights), refinement examples, troubleshooting.
+  - Verify: fresh `git clone` from GitHub into a temp folder, with only `.env.local` copied in. The quickstart steps ran as written, all exit 0:
+    - `npm ci`, `make up`, `make reset` (Vault settings re-stored), `make seed` (all tables verified), `make n8n-import`, `make console`.
+    - `make smoke-console`: all role checks passed.
+    - Console ask through Gemini: succeeded in 13.2 s, 12 realtime events.
+    - `make mobile-e2e` from the clone: all 8 checkpoints on the simulator.
+  - Fix noted: in the original checkout `supabase link` had pinned PostgREST to the cloud's `v17.1`, which is not published as an image, so `make up` failed there (not in the clean clone). The pin was moved aside and a README note added.
 
 - [ ] **T41 — Final end-to-end check**
   Depends on: T40

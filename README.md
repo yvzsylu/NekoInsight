@@ -105,6 +105,8 @@ Local URLs:
 | Auth emails (OTP codes) | http://127.0.0.1:54324 |
 | n8n / Mailpit (workflow emails) | http://localhost:5678 / http://localhost:8025 |
 
+If `supabase start` fails to pull an image such as `postgrest:v17.1` after `supabase link`, the link pinned the cloud project's service versions in `supabase/.temp/*-version`. Delete the failing pin (e.g. `supabase/.temp/rest-version`) so the local stack uses the CLI's default.
+
 ## Demo users
 
 Every demo user signs in with `DEMO_PASSWORD`. Real users sign in with an email OTP.
