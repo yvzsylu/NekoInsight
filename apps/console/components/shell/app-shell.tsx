@@ -89,10 +89,10 @@ export function AppShell({ nav, projects, current, user, initialCollapsed, child
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-screen overflow-hidden print:block print:h-auto print:overflow-visible">
         <aside
           className={cn(
-            'hidden shrink-0 border-r border-border bg-sidebar transition-[width] duration-200 ease-out motion-reduce:transition-none md:block',
+            'hidden shrink-0 border-r border-border bg-sidebar transition-[width] duration-200 ease-out motion-reduce:transition-none md:block print:hidden',
             collapsed ? 'w-16' : 'w-60',
           )}
         >
@@ -105,7 +105,7 @@ export function AppShell({ nav, projects, current, user, initialCollapsed, child
           </SheetContent>
         </Sheet>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 md:px-5">
+          <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 md:px-5 print:hidden">
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawerOpen(true)} aria-label={t('open')}>
               <Menu className="size-4" />
             </Button>
@@ -133,7 +133,7 @@ export function AppShell({ nav, projects, current, user, initialCollapsed, child
               </ol>
             </nav>
           </header>
-          <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+          <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">{children}</main>
         </div>
       </div>
     </TooltipProvider>

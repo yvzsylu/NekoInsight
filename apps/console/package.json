@@ -11,7 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "smoke": "node --env-file=.env.local scripts/smoke-roles.mts",
     "smoke:ask": "node --env-file=.env.local scripts/smoke-ask.mts",
-    "smoke:refine": "node --env-file=.env.local scripts/smoke-refine.mts"
+    "smoke:refine": "node --env-file=.env.local scripts/smoke-refine.mts",
+    "smoke:viewer": "node --env-file=.env.local scripts/smoke-viewer.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

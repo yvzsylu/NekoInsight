@@ -61,3 +61,27 @@
   --ni-chart-5: #60A5FA;
   --ni-chart-6: #A3E635;
 }
+
+@media print {
+  .dark {
+    --ni-background: #FAFAF9;
+    --ni-surface: #FFFFFF;
+    --ni-surface-muted: #F5F5F4;
+    --ni-border: #E7E5E4;
+    --ni-text: #1C1917;
+    --ni-text-muted: #78716C;
+    --ni-accent: #6D4AFF;
+    --ni-accent-foreground: #FFFFFF;
+    --ni-accent-subtle: #EFEBFF;
+    --ni-success: #16A34A;
+    --ni-warning: #D97706;
+    --ni-danger: #DC2626;
+    --ni-danger-foreground: #FFFFFF;
+    --ni-chart-1: #6D4AFF;
+    --ni-chart-2: #0EA5A4;
+    --ni-chart-3: #D97706;
+    --ni-chart-4: #DB2777;
+    --ni-chart-5: #2563EB;
+    --ni-chart-6: #65A30D;
+  }
+}

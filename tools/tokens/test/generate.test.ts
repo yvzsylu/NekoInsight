@@ -18,6 +18,11 @@ test('css has light and dark variables', () => {
   assert.match(css, /--ni-radius-chip: 9999px;/);
 });
 
+test('print always uses the light palette', () => {
+  const css = toCss(tokens);
+  assert.match(css, /@media print \{\s*\.dark \{[^}]*--ni-accent: #6D4AFF;/);
+});
+
 test('dart theme extension has every colour in both themes', () => {
   const dart = toDart(tokens);
   assert.match(dart, /class NekoColors extends ThemeExtension<NekoColors>/);

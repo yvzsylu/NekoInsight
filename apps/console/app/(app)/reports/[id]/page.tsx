@@ -21,5 +21,5 @@ export default async function ReportPage({ params }: PageProps<'/reports/[id]'>)
   const canChange = roleAtLeast(role, 'analyst') &&
     (initial.report.ownerId === session.userId || role === 'project_admin');
 
-  return <ReportView initial={initial} viewer={{ userId: session.userId, canChange, isProjectAdmin: role === 'project_admin' }} />;
+  return <ReportView initial={initial} viewer={{ userId: session.userId, canChange, canSchedule: roleAtLeast(role, 'analyst'), isProjectAdmin: role === 'project_admin' }} />;
 }

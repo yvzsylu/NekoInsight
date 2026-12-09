@@ -414,10 +414,27 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
       - The audit log has create/refine/refine_block/revert/save/verified_query.insert.
       - The compare page shows v1 ↔ v3 with the changed block.
 
-- [ ] **T28 — Reports library, schedules, exports**
+- [x] **T28 — Reports library, schedules, exports**
   Depends on: T27, T21
   Do: library per project (search, owner filter, last run), rerun, schedule dialog (daily/weekly, time, Europe/Istanbul), CSV export, print stylesheet for PDF via browser print.
   Verify: viewer sees library and can rerun/export but has no ask/refine controls.
+  Done: 2026-12-09 — Reports library, rerun, schedules, CSV and print.
+  - Library (`/reports`): the project's reports visible under RLS (own plus saved), with search over title and owner (Turkish casing, accent- and ı/i-insensitive), filters for all, mine (analyst+) and saved, a version badge, a saved badge, a scheduled badge, and last run status, time and trigger. Empty states differ for analysts and viewers.
+  - Report page:
+    - Rerun for every reader, through `run-report`; Realtime shows the new run.
+    - A rerun's fresh narrative and suggestions (stored on the run) take precedence over the version's.
+    - Per-block CSV download through `export-report` (Content-Disposition file name, audited server-side).
+    - "Yazdır / PDF" via `window.print()`. The print stylesheet hides the sidebar, header and controls and keeps blocks whole, and the token generator now emits the light palette for `.dark` under `@media print`.
+  - Schedule dialog (analyst+): daily or weekly, weekday, time in Europe/Istanbul. It lists the user's schedules with next run and last delivery, and can pause, resume or delete them; the database trigger computes `next_run_at`.
+  - Verify results:
+    - 46 vitest tests and 5 token tests pass; lint, typecheck and build are green.
+    - `npm run smoke:viewer --workspace apps/console` passes:
+      - The viewer's library lists the saved report, with no Ask entry and no "mine" filter.
+      - The report page offers rerun and print but no refine bar, block menu, save or schedule.
+      - Viewer rerun → 200 succeeded, with no SQL in the response. CSV export → 200 `text/csv` with BOM. Refine → 403. Schedule insert is refused by RLS.
+      - The analyst's weekly schedule got `next_run_at` 2026-12-14 08:00 Istanbul.
+      - `report.run` and `report.export` were audited for the viewer.
+  - Smoke checks now look for rendered markup, because next-intl also serializes all messages into the page.
 
 - [ ] **T29 — Data sources and dictionary**
   Depends on: T25, T16, T17, T18

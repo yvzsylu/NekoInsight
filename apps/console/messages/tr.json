@@ -288,5 +288,66 @@
     "submit": "Ekle",
     "done": "{count, plural, one {# sorgu} other {# sorgu}} doğrulanmış sorgulara eklendi.",
     "needsRating": "Önce olumlu bir değerlendirme gerekir."
+  },
+  "library": {
+    "search": "Raporlarda ara",
+    "searchPlaceholder": "Başlık veya sahip ara…",
+    "filter": "Gösterilen raporlar",
+    "all": "Tümü",
+    "mine": "Benimkiler",
+    "saved": "Kayıtlı",
+    "owner": "Sahip",
+    "lastRun": "Son çalıştırma",
+    "never": "Henüz çalışmadı",
+    "scheduled": "Zamanlanmış",
+    "savedBadge": "Kayıtlı",
+    "open": "Aç",
+    "count": "{count, plural, one {# rapor} other {# rapor}}",
+    "empty": "Bu projede henüz rapor yok.",
+    "emptyAnalyst": "İlk raporunuzu oluşturmak için bir soru sorun.",
+    "emptyViewer": "Analistler bir raporu kaydettiğinde burada görünür.",
+    "noMatch": "Aramanızla eşleşen rapor yok.",
+    "ask": "Soru sor",
+    "status": {
+      "queued": "Sırada",
+      "running": "Çalışıyor",
+      "needs_clarification": "Netleştirme bekliyor",
+      "succeeded": "Başarılı",
+      "failed": "Başarısız"
+    },
+    "trigger": {
+      "user": "elle",
+      "schedule": "zamanlama"
+    },
+    "report": "Rapor"
+  },
+  "run": {
+    "rerun": "Yeniden çalıştır",
+    "rerunning": "Çalışıyor…",
+    "rerunDone": "Rapor güncel verilerle yeniden çalıştırıldı.",
+    "print": "Yazdır / PDF",
+    "csv": "CSV indir",
+    "csvDone": "CSV indirildi."
+  },
+  "schedule": {
+    "open": "Zamanla",
+    "title": "Raporu zamanla",
+    "body": "Rapor seçtiğiniz zamanda güncel verilerle çalıştırılır ve size e-postayla gönderilir. Saatler İstanbul saatidir.",
+    "frequency": "Sıklık",
+    "daily": "Her gün",
+    "weekly": "Her hafta",
+    "weekday": "Gün",
+    "time": "Saat",
+    "create": "Zamanla",
+    "created": "Zamanlama oluşturuldu.",
+    "existing": "Zamanlamalarınız",
+    "none": "Bu rapor için zamanlamanız yok.",
+    "next": "Sonraki: {date}",
+    "lastSent": "Son gönderim: {date}",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "paused": "Duraklatıldı",
+    "remove": "Sil",
+    "removed": "Zamanlama silindi."
   }
 }

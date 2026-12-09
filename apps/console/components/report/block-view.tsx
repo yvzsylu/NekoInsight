@@ -35,7 +35,7 @@ export function BlockView({ block, result, actions }: { block: ReportBlock; resu
   }
 
   return (
-    <section className="rounded-card border border-border bg-card p-5" aria-label={blockTitleOf(block)}>
+    <section className="break-inside-avoid rounded-card border border-border bg-card p-5" aria-label={blockTitleOf(block)}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <h3 className={block.type === 'kpi' ? 'text-sm text-muted-foreground' : 'font-medium'}>{blockTitleOf(block)}</h3>
         {actions}

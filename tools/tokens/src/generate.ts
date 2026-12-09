@@ -33,7 +33,9 @@ export function toCss(tokens: Tokens): string {
     `  --ni-font-sans: '${tokens.font.sans}', ui-sans-serif, system-ui, sans-serif;`,
     `  --ni-font-mono: '${tokens.font.mono}', ui-monospace, monospace;`,
   ].join('\n');
-  return `/* ${HEADER} */\n:root {\n${colors('light')}\n${sizes}\n}\n\n.dark {\n${colors('dark')}\n}\n`;
+  // Printing always uses the light palette, also when the screen is in dark mode.
+  const print = `@media print {\n  .dark {\n${colors('light').replace(/^/gm, '  ')}\n  }\n}\n`;
+  return `/* ${HEADER} */\n:root {\n${colors('light')}\n${sizes}\n}\n\n.dark {\n${colors('dark')}\n}\n\n${print}`;
 }
 
 const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());

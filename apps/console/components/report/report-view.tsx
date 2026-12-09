@@ -18,8 +18,10 @@ import { Clarification } from './clarification';
 import { FeedbackButtons } from './feedback-buttons';
 import { Narrative } from './narrative';
 import { PromoteDialog } from './promote-dialog';
+import { CsvButton, PrintButton, RerunButton } from './report-actions';
 import { RefineBar } from './refine-bar';
 import { SaveButton } from './save-button';
+import { ScheduleDialog } from './schedule-dialog';
 import { StepTimeline } from './step-timeline';
 import { VersionsPanel } from './versions-panel';
 
@@ -27,6 +29,8 @@ export interface ReportViewer {
   userId: string;
   /** Owner (analyst+) or project admin: may refine, revert, answer and save. */
   canChange: boolean;
+  /** Analyst+ on the project: may schedule the report for themselves. */
+  canSchedule: boolean;
   isProjectAdmin: boolean;
 }
 
@@ -64,6 +68,8 @@ export function ReportView({ initial, viewer }: { initial: ReportState; viewer: 
   }
 
   const blocks = spec?.blocks ?? [];
+  const narrative = run?.result?.narrative ?? spec?.narrative;
+  const suggestions = run?.result?.suggestions ?? spec?.suggestions;
   const showTimeline = active || status === 'failed';
 
   return (
@@ -76,7 +82,8 @@ export function ReportView({ initial, viewer }: { initial: ReportState; viewer: 
           </div>
           {spec && <p className="text-sm text-muted-foreground"><span className="sr-only">{t('question')}: </span>{spec.question}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <RerunButton reportId={report.id} disabled={active || busy || !spec || blocks.length === 0} onDone={() => void reload()} />
           <VersionsPanel
             reportId={report.id}
             currentVersion={report.currentVersion}
@@ -88,7 +95,9 @@ export function ReportView({ initial, viewer }: { initial: ReportState; viewer: 
           {viewer.isProjectAdmin && (hasPositive || ratedUp) && spec && results && status === 'succeeded' && (
             <PromoteDialog spec={spec} results={results} projectId={report.projectId} userId={viewer.userId} />
           )}
+          {viewer.canSchedule && status === 'succeeded' && <ScheduleDialog reportId={report.id} userId={viewer.userId} />}
           {blocks.length > 0 && !active && <AiDetails blocks={blocks} results={results} run={run} />}
+          {status === 'succeeded' && <PrintButton />}
         </div>
       </header>
 
@@ -148,13 +157,20 @@ export function ReportView({ initial, viewer }: { initial: ReportState; viewer: 
         <ReportBlocks
           blocks={blocks}
           results={active ? undefined : results}
-          blockActions={canChange && status === 'succeeded'
+          blockActions={status === 'succeeded' && run
             ? (block) => (
-              <BlockMenu
-                block={block}
-                busy={busy}
-                onRefine={(instruction) => void send({ action: 'refine_block', reportId: report.id, blockId: block.id, instruction })}
-              />
+              <div className="flex items-center print:hidden">
+                {block.type !== 'kpi' && results?.get(block.id) && !results.get(block.id)!.error && (
+                  <CsvButton runId={run.id} blockId={block.id} />
+                )}
+                {canChange && (
+                  <BlockMenu
+                    block={block}
+                    busy={busy}
+                    onRefine={(instruction) => void send({ action: 'refine_block', reportId: report.id, blockId: block.id, instruction })}
+                  />
+                )}
+              </div>
             )
             : undefined}
         />
@@ -166,23 +182,23 @@ export function ReportView({ initial, viewer }: { initial: ReportState; viewer: 
             <Sparkle className="size-4 text-primary" aria-hidden />
             {t('analysis')}
           </h2>
-          {spec?.narrative
-            ? <Narrative text={spec.narrative} />
+          {narrative
+            ? <Narrative text={narrative} />
             : <p className="text-sm text-muted-foreground">{t('narrativeMissing')}</p>}
         </section>
       )}
 
       {status === 'succeeded' && run && (
-        <div className="flex justify-end">
+        <div className="flex justify-end print:hidden">
           <FeedbackButtons runId={run.id} userId={viewer.userId} onRated={(r) => setRatedUp(r === 1)} />
         </div>
       )}
 
-      {status === 'succeeded' && canChange && spec?.suggestions && spec.suggestions.length > 0 && (
-        <section className="space-y-2">
+      {status === 'succeeded' && canChange && suggestions && suggestions.length > 0 && (
+        <section className="space-y-2 print:hidden">
           <h2 className="text-sm font-medium text-muted-foreground">{t('suggestions')}</h2>
           <div className="flex flex-wrap gap-2">
-            {spec.suggestions.map((s) => (
+            {suggestions.map((s) => (
               <Button
                 key={s}
                 variant="secondary"
@@ -199,7 +215,7 @@ export function ReportView({ initial, viewer }: { initial: ReportState; viewer: 
       )}
 
       {canChange && (status === 'succeeded' || status === 'failed') && (
-        <div className="sticky bottom-4 z-10">
+        <div className="sticky bottom-4 z-10 print:hidden">
           <RefineBar
             value={refineText}
             onChange={setRefineText}

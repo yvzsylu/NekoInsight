@@ -85,7 +85,12 @@ export const ReportRun = z.object({
   version: z.number(),
   status: RunStatus,
   steps: z.array(RunStep).catch([]),
-  result: z.object({ blocks: z.array(BlockResult) }).nullable().catch(null),
+  /** Reruns store a fresh narrative with the results; agent runs keep it in the version spec. */
+  result: z.object({
+    blocks: z.array(BlockResult),
+    narrative: z.string().optional(),
+    suggestions: z.array(z.string()).optional(),
+  }).nullable().catch(null),
   duration_ms: z.number().nullable(),
   llm_tokens: z.number().nullable(),
   rows_read: z.number().nullable(),

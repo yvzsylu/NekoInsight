@@ -61,7 +61,8 @@ for (const c of cases) {
   }
   for (const area of (Object.keys(NAV_LABELS) as Area[]).filter((a) => !c.nav.includes(a))) {
     const denied = await (await get(`/${area}`, cookie)).text();
-    check(denied.includes('Bu sayfayı görme yetkiniz yok.'), `${c.email}: /${area} shows the forbidden state`);
+    // Rendered text, not the serialized messages: the forbidden state is a <p> with this title.
+    check(denied.includes('>Bu sayfayı görme yetkiniz yok.</p>'), `${c.email}: /${area} shows the forbidden state`);
   }
   const loginAgain = await get('/login', cookie);
   check(loginAgain.status === 307, `${c.email}: /login redirects a signed-in user`);

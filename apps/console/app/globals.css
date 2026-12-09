@@ -108,3 +108,16 @@
     @apply font-sans;
   }
 }
+/* Browser print / "Save as PDF": light colours, no app chrome, blocks kept whole. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :root,
+  .dark {
+    color-scheme: light;
+  }
+  body {
+    background: white;
+  }
+}
