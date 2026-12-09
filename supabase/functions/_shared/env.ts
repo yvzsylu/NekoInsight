@@ -27,7 +27,9 @@ export type Env = z.infer<typeof EnvSchema>;
 
 /** Parses an environment source; throws listing variable names only (never values). */
 export function loadEnv(source: Record<string, string | undefined>): Env {
-  const result = EnvSchema.safeParse(source);
+  // An empty line such as `GEMINI_API_KEY=` in an env file means "not set".
+  const present = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== undefined && value !== ''));
+  const result = EnvSchema.safeParse(present);
   if (!result.success) {
     const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
     throw new Error(`Invalid Edge Function environment: ${problems.join('; ')}`);

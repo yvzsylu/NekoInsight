@@ -19,6 +19,13 @@ Deno.test('gemini provider requires key and both model ids, naming only the vari
   assertEquals(message.includes('secret-value-123'), false);
 });
 
+Deno.test('empty values count as unset', () => {
+  const env = loadEnv({ ...base, LLM_PROVIDER: 'mock', GEMINI_API_KEY: '', GEMINI_MODEL_SMART: '', QUERY_ROW_CAP: '' });
+  assertEquals(env.GEMINI_API_KEY, undefined);
+  assertEquals(env.QUERY_ROW_CAP, 1000);
+  assertThrows(() => loadEnv({ ...base, LLM_PROVIDER: 'mock', SUPABASE_DB_URL: '' }));
+});
+
 Deno.test('numeric settings are coerced and bounded', () => {
   assertEquals(loadEnv({ ...base, LLM_PROVIDER: 'mock', QUERY_ROW_CAP: '500' }).QUERY_ROW_CAP, 500);
   assertThrows(() => loadEnv({ ...base, LLM_PROVIDER: 'mock', QUERY_TIMEOUT_MS: '999999' }));
