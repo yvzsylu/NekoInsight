@@ -198,7 +198,8 @@
     "rate_limited": "Çok sık istek gönderildi. Bir dakika sonra tekrar deneyin.",
     "upstream_unavailable": "Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.",
     "internal": "Beklenmeyen bir hata oluştu.",
-    "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin."
+    "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
+    "payload_too_large": "Dosya ya da istek çok büyük."
   },
   "refine": {
     "placeholder": "Raporu değiştirin… (örn. Sadece Marmara bölgesini göster)",
@@ -349,5 +350,127 @@
     "paused": "Duraklatıldı",
     "remove": "Sil",
     "removed": "Zamanlama silindi."
+  },
+  "data": {
+    "sources": "Veri kaynakları",
+    "addCsv": "CSV yükle",
+    "addPostgres": "PostgreSQL bağla",
+    "noSources": "Bu projede henüz veri kaynağı yok.",
+    "noSourcesHint": "Bir CSV dosyası yükleyin ya da bir PostgreSQL veritabanı bağlayın.",
+    "tables": "{count, plural, one {# tablo} other {# tablo}}",
+    "approvedTables": "{approved}/{total} tablo onaylı",
+    "reprofile": "Yeniden profille",
+    "reprofiling": "Profilleniyor…",
+    "reprofiled": "Veri sözlüğü taslağı yenilendi. Tabloları gözden geçirip onaylayın.",
+    "kind": {
+      "upload": "CSV",
+      "postgres": "PostgreSQL"
+    },
+    "status": {
+      "pending": "Bekliyor",
+      "ingesting": "Yükleniyor",
+      "profiling": "Profilleniyor",
+      "ready": "Hazır",
+      "error": "Hata"
+    },
+    "tabs": {
+      "dictionary": "Veri sözlüğü",
+      "metrics": "Metrikler",
+      "verified": "Doğrulanmış sorgular"
+    }
+  },
+  "upload": {
+    "title": "CSV yükle",
+    "body": "Dosya projeye ayrı bir tabloya yüklenir, yapay zekâ bir veri sözlüğü taslağı hazırlar, siz de onaylarsınız.",
+    "file": "CSV dosyası",
+    "fileHint": "UTF-8, ilk satır başlık, en fazla 50 MB.",
+    "sourceName": "Veri kaynağı adı",
+    "tableName": "Tablo adı",
+    "tableNameHint": "Küçük harf, rakam ve alt çizgi (ör. kampanya_butceleri).",
+    "replace": "Aynı adlı tabloyu değiştir",
+    "start": "Yükle ve profille",
+    "stages": {
+      "upload": "Dosya yükleniyor",
+      "ingest": "Tabloya aktarılıyor",
+      "profile": "Yapay zekâ sözlük taslağı hazırlıyor",
+      "done": "Hazır: tabloları gözden geçirip onaylayın"
+    },
+    "rows": "{count} satır, {columns} sütun",
+    "tooLarge": "Dosya 50 MB'tan büyük.",
+    "notCsv": "Lütfen .csv uzantılı bir dosya seçin.",
+    "close": "Kapat"
+  },
+  "connect": {
+    "title": "PostgreSQL bağla",
+    "body": "Bağlantı adresi sunucuda şifreli kasada (Vault) saklanır ve tarayıcıya geri gönderilmez. Salt-okunur bir kullanıcı kullanın.",
+    "name": "Veri kaynağı adı",
+    "url": "Bağlantı adresi",
+    "urlPlaceholder": "postgresql://okuyucu:parola@sunucu:5432/veritabani",
+    "schema": "Şema",
+    "start": "Bağlan ve profille",
+    "stages": {
+      "connect": "Bağlanılıyor ve tablolar okunuyor",
+      "profile": "Yapay zekâ sözlük taslağı hazırlıyor",
+      "done": "Hazır: tabloları gözden geçirip onaylayın"
+    },
+    "tables": "{count, plural, one {# tablo bulundu} other {# tablo bulundu}}"
+  },
+  "dictionary": {
+    "tables": "Tablolar",
+    "noTables": "Henüz tablo yok. Önce veri yükleyin.",
+    "pickTable": "Düzenlemek için bir tablo seçin.",
+    "approved": "Onaylı",
+    "notApproved": "Onay bekliyor",
+    "disabled": "Kapalı",
+    "rows": "{count} satır",
+    "description": "Açıklama",
+    "aiSuggestion": "Yapay zekâ önerisi: {text}",
+    "useSuggestion": "Öneriyi kullan",
+    "enabled": "Sorularda kullanılsın",
+    "approve": "Onayla",
+    "unapprove": "Onayı kaldır",
+    "approvedToast": "Tablo onaylandı; artık sorularda kullanılabilir.",
+    "saved": "Kaydedildi.",
+    "column": "Sütun",
+    "type": "Veri tipi",
+    "semantic": "Anlam",
+    "sensitive": "Hassas",
+    "sensitiveHint": "Hassas sütunlar yalnızca proje yöneticilerine gösterilir ve yapay zekâya örnek değer gönderilmez.",
+    "aiSensitive": "Yapay zekâ hassas olabileceğini düşünüyor",
+    "samples": "Örnek değerler",
+    "nulls": "%{value} boş",
+    "distinct": "{count} farklı değer",
+    "save": "Kaydet",
+    "semantics": {
+      "none": "—",
+      "id": "Kimlik",
+      "date": "Tarih",
+      "category": "Kategori",
+      "measure": "Ölçü",
+      "money": "Tutar",
+      "text": "Metin"
+    }
+  },
+  "metrics": {
+    "add": "Metrik ekle",
+    "empty": "Henüz metrik yok. Profilleme önerileri burada görünür.",
+    "name": "Ad",
+    "expression": "SQL ifadesi",
+    "expressionHint": "Örn. sum(net_amount) — yapay zekâ bu tanımı kullanır.",
+    "description": "Açıklama",
+    "approved": "Onaylı",
+    "aiSuggested": "Yapay zekâ önerisi",
+    "save": "Kaydet",
+    "delete": "Sil",
+    "deleted": "Metrik silindi.",
+    "saved": "Metrik kaydedildi.",
+    "duplicate": "Bu adla bir metrik zaten var."
+  },
+  "verified": {
+    "empty": "Henüz doğrulanmış sorgu yok. Olumlu değerlendirilen raporlardan ekleyebilirsiniz.",
+    "question": "Soru",
+    "delete": "Sil",
+    "deleted": "Doğrulanmış sorgu silindi.",
+    "addedBy": "{name} · {date}"
   }
 }

@@ -436,10 +436,27 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
       - `report.run` and `report.export` were audited for the viewer.
   - Smoke checks now look for rendered markup, because next-intl also serializes all messages into the page.
 
-- [ ] **T29 — Data sources and dictionary**
+- [x] **T29 — Data sources and dictionary**
   Depends on: T25, T16, T17, T18
   Do: data source list; CSV upload with progress; PostgreSQL connect form; profiling progress; dictionary editor (table/column descriptions, semantic type, sensitive flag, enable/disable table, approve); metrics glossary editor; verified queries list.
   Verify: project admin can upload a small CSV and ask a question about it end to end (note the result).
+  Done: 2026-12-09 — Data page (project admins).
+  - Sources: data source cards (kind, status with error detail, approved tables, re-profile); the page refreshes while a source is ingesting or profiling.
+  - CSV upload dialog: Turkish file names become snake_case table names; the Storage path matches the server's rule. The upload goes to the private `uploads` bucket over XHR with % progress, then `ingest-file`, then `profile-source`, shown in a live step list.
+  - PostgreSQL connect dialog: the URL is a password field and is never shown again (Vault on the server), then `connect-source`, then `profile-source`.
+  - Dictionary editor:
+    - Tables are grouped by source with approval markers.
+    - Table description with the AI suggestion one click away, and an "use in questions" toggle; approve or unapprove.
+    - Per-column semantic type, description (AI text as placeholder), sensitive flag (with an AI hint), samples, distinct count and null rate.
+    - Only changed fields are written.
+  - Metrics glossary editor: add, edit, approve, delete; duplicate names are reported. Verified queries list with highlighted SQL and delete.
+  - Verify results:
+    - 52 vitest tests pass (names, against the server's path regex; stage statuses; column diffs); lint, typecheck and build are green.
+    - `npm run smoke:data --workspace apps/console` as admin@demo.local on Neko Parts:
+      - A 10-row campaign CSV was uploaded (Storage 200) and ingested with columns kampanya:text, kanal:text, ay:text, butce_tl:integer, potansiyel_musteri:integer.
+      - Profiling took 2.2 s (gemini-3.5-flash-lite) and produced a draft description; the table was approved and the Data page listed it.
+      - "Kampanya bütçelerinde kanallara göre toplam bütçe ne kadar?" succeeded in 3.1 s with exactly the CSV totals (Arama Motoru 175 000, Sosyal Medya 135 000, Etkinlik 88 000, E-posta 28 500).
+      - The table was then disabled so it stays out of the demo's AI context.
 
 - [ ] **T30 — Members and permissions**
   Depends on: T25, T22
