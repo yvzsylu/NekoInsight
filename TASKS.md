@@ -605,10 +605,25 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 7 — Automation
 
-- [ ] **T36 — n8n and Mailpit stack**
+- [x] **T36 — n8n and Mailpit stack**
   Depends on: T01, M06
   Do: `automation/n8n/docker-compose.yml` with n8n (official image, persistent volume, `Europe/Istanbul`, `N8N_ENCRYPTION_KEY` from env) and Mailpit (SMTP + web UI); `host.docker.internal` mapping; `make up` starts both. Script `automation/n8n/scripts/vault-secrets.sql` (run once by `make env-db`) storing the n8n webhook URL and token in Vault; migration with the `security definer` trigger function that posts sensitive audit events to n8n via `pg_net` (minimal payload, token header).
   Verify: `docker compose ps` healthy; Mailpit UI reachable; inserting a sensitive audit event produces a row in `net._http_response` (n8n may answer 404 until T37).
+  Done: 2026-12-09 — n8n and Mailpit run locally; the database posts security alerts to n8n.
+  - `automation/n8n/docker-compose.yml`:
+    - n8n 3.5.4: `n8n_data` volume, Europe/Istanbul, encryption key and owner from env, telemetry off, `/workflows` mounted read-only, `host.docker.internal` mapping.
+    - Mailpit v1.34.1: inbox on :8025, SMTP on :1025.
+    - Both have healthchecks; ports are bound to 127.0.0.1.
+  - `make up` also runs `make env-db`. That calls `scripts/env-db.sh`, which validates the values and pipes them on stdin to `automation/n8n/scripts/vault-secrets.sql`, storing the webhook base URL (`N8N_WEBHOOK_URL`, default `http://host.docker.internal:5678/webhook`) and `N8N_WEBHOOK_TOKEN` in Vault. `make reset` re-runs it.
+  - Migration `security_alert_webhook`:
+    - Enables pg_net and adds a `private` schema closed to clients.
+    - `private.security_alert_kind`: alerts on a project admin grant, an org admin/owner grant, `export.large`, `data_source.connect`, and the 5th `permission.denied` by one actor within 10 minutes (once per burst).
+    - The security definer trigger `audit_log_security_alert` POSTs `{auditId, kind}` to `<url>/neko-security-alert` with an `x-neko-webhook-token` header. It does nothing if Vault isn't set up and never blocks the audited insert.
+  - New pgTAP test `security_alert_webhook` (11 checks; 64 in total).
+  - Verify results:
+    - compose ps: both healthy; Mailpit UI 200.
+    - An `export.large` audit insert produced one `net._http_response` row (404 from n8n, "webhook POST neko-security-alert is not registered", as expected before T37). A `report.view` insert produced none.
+    - `supabase db lint` clean.
 
 - [ ] **T37 — n8n workflows**
   Depends on: T36, T21
