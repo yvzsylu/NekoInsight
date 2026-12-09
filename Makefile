@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env up down functions check reset seed test test-db test-functions test-console test-mobile eval lint
+.PHONY: help env up down functions check reset seed test test-db test-functions test-integration test-console test-mobile eval lint
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -46,7 +46,7 @@ seed: ## Demo users, memberships and datasets (idempotent)
 	scripts/with-local-env.sh npm run seed --silent
 	scripts/with-local-env.sh npm run seed:verify --silent
 
-test: test-db test-functions test-console test-mobile ## Run every test suite
+test: test-db test-functions test-integration test-console test-mobile ## Run every test suite
 
 test-db: ## pgTAP tests
 	supabase test db
@@ -54,11 +54,16 @@ test-db: ## pgTAP tests
 test-functions: ## Deno tests with the mock LLM provider
 	scripts/with-local-env.sh sh -c 'cd supabase/functions && deno task test'
 
+test-integration: ## Permission matrix across all functions (serves them with the mock LLM)
+	scripts/test-integration.sh
+
 test-console: ## Console unit tests
-	npm test --workspace apps/console
+	@if [ -f apps/console/package.json ]; then npm test --workspace apps/console; \
+	else echo "test-console: skipped, apps/console is not scaffolded yet (T25)"; fi
 
 test-mobile: ## Flutter tests
-	cd apps/mobile && flutter test
+	@if [ -f apps/mobile/pubspec.yaml ]; then cd apps/mobile && flutter test; \
+	else echo "test-mobile: skipped, apps/mobile is not scaffolded yet (T32)"; fi
 
 eval: env ## NL->SQL evals against Gemini (needs GEMINI_API_KEY)
 	npm run eval --workspace evals

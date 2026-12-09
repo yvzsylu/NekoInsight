@@ -3,7 +3,8 @@ import { postgres } from '../_shared/deps.ts';
 import { AppError } from '../_shared/errors.ts';
 import { closeInternalPool, getInternalPool } from '../_shared/executor.ts';
 import { MockProvider } from '../_shared/llm/index.ts';
-import type { PlannedSpec, ReportBlock, ReportSpec } from '../_shared/schemas.ts';
+import { type PlannedSpec, RefinedSpec, type ReportBlock, type ReportSpec } from '../_shared/schemas.ts';
+import { mockRefine } from './mock.ts';
 import { assertCanChange } from './access.ts';
 import { type AgentContext, loadContext } from './context.ts';
 import { type JobDeps, type ReportJob, runCreateJob, runReportJob, sourceExecutor } from './create.ts';
@@ -244,4 +245,17 @@ Deno.test({ name: 'refine, refine_block, revert and clarification versions', ...
     await sql.end();
     await closeInternalPool();
   }
+});
+
+Deno.test('mock refine output validates for a stored spec that has narration', () => {
+  const stored: ReportSpec = {
+    title: 't',
+    question: 'q',
+    dataSourceId: '00000000-0000-4000-8000-000000000001',
+    assumptions: [],
+    blocks: [kpi],
+    narrative: 'n',
+    suggestions: ['a', 'b'],
+  };
+  RefinedSpec.parse(mockRefine(stored));
 });

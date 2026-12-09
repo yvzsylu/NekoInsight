@@ -2,7 +2,7 @@
  * Responders for LLM_PROVIDER=mock (offline demo and end-to-end tests): a
  * generic but valid report built from the dictionary, no question understanding.
  */
-import type { Narration, PlannedSpec } from '../_shared/schemas.ts';
+import type { Narration, PlannedSpec, ReportSpec } from '../_shared/schemas.ts';
 import type { AgentContext, ColumnContext, TableContext } from './context.ts';
 
 function pick(table: TableContext, semantic: string, type?: RegExp): ColumnContext | undefined {
@@ -66,8 +66,10 @@ export function mockNarration(): Narration {
 }
 
 /** Mock refinements keep the report as it is (offline mode cannot interpret instructions). */
-export function mockRefine(current: PlannedSpec) {
-  return { spec: current, changeSummary: 'Mock mod: değişiklik uygulanmadı' };
+export function mockRefine(current: ReportSpec) {
+  // A stored spec carries narration; a planned one must not (strict schema).
+  const { narrative: _narrative, suggestions: _suggestions, ...spec } = current;
+  return { spec, changeSummary: 'Mock mod: değişiklik uygulanmadı' };
 }
 
 export function mockRefineBlock(current: PlannedSpec, blockId: string) {

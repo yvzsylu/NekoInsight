@@ -308,10 +308,21 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - Deactivate: `is_active=false` (every permission helper checks it), pauses the user's schedules and bans the auth user.
   - Tests: 4 rule unit tests + an HTTP suite (6 steps). An analyst is rejected and audited; an aal1 admin is rejected with MFA on; invite / 409; org role change with the trigger actor = admin; grant / revoke / 404; deactivate → inactive, banned, audited, and later changes answer 409.
 
-- [ ] **T23 — Function integration suite**
+- [x] **T23 — Function integration suite**
   Depends on: T16–T22
   Do: `supabase/functions/tests/integration.test.ts` running against `supabase functions serve` with `LLM_PROVIDER=mock`: sign in as each demo user and exercise the permission matrix across all functions.
   Verify: `make test` includes it and is green.
+  Done: 2026-12-09 — `supabase/functions/tests/integration.test.ts` (7 steps) via `scripts/test-integration.sh`: stops a running `make up` server, serves the functions with a copy of the env using `LLM_PROVIDER=mock`, runs the suite and restores the normal server.
+  - Matrix covered:
+    - no credentials → 401 on all 7 functions; secret key without the caller secret → 401;
+    - create: viewer and other-project 403, analyst 202 → succeeded;
+    - refine: viewer and other-project 403, project admin on an analyst's report 202 → v2; owner revert → v3;
+    - drafts 404 for viewers until saved (saved via PostgREST as the analyst, which checks RLS); rerun by viewer 200, other project 403;
+    - export: viewer 200 and audited, other project 403;
+    - ingest, connect and profile are project-admin only;
+    - admin: analyst and viewer 403; a granted role works across functions and revoking it removes access.
+  - Fixed along the way: the offline (mock) refine returned narration fields that the strict `PlannedSpec` rejects (unit test added).
+  - `make test` = pgTAP + Deno + integration, green. test-console and test-mobile print "skipped" until T25/T32 scaffold the apps.
 
 ### Phase 4 — Evals
 
