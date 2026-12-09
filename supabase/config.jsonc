@@ -491,7 +491,7 @@
     "ingest-file": { "enabled": true, "verify_jwt": true },
     "profile-source": { "enabled": true, "verify_jwt": true },
     "connect-source": { "enabled": true, "verify_jwt": true },
-    "admin": { "enabled": false, "verify_jwt": true },
+    "admin": { "enabled": true, "verify_jwt": true },
     "run-report": { "enabled": true, "verify_jwt": false }
   },
   "experimental": {

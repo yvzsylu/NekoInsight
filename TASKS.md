@@ -296,10 +296,17 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - full delivery: due → run as owner → export → mark sent, with no double audit.
   - Live: analyst rerun with fresh Gemini narration in 1.6 s.
 
-- [ ] **T22 — `admin` function**
+- [x] **T22 — `admin` function**
   Depends on: T12
   Do: invite user by email (Auth admin API), set org role, grant/revoke project role, deactivate user. Org admin only (MFA `aal2` enforced for role changes). Everything audited.
   Verify: tests for each action and for non-admin rejection.
+  Done: 2026-12-09 — `admin` Edge Function with invite_user, set_org_role, grant_project_role, revoke_project_role and deactivate_user.
+  - Access: only active org admins and owners, and every action needs `aal2` while `app_settings.require_admin_mfa` is on. The caller now carries `aal` from the JWT. Denials are audited as `permission.denied`.
+  - Rules: same organization only (other users answer 404); no change to your own role and no self-deactivation; only owners grant, take or change the owner role; the last active owner stays.
+  - Changes run in a transaction with `request.jwt.claims` set to the acting admin, so the audit triggers on profiles and project_members record the real actor. Each action also writes `admin.<action>`.
+  - Invite: Auth admin `inviteUserByEmail` (the mail lands in Mailpit) + a profile in the admin's org. An existing email answers 409 (GoTrue would silently re-invite an unconfirmed user). The auth user is deleted again if creating the profile fails.
+  - Deactivate: `is_active=false` (every permission helper checks it), pauses the user's schedules and bans the auth user.
+  - Tests: 4 rule unit tests + an HTTP suite (6 steps). An analyst is rejected and audited; an aal1 admin is rejected with MFA on; invite / 409; org role change with the trigger actor = admin; grant / revoke / 404; deactivate → inactive, banned, audited, and later changes answer 409.
 
 - [ ] **T23 — Function integration suite**
   Depends on: T16–T22

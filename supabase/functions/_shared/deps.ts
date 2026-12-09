@@ -9,4 +9,4 @@ export type { SupabaseContext } from 'npm:@supabase/server@1.10.0';
 export { ApiError, GoogleGenAI, ThinkingLevel } from 'npm:@google/genai@3.7.0';
 export { parse as parsePostgres } from 'npm:libpg-query@18.3.0';
 export { default as postgres } from 'npm:postgres@4.2.0';
-export type { Sql } from 'npm:postgres@4.2.0';
+export type { Sql, TransactionSql } from 'npm:postgres@4.2.0';

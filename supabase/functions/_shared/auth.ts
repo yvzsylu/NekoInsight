@@ -7,7 +7,12 @@ export type CallerMode = 'user' | 'secret';
 
 /** A signed-in user (JWT) or a trusted server caller (secret key + caller secret, e.g. n8n). */
 export type Caller =
-  | { mode: 'user'; userId: string; email: string | null }
+  | {
+    mode: 'user';
+    userId: string;
+    email: string | null; /** Authenticator assurance level of the session. */
+    aal?: 'aal1' | 'aal2';
+  }
   | { mode: 'secret' };
 
 export interface HandlerContext {
@@ -65,7 +70,12 @@ export function handle(
         if (ctx.authMode === 'user') {
           const userId = ctx.userClaims?.id;
           if (!userId) throw new AppError('unauthorized', 'Missing user');
-          caller = { mode: 'user', userId, email: ctx.userClaims?.email ?? null };
+          caller = {
+            mode: 'user',
+            userId,
+            email: ctx.userClaims?.email ?? null,
+            aal: ctx.jwtClaims?.aal === 'aal2' ? 'aal2' : 'aal1',
+          };
         } else if (ctx.authMode === 'secret') {
           verifyCallerSecret(req, env);
           caller = { mode: 'secret' };
