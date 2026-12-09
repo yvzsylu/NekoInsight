@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env env-db up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile mobile mobile-e2e mobile-android eval eval-mock lint console smoke-console
+.PHONY: help env env-db n8n-import up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-automation test-mobile mobile mobile-e2e mobile-android eval eval-mock lint console smoke-console
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -48,6 +48,9 @@ reset: ## Recreate the local database (migrations + seed.sql)
 	supabase db reset
 	@scripts/env-db.sh
 
+n8n-import: ## Import the n8n credentials and workflows and publish them
+	@automation/n8n/scripts/import.sh
+
 env-db: ## Store the n8n webhook URL and token in the local database's Vault
 	@scripts/env-db.sh
 
@@ -56,7 +59,7 @@ seed: ## Demo users, memberships and datasets (idempotent)
 	scripts/with-local-env.sh npm run seed --silent
 	scripts/with-local-env.sh npm run seed:verify --silent
 
-test: test-db test-functions test-evals test-integration test-console test-mobile ## Run every test suite
+test: test-db test-functions test-evals test-integration test-console test-mobile test-automation ## Run every test suite
 
 test-db: ## pgTAP tests
 	supabase test db
@@ -73,6 +76,9 @@ test-integration: ## Permission matrix across all functions (serves them with th
 test-console: ## Console and token generator unit tests
 	npm test --workspace tools/tokens
 	npm test --workspace apps/console
+
+test-automation: ## n8n workflow code and wiring tests
+	node --test automation/n8n/tests/
 
 test-mobile: ## Flutter analyze and tests
 	cd apps/mobile && flutter analyze && flutter test

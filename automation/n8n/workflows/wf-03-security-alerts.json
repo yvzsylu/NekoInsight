@@ -1,0 +1,236 @@
+{
+  "id": "nekoWf03Alerts01",
+  "name": "WF-03 Security alerts",
+  "description": "Database webhook on sensitive audit events: emails the organization's owners and admins immediately.",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "neko-security-alert",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "hook",
+      "name": "Security event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "neko-security-alert",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nekoWebhookTok01",
+          "name": "NekoInsight webhook token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "apiUrl",
+              "value": "http://host.docker.internal:54321",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "consoleUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "fromEmail",
+              "value": "NekoInsight <bildirim@nekoinsight.local>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "notes": "Edit these when the stack moves (e.g. the cloud API URL)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.apiUrl }}/rest/v1/rpc/security_alert_details",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_audit_id: Number($('Security event').item.json.body.auditId) }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "details",
+      "name": "Alert details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        100
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "nekoServerAuth01",
+          "name": "NekoInsight server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hasrecipientsc",
+              "leftValue": "={{ ($json.admin_emails ?? []).join(',') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "hasrecipients",
+      "name": "Is an alert with admins",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });\nconst num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);\nconst fmt = (v, format) => {\n  const n = num(v);\n  if (Number.isNaN(n)) return esc(v ?? '—');\n  if (format === 'currency') return esc(new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(n));\n  if (format === 'percent') return esc(new Intl.NumberFormat('tr-TR', { style: 'percent', maximumFractionDigits: 1 }).format(n / 100));\n  return esc(nf.format(n));\n};\nconst dateTime = (v) => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date(v));\nconst shell = (title, body) => `<!doctype html><html lang=\"tr\"><body style=\"margin:0;background:#FAFAF9;font-family:Inter,Arial,sans-serif;color:#1C1917\">\n<div style=\"max-width:640px;margin:0 auto;padding:24px\">\n<div style=\"font-size:13px;color:#6D4AFF;font-weight:600;letter-spacing:.02em\">NekoInsight</div>\n<h1 style=\"font-size:20px;margin:8px 0 16px\">${esc(title)}</h1>${body}\n<p style=\"font-size:12px;color:#78716C;margin-top:24px\">Bu e-posta NekoInsight tarafından otomatik gönderildi.</p></div></body></html>`;\n\nconst a = $json;\nconst settings = $('Settings').first().json;\nconst d = a.details ?? {};\nconst titles = {\n  project_admin_granted: 'Proje yöneticisi yetkisi verildi',\n  org_admin_granted: 'Organizasyon yöneticisi yetkisi verildi',\n  large_export: 'Büyük veri dışa aktarımı',\n  external_source_added: 'Yeni harici veri kaynağı bağlandı',\n  permission_denied_burst: 'Art arda yetki reddi',\n};\nconst text = {\n  project_admin_granted: `${a.subject_email ?? 'Bir kullanıcı'} artık ${a.project_name ?? 'bir projenin'} proje yöneticisi.`,\n  org_admin_granted: `${a.subject_email ?? 'Bir kullanıcı'} organizasyonda \"${d.to ?? 'admin'}\" rolüne yükseltildi.`,\n  large_export: `${a.project_name ?? 'Bir projede'} ${d.rows ?? 'çok sayıda'} satırlık bir dışa aktarma yapıldı.`,\n  external_source_added: `${a.project_name ?? 'Bir projeye'} yeni bir harici veritabanı bağlandı.`,\n  permission_denied_burst: `${a.actor_email ?? 'Bir kullanıcı'} 10 dakika içinde 5 kez yetkisi olmayan bir işlem denedi.`,\n};\nconst cell = 'padding:8px;border-bottom:1px solid #E7E5E4;font-size:13px';\nconst row = (label, value) => value ? `<tr><td style=\"${cell};color:#78716C\">${esc(label)}</td><td style=\"${cell}\">${esc(value)}</td></tr>` : '';\nconst title = titles[a.kind] ?? 'Güvenlik olayı';\nconst body = `<p style=\"font-size:15px;margin:0 0 16px\">${esc(text[a.kind] ?? a.action)}</p>\n<table style=\"border-collapse:collapse;width:100%;background:#FFFFFF\">\n${row('Zaman', dateTime(a.at))}${row('Organizasyon', a.org_name)}${row('Proje', a.project_name)}${row('İşlemi yapan', a.actor_email)}${row('Olay', a.action)}${row('Denetim kaydı no', String(a.audit_id))}\n</table>\n<p style=\"margin-top:20px\"><a href=\"${esc(settings.consoleUrl)}/audit\" style=\"background:#6D4AFF;color:#FFFFFF;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:14px\">Denetim kaydını aç</a></p>`;\nreturn { json: { to: (a.admin_emails ?? []).join(', '), subject: `Güvenlik uyarısı: ${title}`, html: shell(title, body) } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "buildAlert",
+      "name": "Build alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.fromEmail }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "mailAlert",
+      "name": "Email admins",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "nekoMailpitSmtp1",
+          "name": "Mailpit SMTP"
+        }
+      },
+      "webhookId": "mailAlert-hook"
+    }
+  ],
+  "connections": {
+    "Security event": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Alert details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert details": {
+      "main": [
+        [
+          {
+            "node": "Is an alert with admins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is an alert with admins": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Email admins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

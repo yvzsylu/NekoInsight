@@ -1,0 +1,264 @@
+{
+  "id": "nekoWf02Digest01",
+  "name": "WF-02 Weekly admin digest",
+  "description": "Monday 08:30 Istanbul: usage summary for each organization's owners and admins.",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "monday",
+      "name": "Monday 08:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "apiUrl",
+              "value": "http://host.docker.internal:54321",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "consoleUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "fromEmail",
+              "value": "NekoInsight <bildirim@nekoinsight.local>",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "aiUsdPerMillionTokens",
+              "value": 0.5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "notes": "Edit these when the stack moves (e.g. the cloud API URL)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.apiUrl }}/rest/v1/rpc/weekly_digest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_days: 7 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "digest",
+      "name": "Weekly digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        100
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "nekoServerAuth01",
+          "name": "NekoInsight server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hasadminsc",
+              "leftValue": "={{ ($json.admin_emails ?? []).join(',') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "hasadmins",
+      "name": "Has admins",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });\nconst num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);\nconst fmt = (v, format) => {\n  const n = num(v);\n  if (Number.isNaN(n)) return esc(v ?? '—');\n  if (format === 'currency') return esc(new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(n));\n  if (format === 'percent') return esc(new Intl.NumberFormat('tr-TR', { style: 'percent', maximumFractionDigits: 1 }).format(n / 100));\n  return esc(nf.format(n));\n};\nconst dateTime = (v) => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date(v));\nconst shell = (title, body) => `<!doctype html><html lang=\"tr\"><body style=\"margin:0;background:#FAFAF9;font-family:Inter,Arial,sans-serif;color:#1C1917\">\n<div style=\"max-width:640px;margin:0 auto;padding:24px\">\n<div style=\"font-size:13px;color:#6D4AFF;font-weight:600;letter-spacing:.02em\">NekoInsight</div>\n<h1 style=\"font-size:20px;margin:8px 0 16px\">${esc(title)}</h1>${body}\n<p style=\"font-size:12px;color:#78716C;margin-top:24px\">Bu e-posta NekoInsight tarafından otomatik gönderildi.</p></div></body></html>`;\n\nconst org = $json;\nconst settings = $('Settings').first().json;\nconst s = org.summary ?? {};\nconst rate = Number(settings.aiUsdPerMillionTokens);\nconst cost = Number.isFinite(rate) ? (Number(s.llmTokens ?? 0) / 1e6) * rate : null;\nconst usd = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });\nconst cell = 'padding:8px;border-bottom:1px solid #E7E5E4;font-size:13px';\nconst row = (label, value) => `<tr><td style=\"${cell};color:#78716C\">${esc(label)}</td><td style=\"${cell};text-align:right;font-weight:600\">${value}</td></tr>`;\nconst top = (s.topReports ?? []).map((t, i) =>\n  `<tr><td style=\"${cell}\">${i + 1}. ${esc(t.title)} <span style=\"color:#78716C\">· ${esc(t.project)}</span></td><td style=\"${cell};text-align:right\">${fmt(t.runs)} çalıştırma</td></tr>`).join('');\nconst body = `<p style=\"font-size:13px;color:#78716C;margin:0 0 16px\">${esc(org.org_name)} · ${esc(dateTime(org.period_from))} – ${esc(dateTime(org.period_to))}</p>\n<table style=\"border-collapse:collapse;width:100%;background:#FFFFFF\">\n${row('Aktif kullanıcı', fmt(s.activeUsers))}\n${row('Oluşturulan rapor', fmt(s.reportsCreated))}\n${row('Rapor çalıştırma', fmt(s.runs))}\n${row('Başarısız çalıştırma', fmt(s.failedRuns))}\n${row('Dışa aktarma', `${fmt(s.exports)}${s.largeExports ? ` (${fmt(s.largeExports)} büyük)` : ''}`)}\n${row('Yetki reddi', fmt(s.permissionDenied))}\n${row('Yapay zekâ token kullanımı', fmt(s.llmTokens))}\n${row('Tahmini yapay zekâ maliyeti', cost === null ? '—' : esc(usd.format(cost)))}\n</table>\n${top ? `<h2 style=\"font-size:15px;margin:20px 0 8px\">En çok kullanılan raporlar</h2><table style=\"border-collapse:collapse;width:100%;background:#FFFFFF\">${top}</table>` : ''}\n<p style=\"font-size:12px;color:#78716C\">Maliyet tahmini, 1 milyon token için ${fmt(settings.aiUsdPerMillionTokens)} USD varsayımıyla hesaplandı.</p>\n<p style=\"margin-top:20px\"><a href=\"${esc(settings.consoleUrl)}/audit\" style=\"background:#6D4AFF;color:#FFFFFF;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:14px\">Denetim kaydını aç</a></p>`;\nreturn { json: { to: (org.admin_emails ?? []).join(', '), subject: `Haftalık özet: ${org.org_name}`, html: shell('Haftalık yönetici özeti', body) } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "buildDigest",
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.fromEmail }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "mailDigest",
+      "name": "Email admins",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "nekoMailpitSmtp1",
+          "name": "Mailpit SMTP"
+        }
+      },
+      "webhookId": "mailDigest-hook"
+    }
+  ],
+  "connections": {
+    "Monday 08:30": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Weekly digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly digest": {
+      "main": [
+        [
+          {
+            "node": "Has admins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has admins": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Email admins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

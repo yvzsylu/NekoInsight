@@ -1,0 +1,506 @@
+{
+  "id": "nekoWf01Schedule",
+  "name": "WF-01 Scheduled reports",
+  "description": "Every 15 minutes: runs due report schedules as their owners and emails an HTML summary with a CSV to each owner.",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "every15",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "apiUrl",
+              "value": "http://host.docker.internal:54321",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "consoleUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "fromEmail",
+              "value": "NekoInsight <bildirim@nekoinsight.local>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "notes": "Edit these when the stack moves (e.g. the cloud API URL)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.apiUrl }}/rest/v1/rpc/due_schedules",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_limit: 50 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "due",
+      "name": "Due schedules",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        100
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "nekoServerAuth01",
+          "name": "NekoInsight server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hasId",
+              "leftValue": "={{ $json.schedule_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "isdue",
+      "name": "Is a schedule",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.apiUrl }}/functions/v1/run-report",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ reportId: $json.report_id, scheduleId: $json.schedule_id, narrate: true }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "run",
+      "name": "Run report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        100
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "nekoServerAuth01",
+          "name": "NekoInsight server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });\nconst num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);\nconst fmt = (v, format) => {\n  const n = num(v);\n  if (Number.isNaN(n)) return esc(v ?? '—');\n  if (format === 'currency') return esc(new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(n));\n  if (format === 'percent') return esc(new Intl.NumberFormat('tr-TR', { style: 'percent', maximumFractionDigits: 1 }).format(n / 100));\n  return esc(nf.format(n));\n};\nconst dateTime = (v) => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date(v));\nconst shell = (title, body) => `<!doctype html><html lang=\"tr\"><body style=\"margin:0;background:#FAFAF9;font-family:Inter,Arial,sans-serif;color:#1C1917\">\n<div style=\"max-width:640px;margin:0 auto;padding:24px\">\n<div style=\"font-size:13px;color:#6D4AFF;font-weight:600;letter-spacing:.02em\">NekoInsight</div>\n<h1 style=\"font-size:20px;margin:8px 0 16px\">${esc(title)}</h1>${body}\n<p style=\"font-size:12px;color:#78716C;margin-top:24px\">Bu e-posta NekoInsight tarafından otomatik gönderildi.</p></div></body></html>`;\n\nconst schedule = $('Due schedules').item.json;\nconst run = $json;\nconst settings = $('Settings').first().json;\nconst blocks = Array.isArray(run.blocks) ? run.blocks : [];\nconst ok = run.status === 'succeeded';\nconst cell = 'padding:6px 8px;border-bottom:1px solid #E7E5E4;font-size:13px;text-align:left';\n\nconst kpis = blocks.filter((b) => b.type === 'kpi' && b.result && b.result.rows.length > 0).map((b) =>\n  `<td style=\"padding:12px;border:1px solid #E7E5E4;border-radius:8px;background:#FFFFFF\">\n     <div style=\"font-size:12px;color:#78716C\">${esc(b.label)}</div>\n     <div style=\"font-size:22px;font-weight:600;margin-top:4px\">${fmt(b.result.rows[0][b.valueColumn], b.format)}</div></td>`);\n\n// Paragraphs stay paragraphs; consecutive \"- \" lines become one list.\nconst narrative = String(run.narrative ?? '').trim().split(/\\n+/).filter(Boolean).map((line) => {\n  const html = esc(line.replace(/^[-*•]\\s+/, '')).replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');\n  return /^[-*•]\\s+/.test(line) ? `<li>${html}</li>` : `<p style=\"margin:0 0 8px\">${html}</p>`;\n}).join('').replace(/(?:<li>.*?<\\/li>)+/g, (list) => `<ul style=\"padding-left:20px;margin:0 0 8px\">${list}</ul>`);\n\nconst exportable = blocks.find((b) => b.type === 'table' && b.result && b.result.rows.length > 0)\n  ?? blocks.find((b) => b.type === 'chart' && b.result && b.result.rows.length > 0);\nlet preview = '';\nif (exportable) {\n  const cols = exportable.type === 'table' && exportable.columns ? exportable.columns : exportable.result.columns.map((c) => c.name);\n  const rows = exportable.result.rows.slice(0, 10);\n  preview = `<h2 style=\"font-size:15px;margin:20px 0 8px\">${esc(exportable.title)}</h2>\n<table style=\"border-collapse:collapse;width:100%;background:#FFFFFF\"><tr>${cols.map((c) => `<th style=\"${cell};color:#78716C\">${esc(c)}</th>`).join('')}</tr>\n${rows.map((r) => `<tr>${cols.map((c) => `<td style=\"${cell}\">${fmt(r[c])}</td>`).join('')}</tr>`).join('')}</table>\n${exportable.result.rows.length > rows.length ? `<p style=\"font-size:12px;color:#78716C\">İlk ${rows.length} satır gösteriliyor; tamamı ekteki CSV dosyasında.</p>` : ''}`;\n}\n\nconst frequency = schedule.frequency === 'weekly' ? 'Haftalık' : 'Günlük';\nconst link = `${settings.consoleUrl}/reports/${schedule.report_id}`;\nconst body = ok\n  ? `<p style=\"font-size:13px;color:#78716C;margin:0 0 16px\">${frequency} zamanlanmış rapor · ${esc(dateTime(new Date()))}</p>\n${kpis.length ? `<table style=\"border-spacing:8px;margin:0 -8px\"><tr>${kpis.join('')}</tr></table>` : ''}\n${narrative ? `<h2 style=\"font-size:15px;margin:20px 0 8px\">Özet</h2><div style=\"font-size:14px;line-height:1.5\">${narrative}</div>` : ''}\n${preview}\n<p style=\"margin-top:20px\"><a href=\"${esc(link)}\" style=\"background:#6D4AFF;color:#FFFFFF;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:14px\">Raporu konsolda aç</a></p>`\n  : `<p>Bu zamanlanmış rapor şu an çalıştırılamadı${run.error?.code ? ` (hata kodu: ${esc(run.error.code)})` : ''}. Bir sonraki zamanda yeniden denenecek.</p>\n<p><a href=\"${esc(link)}\">Raporu konsolda aç</a></p>`;\n\nreturn {\n  json: {\n    scheduleId: schedule.schedule_id,\n    to: schedule.owner_email,\n    subject: ok ? `Zamanlanmış rapor: ${run.title ?? schedule.report_title}` : `Zamanlanmış rapor çalıştırılamadı: ${schedule.report_title}`,\n    html: shell(run.title ?? schedule.report_title, body),\n    runId: run.runId ?? null,\n    exportBlockId: ok && exportable && run.runId ? exportable.id : '',\n  },\n};\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "build",
+      "name": "Build email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hasexportc",
+              "leftValue": "={{ $json.exportBlockId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "hasexport",
+      "name": "Has CSV block",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.apiUrl }}/functions/v1/export-report",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ runId: $json.runId, blockId: $json.exportBlockId }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "csv",
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "export",
+      "name": "Export CSV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1540,
+        0
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "nekoServerAuth01",
+          "name": "NekoInsight server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// n8n names downloads after the output property; use the server's file name instead.\nconst header = String($json.headers?.['content-disposition'] ?? '');\nconst match = header.match(/filename=\"([^\"]+)\"/);\nconst item = $input.item;\nif (match && item.binary?.csv) item.binary.csv.fileName = match[1];\nreturn item;\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "namecsv",
+      "name": "Name CSV file",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1650,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.fromEmail }}",
+        "toEmail": "={{ $('Build email').item.json.to }}",
+        "subject": "={{ $('Build email').item.json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $('Build email').item.json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "fileAttachments": "csv"
+        }
+      },
+      "id": "mailcsv",
+      "name": "Email with CSV",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1870,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "nekoMailpitSmtp1",
+          "name": "Mailpit SMTP"
+        }
+      },
+      "webhookId": "mailcsv-hook"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.fromEmail }}",
+        "toEmail": "={{ $('Build email').item.json.to }}",
+        "subject": "={{ $('Build email').item.json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $('Build email').item.json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "mail",
+      "name": "Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "nekoMailpitSmtp1",
+          "name": "Mailpit SMTP"
+        }
+      },
+      "webhookId": "mail-hook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.apiUrl }}/rest/v1/rpc/mark_schedule_sent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_schedule_id: $('Build email').item.json.scheduleId }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "nextRunAt"
+            }
+          }
+        }
+      },
+      "id": "sent",
+      "name": "Mark sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2090,
+        100
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "nekoServerAuth01",
+          "name": "NekoInsight server"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Due schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due schedules": {
+      "main": [
+        [
+          {
+            "node": "Is a schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is a schedule": {
+      "main": [
+        [
+          {
+            "node": "Run report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run report": {
+      "main": [
+        [
+          {
+            "node": "Build email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build email": {
+      "main": [
+        [
+          {
+            "node": "Has CSV block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has CSV block": {
+      "main": [
+        [
+          {
+            "node": "Export CSV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export CSV": {
+      "main": [
+        [
+          {
+            "node": "Name CSV file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Name CSV file": {
+      "main": [
+        [
+          {
+            "node": "Email with CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email with CSV": {
+      "main": [
+        [
+          {
+            "node": "Mark sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email": {
+      "main": [
+        [
+          {
+            "node": "Mark sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

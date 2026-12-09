@@ -625,10 +625,31 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - An `export.large` audit insert produced one `net._http_response` row (404 from n8n, "webhook POST neko-security-alert is not registered", as expected before T37). A `report.view` insert produced none.
     - `supabase db lint` clean.
 
-- [ ] **T37 — n8n workflows**
+- [x] **T37 — n8n workflows**
   Depends on: T36, T21
   Do: create WF-01, WF-02, WF-03 (PROJECT.md §3.3) as JSON in `automation/n8n/workflows/`; webhook nodes use Header Auth; Supabase calls use the secret key; email nodes use an SMTP credential named `Mailpit SMTP` (host `mailpit`, port `1025`, no SSL, no auth) imported with `n8n import:credentials`. `make n8n-import` imports the credential and workflows (`docker exec -u node <container> n8n import:workflow --separate --input=/workflows`) and publishes each one with `n8n publish:workflow --id=<id>` (`update:workflow --active` is deprecated). Check the current n8n CLI docs first. Document it in README.
   Verify: trigger WF-01 manually and see the email in Mailpit. If credential import or publishing cannot be automated, mark `[!]` with "needs M08" and say exactly which step is missing.
+  Done: 2026-12-09 — WF-01/02/03 in `automation/n8n/workflows/`, imported and published with no manual step, so M08 is not needed.
+  - `make n8n-import` (`automation/n8n/scripts/import.sh`):
+    - Builds three credentials from `.env.local` and `supabase status`: `Mailpit SMTP` (mailpit:1025, no TLS/auth), `NekoInsight server` (Custom Auth: secret key + `x-nekoinsight-caller`) and `NekoInsight webhook token` (Header Auth).
+    - Pipes them into the container, `n8n import:credentials`, then deletes the file.
+    - `n8n import:workflow --separate --input=/workflows`, then `n8n publish:workflow --id=…` for each, then restarts n8n.
+  - New migration `automation_rpcs`, service_role only:
+    - `weekly_digest(p_days)`: per org, the admin recipients plus counts of runs, failures, tokens, creations, exports, large exports, denials, active users and the top 5 reports.
+    - `security_alert_details(audit_id)`: kind, org, project, actor, promoted user, recipients; no row for non-alert events.
+    - `private.org_admin_emails` helper.
+    - pgTAP `automation_rpcs` (8 checks; 72 in total). It found an exclusive period end, now inclusive.
+  - Workflows (each has a Settings node with the API URL, console URL and sender):
+    - WF-01: due schedules → `run-report` as owner → HTML email (KPIs, narrative, 10-row preview, console link; a failure email instead when the run fails) with the table/chart CSV. The file name comes from Content-Disposition, which n8n ignores by default. Then `mark_schedule_sent`.
+    - WF-02: digest with an AI cost estimate (rate in Settings).
+    - WF-03: Header Auth webhook → details → email.
+    - Email colours come from `design/tokens.json`.
+  - `make test-automation` (Node test runner, 7 tests): runs the Code nodes with fake inputs (escaping, Turkish formats, failure path, CSV choice, digest, alert wording) and checks the wiring rules (Header Auth, `Mailpit SMTP`, server credential, no keys in JSON, known nodes).
+  - Verify results:
+    - WF-01, triggered with `n8n execute` on a due daily schedule for analyst@demo.local: email "Zamanlanmış rapor: Bölgelere Göre Toplam Ciro (Bu Yıl - Marmara ve Ege)" in Mailpit with ₺34.479.558, the Gemini summary, the table and `bolgelere-gore-…-chart.csv` (BOM). `next_run_at` moved to tomorrow 08:00 Istanbul.
+    - WF-02, run manually: "Haftalık özet: Neko Demo" to admin@demo.local.
+    - WF-03: a real `export.large` insert → pg_net 200 → "Güvenlik uyarısı: Büyük veri dışa aktarımı" to admin@demo.local. Without the token the webhook answers 403.
+    - The temporary schedule was deleted afterwards.
 
 ### Phase 8 — Hardening and delivery
 
