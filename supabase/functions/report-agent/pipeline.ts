@@ -29,6 +29,8 @@ export interface PipelineDeps {
   execute: (source: SourceContext, sql: string) => Promise<QueryResult>;
   steps: StepTracker;
   rowCap: number;
+  /** Repair attempts per block (default MAX_REPAIRS); reruns of saved versions use 0. */
+  maxRepairs?: number;
 }
 
 export interface ExecutionOutcome {
@@ -130,7 +132,7 @@ async function runBlock(
         problem = errorText(error);
       }
     }
-    if (attempt >= MAX_REPAIRS) {
+    if (attempt >= (deps.maxRepairs ?? MAX_REPAIRS)) {
       return {
         block: { ...block, sql },
         usage,

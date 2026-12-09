@@ -146,6 +146,8 @@ export const RunReportRequest = z.strictObject({
   version: z.number().int().min(1).optional(),
   /** Secret mode only: the schedule whose owner the run acts for. */
   scheduleId: uuid.optional(),
+  /** Write a fresh narrative with the fast model (default); false only refreshes the numbers. */
+  narrate: z.boolean().default(true),
 });
 export type RunReportRequest = z.infer<typeof RunReportRequest>;
 

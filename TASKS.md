@@ -275,13 +275,26 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - Live check over HTTP: viewer 403. Analyst refine "Sadece İzmir ve Ankara… ilk 10" → succeeded in 13 s with change summary "Rapor İzmir ve Ankara şehirleriyle sınırlandırıldı…".
   - Found during the live check: the free-tier `gemini-3.8-flash` allows only 20 requests/day. GeminiProvider now falls back smart → fast immediately on a daily-quota 429 (and skips the smart model for 15 min); SQL repairs now use the fast model, so a report costs one smart call.
 
-- [ ] **T21 — `run-report`, schedules and `export-report`**
+- [x] **T21 — `run-report`, schedules and `export-report`**
   Depends on: T19
   Do:
   - `run-report`: rerun a saved version with fresh data; user mode (viewer+) or secret mode (n8n) with `owner_id` impersonation limited to the schedule owner's permissions.
   - RPC `due_schedules()` (secret only) and `mark_schedule_sent(id)`.
   - `export-report`: CSV of a run's table/chart block results, row cap, audited.
   Verify: tests for permissions (viewer can rerun, cannot refine), secret mode rejects a wrong secret, export writes an audit row.
+  Done: 2026-12-09 — `run-report`, schedule RPCs and `export-report`.
+  - `run-report`: reruns a saved version with fresh data and no planning or repair (`maxRepairs: 0`), using the actor's own context, so sensitive columns are guard-blocked for viewers. Narration is optional (`narrate`, default true, rate-limited); the response has blocks + results without SQL, for the console and the n8n email.
+    - User mode: viewer+ and the `can_read_report` rules (unreadable drafts answer 404).
+    - Secret mode (n8n): needs the caller secret and `scheduleId`, and acts as the active schedule's owner, who must still be analyst+.
+    - Audits `report.run` + `query.execute`.
+  - RPCs `due_schedules()` and `mark_schedule_sent(id)`: security definer, service_role only. Due = active, owner active and analyst+. Marking sent moves `next_run_at` and audits `schedule.delivered`; the generic schedule audit trigger now skips bookkeeping-only updates.
+  - `export-report`: CSV (BOM, RFC 4180, formula-injection safe, ASCII file name) for table and chart blocks of a run, capped at `QUERY_ROW_CAP`. Audits `report.export`, plus `export.large` at ≥500 rows for WF-03. The secret caller may export only scheduled runs, as their owner.
+  - Both functions are enabled with `verify_jwt: false`; they authenticate in code.
+  - Tests: 9 Deno tests (actor rules, visibility matrix, CSV, export rules, viewer rerun on the DB) plus an HTTP suite against the served functions:
+    - viewer reruns (200) and cannot refine (403); viewer CSV export writes an audit row; KPI export answers 400;
+    - wrong caller secret 401; no schedule 400; unknown schedule 404; server export of a user run 403;
+    - full delivery: due → run as owner → export → mark sent, with no double audit.
+  - Live: analyst rerun with fresh Gemini narration in 1.6 s.
 
 - [ ] **T22 — `admin` function**
   Depends on: T12

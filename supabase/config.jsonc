@@ -480,19 +480,19 @@
 
   // Experimental features may be deprecated any time
   // Edge Functions. User-facing functions keep the platform JWT check and also verify
-  // the caller in code (@supabase/server). `run-report` is also called server-to-server
-  // by n8n with the secret key on the `apikey` header, which is not a user JWT, so the
-  // platform check is off there and the function authorizes every request itself
+  // the caller in code (@supabase/server). `run-report` and `export-report` are also called
+  // server-to-server by n8n with the secret key on the `apikey` header, which is not a user
+  // JWT, so the platform check is off there and the function authorizes every request itself
   // (user JWT or secret key, see _shared/auth.ts).
   // "enabled": false until the function is implemented (its task flips it).
   "functions": {
     "report-agent": { "enabled": true, "verify_jwt": true },
-    "export-report": { "enabled": false, "verify_jwt": true },
+    "export-report": { "enabled": true, "verify_jwt": false },
     "ingest-file": { "enabled": true, "verify_jwt": true },
     "profile-source": { "enabled": true, "verify_jwt": true },
     "connect-source": { "enabled": true, "verify_jwt": true },
     "admin": { "enabled": false, "verify_jwt": true },
-    "run-report": { "enabled": false, "verify_jwt": false }
+    "run-report": { "enabled": true, "verify_jwt": false }
   },
   "experimental": {
     // Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
