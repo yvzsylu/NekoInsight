@@ -8,7 +8,8 @@
     "verify-logins": "node src/verify-logins.ts",
     "test": "node --test test/",
     "typecheck": "tsc --noEmit",
-    "verify": "node src/verify-logins.ts && node src/verify-datasets.ts"
+    "verify": "node src/verify-logins.ts && node src/verify-datasets.ts",
+    "saved-reports": "node src/saved-reports.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

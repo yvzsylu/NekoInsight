@@ -5,3 +5,9 @@ export function requireEnv(name: string): string {
   }
   return value;
 }
+
+/** DEMO_PASSWORD for everyone, DEMO_OWNER_PASSWORD (optional) for the org owner. */
+export function demoPasswords(): { demo: string; owner?: string } {
+  const owner = process.env.DEMO_OWNER_PASSWORD;
+  return owner ? { demo: requireEnv('DEMO_PASSWORD'), owner } : { demo: requireEnv('DEMO_PASSWORD') };
+}

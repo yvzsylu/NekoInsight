@@ -7,7 +7,19 @@ import 'report.dart';
 import 'run.dart';
 
 /// Error codes from supabase/functions/_shared/errors.ts, plus `network`.
-enum AgentErrorCode { badRequest, unauthorized, forbidden, notFound, conflict, payloadTooLarge, rateLimited, upstreamUnavailable, internal, network }
+enum AgentErrorCode {
+  badRequest,
+  unauthorized,
+  forbidden,
+  notFound,
+  conflict,
+  payloadTooLarge,
+  rateLimited,
+  dailyCapReached,
+  upstreamUnavailable,
+  internal,
+  network,
+}
 
 class AgentException implements Exception {
   const AgentException(this.code);
@@ -28,6 +40,7 @@ AgentErrorCode parseAgentErrorCode(Object? body) {
     'conflict' => AgentErrorCode.conflict,
     'payload_too_large' => AgentErrorCode.payloadTooLarge,
     'rate_limited' => AgentErrorCode.rateLimited,
+    'daily_cap_reached' => AgentErrorCode.dailyCapReached,
     'upstream_unavailable' => AgentErrorCode.upstreamUnavailable,
     _ => AgentErrorCode.internal,
   };

@@ -208,6 +208,12 @@ abstract class AppLocalizations {
   /// **'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.'**
   String get errorRateLimited;
 
+  /// No description provided for @errorDailyCap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu projenin bugünkü yapay zekâ kullanım hakkı doldu. Kayıtlı raporları açıp yeniden çalıştırabilirsiniz; yeni sorular yarın tekrar açılır.'**
+  String get errorDailyCap;
+
   /// No description provided for @errorNetwork.
   ///
   /// In tr, this message translates to:

@@ -40,18 +40,18 @@ reset role;
 
 -- Rate limits ----------------------------------------------------------------
 select is(
-  (select array_agg(public.check_rate_limit('0000000c-0000-0000-0000-000000000001', 3)) from generate_series(1, 5)),
-  array[true, true, true, false, false],
+  (select array_agg(public.consume_ai_request('0000000c-0000-0000-0000-000000000001', 3)) from generate_series(1, 5)),
+  array['ok', 'ok', 'ok', 'per_minute', 'per_minute'],
   'per-minute limit allows 3 requests and rejects the rest');
 select is(
-  (select array_agg(public.check_rate_limit('0000000c-0000-0000-0000-000000000002', 100,
+  (select array_agg(public.consume_ai_request('0000000c-0000-0000-0000-000000000002', 100,
      'c1000000-0000-0000-0000-000000000001', 2)) from generate_series(1, 3)),
-  array[true, true, false],
+  array['ok', 'ok', 'daily_cap'],
   'per-project daily cap is enforced');
 set local role authenticated;
 select throws_ok(
-  $$ select public.check_rate_limit('0000000c-0000-0000-0000-000000000001', 1000) $$,
-  '42501', null, 'clients cannot call check_rate_limit');
+  $$ select public.consume_ai_request('0000000c-0000-0000-0000-000000000001', 1000) $$,
+  '42501', null, 'clients cannot call consume_ai_request');
 reset role;
 
 -- security definer hygiene -------------------------------------------------------

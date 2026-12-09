@@ -67,6 +67,15 @@ This is the threat model behind PROJECT.md §7. It lists what we protect, who we
 - **Uploaded `ds_*` tables have no primary key.**
   - They are read-only analytical copies; the advisor lists this as info only.
   - The advisor's "unused index" info items are accepted too.
+- **Shared cloud demo (T42).**
+  - The analyst, viewer and foods passwords are published in the README; the org owner has a private password.
+  - Anyone can therefore read the demo data and spend the shared Gemini quota. The quota is capped at 4 questions a minute per user and 60 a day per project (`daily_cap_reached`).
+  - Sign-up is closed and the publishable key gives nothing without a session. RLS, the role checks and the sql-guard apply as in local mode.
+  - Only demo data belongs in this project.
+  - Security Advisor on the cloud project: no ERROR.
+    - The WARNs are the RLS helper functions, which `authenticated` must be able to execute because policies call them.
+    - Supabase's own `rls_auto_enable` event-trigger function is also flagged.
+    - Leaked-password protection is flagged too; it is a paid-plan feature.
 - **Keys shown in an agent session.** Any key that was pasted into a chat or terminal transcript during development must be rotated before real use (see README).
 
 ## 5. Security pass — 2026-12-09 (T38)

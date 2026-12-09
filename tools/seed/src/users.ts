@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { DEMO_USERS, membershipRows, profileRows } from './demo.ts';
+import { DEMO_USERS, type DemoPasswords, membershipRows, passwordFor, profileRows } from './demo.ts';
 
 /** Creates the demo auth users (or resets their password) and returns email → id. */
-export async function ensureAuthUsers(admin: SupabaseClient, password: string): Promise<Map<string, string>> {
+export async function ensureAuthUsers(admin: SupabaseClient, passwords: DemoPasswords): Promise<Map<string, string>> {
   const existing = new Map<string, string>();
   for (let page = 1; ; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
@@ -13,6 +13,7 @@ export async function ensureAuthUsers(admin: SupabaseClient, password: string): 
 
   const ids = new Map<string, string>();
   for (const user of DEMO_USERS) {
+    const password = passwordFor(user, passwords);
     const knownId = existing.get(user.email);
     if (knownId) {
       const { error } = await admin.auth.admin.updateUserById(knownId, { password, email_confirm: true });

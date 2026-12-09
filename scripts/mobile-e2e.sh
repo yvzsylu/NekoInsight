@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the mobile integration test on a booted iOS Simulator against the local stack and saves
 # a screenshot at every checkpoint the test prints. Usage: scripts/with-local-env.sh scripts/mobile-e2e.sh [out-dir]
+# MOBILE_CONFIG=config/cloud.json runs it against the shared cloud project instead (make mobile-e2e-cloud).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,12 +10,13 @@ mkdir -p "${out}"
 : "${DEMO_PASSWORD:?DEMO_PASSWORD is required (run through scripts/with-local-env.sh)}"
 device="$(xcrun simctl list devices booted | sed -n 's/.*(\([0-9A-F-]\{36\}\)) (Booted).*/\1/p' | head -1)"
 [[ -n "${device}" ]] || { echo "error: no booted iOS Simulator" >&2; exit 1; }
-"${root}/scripts/mobile-env.sh" >/dev/null
+config="${MOBILE_CONFIG:-config/local.json}"
+if [[ "${config}" == "config/local.json" ]]; then "${root}/scripts/mobile-env.sh" >/dev/null; fi
 
 log="${out}/run.log"
 cd "${root}/apps/mobile"
 flutter test integration_test/app_test.dart -d "${device}" \
-  --dart-define-from-file=config/local.json --dart-define=DEMO_PASSWORD="${DEMO_PASSWORD}" >"${log}" 2>&1 &
+  --dart-define-from-file="${config}" --dart-define=DEMO_PASSWORD="${DEMO_PASSWORD}" >"${log}" 2>&1 &
 pid=$!
 seen=""
 while kill -0 "${pid}" 2>/dev/null; do

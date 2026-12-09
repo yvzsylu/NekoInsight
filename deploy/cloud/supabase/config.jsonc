@@ -1,0 +1,24 @@
+// Auth settings pushed to the shared Supabase Cloud project (scripts/cloud-config.sh).
+// Only declared properties are pushed; everything else keeps the hosted defaults, so local-only
+// values from supabase/config.jsonc (fast OTP resend, pooler sizes, vector storage) never reach production.
+{
+  "project_id": "nekoinsight",
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": [
+      "http://localhost:3000/**",
+      "http://127.0.0.1:3000/**",
+      "com.yavuzsoylu.nekoinsight://login-callback"
+    ],
+    // Users join by invitation (admin function) or the demo seed; no public sign-up.
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 10,
+    "email": {
+      // The console and the mobile app take 6-digit codes.
+      "otp_length": 6,
+      "otp_expiry": 600
+    }
+  }
+}

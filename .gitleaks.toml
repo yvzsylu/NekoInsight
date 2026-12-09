@@ -1,0 +1,14 @@
+# gitleaks: the default rules, plus one narrow exception.
+[extend]
+useDefault = true
+
+# The shared cloud demo's client config holds a Supabase *publishable* key, which is public by design
+# (README "Quickstart (no setup)"). Allowed only in these two files and only for that key prefix, so a
+# secret key (sb_secret_...) or anything else there is still reported.
+[[allowlists]]
+description = "Supabase publishable key in the committed cloud client config"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/console/\.env\.cloud$''', '''^apps/mobile/config/cloud\.json$''']
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']

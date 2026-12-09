@@ -71,6 +71,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.';
 
   @override
+  String get errorDailyCap =>
+      'Bu projenin bugünkü yapay zekâ kullanım hakkı doldu. Kayıtlı raporları açıp yeniden çalıştırabilirsiniz; yeni sorular yarın tekrar açılır.';
+
+  @override
   String get errorNetwork => 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.';
 
   @override

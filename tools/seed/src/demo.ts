@@ -68,3 +68,14 @@ function idFor(ids: ReadonlyMap<string, string>, email: string): string {
   if (!id) throw new Error(`no auth user id for ${email}`);
   return id;
 }
+
+export interface DemoPasswords {
+  demo: string;
+  /** Optional separate password for the org owner, so a shared demo can publish `demo` without handing out admin. */
+  owner?: string;
+}
+
+/** The password a demo user signs in with. */
+export function passwordFor(user: DemoUser, passwords: DemoPasswords): string {
+  return user.orgRole === 'owner' && passwords.owner ? passwords.owner : passwords.demo;
+}

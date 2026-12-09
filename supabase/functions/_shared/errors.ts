@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'conflict'
   | 'payload_too_large'
   | 'rate_limited'
+  | 'daily_cap_reached'
   | 'upstream_unavailable'
   | 'internal';
 
@@ -21,6 +22,7 @@ const STATUS: Record<ErrorCode, number> = {
   conflict: 409,
   payload_too_large: 413,
   rate_limited: 429,
+  daily_cap_reached: 429,
   upstream_unavailable: 503,
   internal: 500,
 };

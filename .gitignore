@@ -19,6 +19,7 @@ coverage/
 
 # Tooling state
 supabase/.temp/
+deploy/cloud/supabase/.temp/
 supabase/.branches/
 .tmp/
 

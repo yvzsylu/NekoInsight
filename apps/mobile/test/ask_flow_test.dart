@@ -37,6 +37,18 @@ void main() {
     expect(find.text('Bölgelere göre ciro (v1)'), findsOneWidget);
   });
 
+  testWidgets('a used-up daily AI quota explains what still works', (tester) async {
+    final reports = FakeReportRepository(starters: const [])..failNext = AgentErrorCode.dailyCapReached;
+    await tester.pumpWidget(testApp(FakeAuthRepository(userId: 'u'), FakeSessionRepository([neko]), reports: reports));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('ask-input')), 'Aylık ciro');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('ask-submit')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('bugünkü yapay zekâ kullanım hakkı doldu'), findsOneWidget);
+  });
+
   testWidgets('typed question with an agent error, then voice dictation', (tester) async {
     final reports = FakeReportRepository(starters: const [])..failNext = AgentErrorCode.rateLimited;
     final speech = FakeSpeechInput();

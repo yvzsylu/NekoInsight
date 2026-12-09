@@ -1,13 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
-import { DEMO_USERS } from './demo.ts';
-import { requireEnv } from './env.ts';
+import { DEMO_USERS, passwordFor } from './demo.ts';
+import { demoPasswords, requireEnv } from './env.ts';
+
+const passwords = demoPasswords();
 
 let failures = 0;
 for (const user of DEMO_USERS) {
   const client = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_PUBLISHABLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data, error } = await client.auth.signInWithPassword({ email: user.email, password: requireEnv('DEMO_PASSWORD') });
+  const { data, error } = await client.auth.signInWithPassword({ email: user.email, password: passwordFor(user, passwords) });
   const projects = data.session ? (await client.from('projects').select('name').order('name')).data ?? [] : [];
   const ok = !error && data.session !== null;
   if (!ok) failures += 1;

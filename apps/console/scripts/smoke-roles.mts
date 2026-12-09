@@ -29,7 +29,9 @@ async function cookiesFor(email: string): Promise<string> {
       setAll: (list) => list.forEach(({ name, value }) => (value ? jar.set(name, value) : jar.delete(name))),
     },
   });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: password! });
+  // A shared cloud demo can give the org owner its own password (DEMO_OWNER_PASSWORD).
+  const ownerPassword = email === 'admin@demo.local' ? process.env.DEMO_OWNER_PASSWORD : undefined;
+  const { error } = await supabase.auth.signInWithPassword({ email, password: ownerPassword || password! });
   if (error) throw new Error(`${email}: sign-in failed (${error.code})`);
   return [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
 }

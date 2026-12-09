@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEMO_PROJECTS, DEMO_USERS, membershipRows, profileRows } from '../src/demo.ts';
+import { DEMO_PROJECTS, DEMO_USERS, membershipRows, passwordFor, profileRows } from '../src/demo.ts';
 
 const ids = new Map(DEMO_USERS.map((u, i) => [u.email, `00000000-0000-0000-0000-00000000000${i}`]));
 
@@ -26,4 +26,12 @@ test('the admin is org owner without explicit memberships', () => {
 
 test('missing auth id fails loudly', () => {
   assert.throws(() => profileRows(new Map()), /no auth user id/);
+});
+
+test('the owner can have a separate password; everyone else uses the demo password', () => {
+  const owner = DEMO_USERS.find((u) => u.orgRole === 'owner')!;
+  const analyst = DEMO_USERS.find((u) => u.email === 'analyst@demo.local')!;
+  assert.equal(passwordFor(owner, { demo: 'shared' }), 'shared');
+  assert.equal(passwordFor(owner, { demo: 'shared', owner: 'private' }), 'private');
+  assert.equal(passwordFor(analyst, { demo: 'shared', owner: 'private' }), 'shared');
 });

@@ -88,6 +88,7 @@ void main() {
 
     test('agent error bodies map to codes', () {
       expect(parseAgentErrorCode({'error': {'code': 'rate_limited'}}), AgentErrorCode.rateLimited);
+      expect(parseAgentErrorCode({'error': {'code': 'daily_cap_reached'}}), AgentErrorCode.dailyCapReached);
       expect(parseAgentErrorCode({'error': {'code': 'upstream_unavailable'}}), AgentErrorCode.upstreamUnavailable);
       expect(parseAgentErrorCode('<html>'), AgentErrorCode.internal);
     });

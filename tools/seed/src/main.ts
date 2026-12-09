@@ -1,16 +1,17 @@
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { adminAccessToken, demoDatasetFiles, ingestDemoDatasets } from './datasets.ts';
-import { DEMO_PROJECTS, DEMO_USERS } from './demo.ts';
+import { DEMO_PROJECTS, DEMO_USERS, passwordFor } from './demo.ts';
 import { approveDemoDictionary, dataSourceId, profileSource, readDictionary } from './dictionary.ts';
-import { requireEnv } from './env.ts';
+import { demoPasswords, requireEnv } from './env.ts';
 import { ensureAuthUsers, upsertTenancy } from './users.ts';
 
 const admin = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SECRET_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const ids = await ensureAuthUsers(admin, requireEnv('DEMO_PASSWORD'));
+const passwords = demoPasswords();
+const ids = await ensureAuthUsers(admin, passwords);
 await upsertTenancy(admin, ids);
 
 const { error } = await admin.rpc('log_event', {
@@ -30,7 +31,7 @@ const deps = {
   secretKey: requireEnv('SUPABASE_SECRET_KEY'),
   publishableKey: requireEnv('SUPABASE_PUBLISHABLE_KEY'),
   adminEmail: owner.email,
-  password: requireEnv('DEMO_PASSWORD'),
+  password: passwordFor(owner, passwords),
 };
 console.log('loading demo datasets:');
 await ingestDemoDatasets(deps, await demoDatasetFiles(datasetsRoot));

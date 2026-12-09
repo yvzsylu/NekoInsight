@@ -15,6 +15,8 @@
     "datagen:check": "npm run check --workspace tools/datagen",
     "seed": "npm run seed --workspace tools/seed",
     "seed:verify": "npm run verify --workspace tools/seed",
+    "seed:reports": "npm run saved-reports --workspace tools/seed",
+    "console:cloud": "npm run dev:cloud --workspace apps/console",
     "eval": "cd evals && deno task eval",
     "eval:mock": "cd evals && deno task eval:mock",
     "tokens": "npm run tokens --workspace tools/tokens"

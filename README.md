@@ -21,7 +21,8 @@
 ## Contents
 
 - [Architecture](#architecture)
-- [Quickstart (10 minutes)](#quickstart-10-minutes)
+- [Quickstart (no setup)](#quickstart-no-setup)
+- [Local mode (full stack, 10 minutes)](#local-mode-full-stack-10-minutes)
 - [Demo users](#demo-users)
 - [Everyday commands](#everyday-commands)
 - [Automation (n8n and Mailpit)](#automation-n8n-and-mailpit)
@@ -69,7 +70,36 @@ flowchart LR
 
 Clients only ever hold the Supabase URL and the **publishable** key. All AI work and privileged actions run in Edge Functions. Model SQL passes the SQL guard and runs in a read-only transaction under a reader role. Product brief: [`docs/PROJECT.md`](docs/PROJECT.md).
 
-## Quickstart (10 minutes)
+## Quickstart (no setup)
+
+Try it against the shared demo backend on Supabase Cloud. You don't need Docker, a database or a Gemini key; you need Node 24+ (and Flutter 3.47+ for mobile).
+
+```bash
+git clone https://github.com/yvzsylu/NekoInsight.git && cd NekoInsight
+npm install
+npm run console:cloud         # http://localhost:3000 (or: make console-cloud)
+```
+
+Sign in as `analyst@demo.local` with password **`NekoInsight-Demo-2026`** and ask a question, e.g. _"Son üç ayda satışı en çok düşen 10 bayiyi şehirleriyle göster"_. `viewer@demo.local` and `foods@demo.local` use the same password (see [Demo users](#demo-users)). The org admin is not shared on the cloud demo; run local mode to try the admin screens.
+
+Mobile (iOS Simulator or Android emulator):
+
+```bash
+cd apps/mobile && flutter run --dart-define-from-file=config/cloud.json   # or: make mobile-cloud
+```
+
+How it works:
+
+- The repo commits only the cloud project's URL and **publishable** key: `apps/console/.env.cloud` and `apps/mobile/config/cloud.json`. Those values are public by design; RLS and the Edge Functions decide what each user can see.
+- The Gemini key and every other secret stay in the cloud project's function secrets.
+- The shared AI quota is protected by a per-user limit (4 questions a minute) and a per-project daily cap (60 a day). When the cap is hit, the app says so in Turkish; saved reports can still be opened and rerun.
+- Sign-up is closed, so only the seeded demo users can sign in.
+- The cloud demo has no n8n or Mailpit. Scheduled emails, digests and alerts run in local mode.
+- The project is on the Supabase Free plan, which **pauses after 7 days without activity**. If sign-in fails with a network error, the project is paused; the owner restores it from the Supabase dashboard.
+
+Owner only: `make cloud-deploy` pushes migrations, functions, function secrets and auth settings to the linked project. Then `scripts/with-cloud-env.sh npm run seed` and `npm run seed:reports` seed it. Both read `.env.local` and the Supabase CLI login; see `scripts/cloud-deploy.sh`.
+
+## Local mode (full stack, 10 minutes)
 
 Needs: Docker (8 GB), Node 24+, Deno 2, the Supabase CLI, `make`, and for mobile Flutter 3.47+ with Xcode or the Android SDK. You also need a Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey)); without one, set `LLM_PROVIDER=mock`.
 
@@ -109,7 +139,7 @@ If `supabase start` fails to pull an image such as `postgrest:v17.1` after `supa
 
 ## Demo users
 
-Every demo user signs in with `DEMO_PASSWORD`. Real users sign in with an email OTP.
+Locally, every demo user signs in with your `DEMO_PASSWORD`. On the cloud demo, `analyst`, `viewer` and `foods` use `NekoInsight-Demo-2026` and the admin is private. Real users sign in with an email OTP.
 
 | User | Who | Org role | Project access | Shows |
 | --- | --- | --- | --- | --- |

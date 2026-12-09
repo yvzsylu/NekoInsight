@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env env-db n8n-import up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-automation test-mobile mobile mobile-e2e mobile-android eval eval-mock lint console smoke-console smoke-demo
+.PHONY: help env env-db n8n-import up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-automation test-mobile mobile mobile-e2e mobile-e2e-cloud console-cloud mobile-cloud cloud-deploy mobile-android eval eval-mock lint console smoke-console smoke-demo
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -83,12 +83,24 @@ test-automation: ## n8n workflow code and wiring tests
 test-mobile: ## Flutter analyze and tests
 	cd apps/mobile && flutter analyze && flutter test
 
+console-cloud: ## Run the console against the shared Supabase Cloud demo (no Docker, no keys)
+	npm run console:cloud
+
+mobile-cloud: ## Run the mobile app against the shared Supabase Cloud demo
+	cd apps/mobile && flutter run --dart-define-from-file=config/cloud.json
+
+cloud-deploy: ## Owner only: push migrations, functions, function secrets and auth settings to the linked cloud project
+	scripts/cloud-deploy.sh
+
 mobile: ## Run the mobile app on the iOS Simulator against the local stack
 	scripts/mobile-env.sh
 	cd apps/mobile && flutter run --dart-define-from-file=config/local.json
 
 mobile-e2e: ## Drive the mobile app on a booted iOS Simulator against the local stack (screenshots in .tmp/mobile-e2e)
 	scripts/with-local-env.sh scripts/mobile-e2e.sh
+
+mobile-e2e-cloud: ## The same mobile integration test against the shared Supabase Cloud project
+	scripts/with-cloud-env.sh env MOBILE_CONFIG=config/cloud.json scripts/mobile-e2e.sh "$(CURDIR)/.tmp/mobile-e2e-cloud"
 
 mobile-android: ## Run the mobile app on an Android emulator against the local stack
 	scripts/mobile-env.sh
