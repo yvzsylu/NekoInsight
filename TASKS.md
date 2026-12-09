@@ -717,7 +717,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - Final `make test`: exit 0. pgTAP PASS (80), Deno 172 + evals 9 + HTTP matrix, tokens 5, console 63, n8n workflows 7, Flutter analyze clean + 45. CI green on GitHub.
   - Part B: T01–T41 `[x]`. T42 (cloud) is next. M08 isn't needed (T37 automated it).
 
-- [ ] **T42 — Supabase Cloud Free deploy and zero-setup quickstart**
+- [x] **T42 — Supabase Cloud Free deploy and zero-setup quickstart**
   Depends on: T41, M11
   Goal: someone clones the repo and runs the console (and mobile app) locally against the shared cloud backend, with no Docker, no database setup and no Gemini key of their own.
   Do:
@@ -731,6 +731,34 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - In a fresh clone in a temp folder, with Docker stopped: the console signs in as `analyst@demo.local` against the cloud and a question returns a report; `foods@demo.local` cannot see Neko Parts.
   - The mobile app built with the cloud config signs in and opens a saved report.
   - `gitleaks` clean; built bundles contain no `sb_secret` or Gemini key; cloud Security Advisor shows no ERROR.
+  Done: 2026-12-09 — Cloud project jrojhqdpyjbwxgpjlkbw (Free, eu-central-1).
+  - Deploy:
+    - All 15 migrations and `seed.sql` are pushed.
+    - All 7 functions are deployed with `--use-api`.
+    - Function secrets come from `.env.local` through a temp file that is always deleted.
+    - Auth settings are pushed from `deploy/cloud/supabase/config.jsonc`: sign-up off, 6-digit OTP, localhost redirects. Only auth is declared, so local-only pooler and storage settings never reach production. MFA stays on.
+    - `make cloud-deploy` repeats all of the above.
+    - Vault, pg_net and the per-project `ds_*` schemas work on Free unchanged.
+  - Seed: `scripts/with-cloud-env.sh` builds the URL, keys and pooler DB URL in memory, so nothing is written.
+    - Users, 11 tables and approved dictionaries (profiled with Gemini) are loaded.
+    - `npm run seed:reports` adds 4 saved reports.
+    - The admin gets a private `DEMO_OWNER_PASSWORD`; the README publishes only the analyst, viewer and foods password.
+  - Quota:
+    - New migration: `consume_ai_request` returns which limit was hit.
+    - `daily_cap_reached` (429) shows its own Turkish message in console and mobile.
+    - Cloud limits: 4 questions a minute per user, 60 a day per project.
+  - Client config: `apps/console/.env.cloud` and `apps/mobile/config/cloud.json` hold the URL and publishable key only.
+    - Run with `npm run console:cloud` (launcher `scripts/dev-cloud.mjs`, because Next rejects `--env-file` in `NODE_OPTIONS`) or `make mobile-cloud`.
+    - `.gitleaks.toml` allows only `sb_publishable_` in those two files, for the generic-api-key rule. A fake `sb_secret_` in either file is still reported.
+  - README: "Quickstart (no setup)" first, then local mode; DEMO.md and SECURITY_MODEL.md updated.
+  - Verify:
+    - Fresh GitHub clone in a temp folder, with `docker` and `supabase` shimmed to fail on PATH (no calls made): `npm install`, then `npm run console:cloud`. The analyst's question returned a 10-row report in the console with analysis (Realtime steps 12/12). foods sees only Fresh Foods and 0 Neko Parts reports. The public password is rejected for admin.
+    - Docker itself kept running because another of the owner's projects runs on it.
+    - `make mobile-e2e-cloud`: 8/8 checkpoints on the iOS Simulator against the cloud, including sign-in, the saved-report library, rerun and PDF.
+    - A production console build from the clone has 0 copies of the cloud secret key, Gemini key or caller secret, and 0 `sb_secret_` strings.
+    - gitleaks clean.
+    - Cloud Security Advisor: 0 ERROR. The WARNs are the RLS helper functions (`authenticated` must execute them), Supabase's own `rls_auto_enable`, and leaked-password protection (a paid feature). All are documented.
+    - `make test` green.
 
 ---
 
