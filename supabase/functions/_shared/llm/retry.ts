@@ -20,6 +20,19 @@ export function backoffMs(attempt: number, policy: Pick<RetryPolicy, 'baseDelayM
   return Math.round(policy.random() * ceiling);
 }
 
+const MAX_SERVER_DELAY_MS = 30_000;
+const MIN_RATE_LIMIT_DELAY_MS = 5_000;
+
+/**
+ * Delay before retrying a rate-limited (429) call: the server's RetryInfo
+ * `retryDelay` when present (capped), otherwise at least 5 s.
+ */
+export function rateLimitDelayMs(message: string, fallbackMs: number): number {
+  const match = /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(message);
+  if (match) return Math.min(MAX_SERVER_DELAY_MS, Math.ceil(Number(match[1]) * 1000) + 250);
+  return Math.max(MIN_RATE_LIMIT_DELAY_MS, fallbackMs);
+}
+
 const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504, 529]);
 
 export function isRetryableStatus(status: number | undefined): boolean {

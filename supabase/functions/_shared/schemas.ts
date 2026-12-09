@@ -44,33 +44,48 @@ export const TableBlock = z.strictObject({
 export const ReportBlock = z.discriminatedUnion('type', [KpiBlock, ChartBlock, TableBlock]);
 export type ReportBlock = z.infer<typeof ReportBlock>;
 
-export const ReportSpec = z
-  .strictObject({
-    title: z.string().min(1).max(160),
-    question: z.string().min(1).max(2_000),
-    dataSourceId: uuid,
-    assumptions: z.array(z.string().min(1).max(300)).max(10),
-    clarification: z
-      .strictObject({
-        question: z.string().min(1).max(300),
-        options: z.array(z.string().min(1).max(120)).min(2).max(4),
-      })
-      .optional(),
-    blocks: z.array(ReportBlock).max(8),
-    narrative: z.string().max(6_000).optional(),
-    suggestions: z.array(z.string().min(1).max(120)).max(4).optional(),
-  })
-  .superRefine((spec, ctx) => {
-    if (!spec.clarification && spec.blocks.length === 0) {
-      ctx.addIssue({ code: 'custom', path: ['blocks'], message: 'a report needs blocks or a clarification' });
-    }
-    const ids = new Set<string>();
-    for (const [i, block] of spec.blocks.entries()) {
-      if (ids.has(block.id)) ctx.addIssue({ code: 'custom', path: ['blocks', i, 'id'], message: 'duplicate block id' });
-      ids.add(block.id);
-    }
-  });
+const ReportSpecBase = z.strictObject({
+  title: z.string().min(1).max(160),
+  question: z.string().min(1).max(2_000),
+  dataSourceId: uuid,
+  assumptions: z.array(z.string().min(1).max(300)).max(10),
+  clarification: z
+    .strictObject({
+      question: z.string().min(1).max(300),
+      options: z.array(z.string().min(1).max(120)).min(2).max(4),
+    })
+    .optional(),
+  blocks: z.array(ReportBlock).max(8),
+  narrative: z.string().max(6_000).optional(),
+  suggestions: z.array(z.string().min(1).max(120)).max(4).optional(),
+});
+
+function checkSpec(spec: { clarification?: unknown; blocks: Array<{ id: string }> }, ctx: z.RefinementCtx): void {
+  if (!spec.clarification && spec.blocks.length === 0) {
+    ctx.addIssue({ code: 'custom', path: ['blocks'], message: 'a report needs blocks or a clarification' });
+  }
+  const ids = new Set<string>();
+  for (const [i, block] of spec.blocks.entries()) {
+    if (ids.has(block.id)) ctx.addIssue({ code: 'custom', path: ['blocks', i, 'id'], message: 'duplicate block id' });
+    ids.add(block.id);
+  }
+}
+
+export const ReportSpec = ReportSpecBase.superRefine(checkSpec);
+/** What the planner returns: a spec before execution (no narrative or suggestions yet). */
+export const PlannedSpec = ReportSpecBase.omit({ narrative: true, suggestions: true }).superRefine(checkSpec);
+export type PlannedSpec = z.infer<typeof PlannedSpec>;
 export type ReportSpec = z.infer<typeof ReportSpec>;
+
+/** Narration output: the analysis text and 2–4 one-tap refinements. */
+export const Narration = z.strictObject({
+  narrative: z.string().min(1).max(4_000),
+  suggestions: z.array(z.string().min(2).max(80)).min(2).max(4),
+});
+export type Narration = z.infer<typeof Narration>;
+
+/** Self-repair output: a corrected statement for one block. */
+export const RepairedSql = z.strictObject({ sql: sqlText });
 
 // ---------------------------------------------------------------------------
 // Run progress (report_runs.steps) and results

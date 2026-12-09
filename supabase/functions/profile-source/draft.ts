@@ -39,8 +39,12 @@ export interface PreparedColumn {
   storedSamples: string[];
   /** What the model may see under the project's data access mode. */
   modelSamples: string[];
+  /** Range shown to the model (none in schema_only or for sensitive-looking columns). */
   min: string | null;
   max: string | null;
+  /** Range stored in the dictionary (none for sensitive-looking columns). */
+  storedMin: string | null;
+  storedMax: string | null;
 }
 
 export interface PreparedTable {
@@ -68,6 +72,8 @@ export function prepare(stats: TableStats[], access: DataAccess, alreadySensitiv
         modelSamples: access === 'schema_only' ? [] : masked,
         min: access === 'schema_only' || known || local ? null : column.min,
         max: access === 'schema_only' || known || local ? null : column.max,
+        storedMin: known || local ? null : column.min?.slice(0, 200) ?? null,
+        storedMax: known || local ? null : column.max?.slice(0, 200) ?? null,
       };
     }),
   }));

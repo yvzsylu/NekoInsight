@@ -1,7 +1,7 @@
 import { ApiError, GoogleGenAI, ThinkingLevel, type z } from '../deps.ts';
 import { toResponseSchema } from './json-schema.ts';
 import { correctionMessage, parseModelJson } from './parse.ts';
-import { backoffMs, DEFAULT_RETRY, isRetryableStatus, type RetryPolicy } from './retry.ts';
+import { backoffMs, DEFAULT_RETRY, isRetryableStatus, rateLimitDelayMs, type RetryPolicy } from './retry.ts';
 import {
   addUsage,
   type LlmMessage,
@@ -101,7 +101,9 @@ export class GeminiProvider implements LlmProvider {
           const reason = timedOut ? 'timeout' : status ? `HTTP ${status}` : 'network error';
           throw new LlmUnavailableError(`${request.name}: model call failed (${reason})`, { cause: error });
         }
-        await this.#retry.sleep(backoffMs(attempt, this.#retry));
+        const backoff = backoffMs(attempt, this.#retry);
+        const delay = status === 429 ? rateLimitDelayMs((error as Error).message, backoff) : backoff;
+        await this.#retry.sleep(delay);
         continue;
       }
 

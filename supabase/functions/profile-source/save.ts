@@ -54,6 +54,8 @@ export async function saveProfile(pool: Sql, options: SaveOptions): Promise<Save
             sample_values = ${tx.json(column.storedSamples)},
             null_ratio = ${column.nullRatio},
             distinct_count = ${column.distinctCount},
+            min_value = ${column.storedMin},
+            max_value = ${column.storedMax},
             ai_suggested_sensitive = ${suggested},
             is_sensitive = is_sensitive or ${suggested}
           where id = ${columnId}

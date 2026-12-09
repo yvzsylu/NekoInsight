@@ -4,7 +4,7 @@ import { ReportSpec } from '../schemas.ts';
 import { GeminiProvider, type GenerateContentFn } from './gemini.ts';
 import { createProvider, fixtureKeyOf, LlmOutputError, LlmUnavailableError, MockProvider } from './index.ts';
 import { toResponseSchema } from './json-schema.ts';
-import { backoffMs } from './retry.ts';
+import { backoffMs, rateLimitDelayMs } from './retry.ts';
 
 const Answer = z.strictObject({ answer: z.string().min(1), count: z.number().int() });
 const request = {
@@ -59,6 +59,13 @@ Deno.test('gemini: thinking low is sent only when requested', async () => {
   assertEquals(seen[1]?.config.thinkingConfig, undefined);
 });
 
+Deno.test('rate-limit delay honours RetryInfo, capped, with a 5 s floor', () => {
+  assertEquals(rateLimitDelayMs('{"error":{"details":[{"retryDelay": "12s"}]}}', 100), 12_250);
+  assertEquals(rateLimitDelayMs('{"retryDelay":"90s"}', 100), 30_000);
+  assertEquals(rateLimitDelayMs('quota exceeded', 100), 5_000);
+  assertEquals(rateLimitDelayMs('quota exceeded', 8_000), 8_000);
+});
+
 Deno.test('gemini: retries 503 and 429 with backoff, then succeeds', async () => {
   const sleeps: number[] = [];
   const { fn } = scripted([
@@ -74,7 +81,7 @@ Deno.test('gemini: retries 503 and 429 with backoff, then succeeds', async () =>
   });
   const result = await provider.generateJson(request);
   assertEquals(result.attempts, 3);
-  assertEquals(sleeps, [600, 1200]);
+  assertEquals(sleeps, [600, 5_000]); // 503 → backoff, 429 → rate-limit floor
 });
 
 Deno.test('gemini: non-retryable errors fail immediately as unavailable', async () => {

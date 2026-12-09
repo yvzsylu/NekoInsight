@@ -163,6 +163,14 @@ Deno.test(
       from public.dataset_columns where id = ${columnIds.get('customers.phone')!}`;
       assertEquals(phone!.is_sensitive, true);
       assert((phone!.sample_values as string[]).every((v) => /^9{4} 9{7}$/.test(v)));
+      const [joined] = await admin`select min_value, max_value from public.dataset_columns where id = ${columnIds.get(
+        'customers.joined_on',
+      )!}`;
+      assertEquals(joined, { min_value: '2026-01-02', max_value: '2026-01-31' });
+      const [phoneRange] = await admin`select min_value from public.dataset_columns where id = ${columnIds.get(
+        'customers.phone',
+      )!}`;
+      assertEquals(phoneRange!.min_value, null);
       const [tableRow] =
         await admin`select approved, row_count::int, ai_description from public.dataset_tables where id = ${table!.id}`;
       assertEquals(tableRow!.approved, false);

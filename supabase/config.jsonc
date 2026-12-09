@@ -486,7 +486,7 @@
   // (user JWT or secret key, see _shared/auth.ts).
   // "enabled": false until the function is implemented (its task flips it).
   "functions": {
-    "report-agent": { "enabled": false, "verify_jwt": true },
+    "report-agent": { "enabled": true, "verify_jwt": true },
     "export-report": { "enabled": false, "verify_jwt": true },
     "ingest-file": { "enabled": true, "verify_jwt": true },
     "profile-source": { "enabled": true, "verify_jwt": true },
