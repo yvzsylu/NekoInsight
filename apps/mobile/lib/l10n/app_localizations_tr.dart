@@ -250,4 +250,146 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportTitle => 'Rapor';
+
+  @override
+  String get reportNotFound => 'Rapor bulunamadı ya da görme yetkiniz yok.';
+
+  @override
+  String get reportLoadError => 'Rapor yüklenemedi.';
+
+  @override
+  String versionLabel(int version) {
+    return 'v$version';
+  }
+
+  @override
+  String viewingOldVersion(int version, int current) {
+    return 'v$version görüntüleniyor (güncel: v$current)';
+  }
+
+  @override
+  String get backToCurrent => 'Güncel sürüm';
+
+  @override
+  String get revertToThis => 'Bu sürüme dön';
+
+  @override
+  String revertTitle(int version) {
+    return 'v$version sürümüne dönülsün mü?';
+  }
+
+  @override
+  String get revertBody =>
+      'Raporun yeni bir sürümü oluşturulur; eski sürümler silinmez.';
+
+  @override
+  String get confirm => 'Onayla';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
+  String get versionsTitle => 'Sürümler';
+
+  @override
+  String get versionCurrent => 'Güncel';
+
+  @override
+  String versionBy(String name, String date) {
+    return '$name · $date';
+  }
+
+  @override
+  String get assumptionsTitle => 'Varsayımlar';
+
+  @override
+  String get notRight => 'Doğru değil';
+
+  @override
+  String notRightPrefix(String assumption) {
+    return 'Şu varsayım doğru değil: \"$assumption\". ';
+  }
+
+  @override
+  String get analysisTitle => 'Analiz';
+
+  @override
+  String get narrativeMissing => 'Bu sürüm için analiz yok.';
+
+  @override
+  String get suggestionsTitle => 'Devam etmek için';
+
+  @override
+  String get refineHint => 'Raporu değiştirin: örn. sadece Marmara\'yı göster';
+
+  @override
+  String get refineSend => 'Uygula';
+
+  @override
+  String get blockRefine => 'Bu bölümü değiştir';
+
+  @override
+  String blockRefineTitle(String title) {
+    return '$title — değişiklik';
+  }
+
+  @override
+  String get blockRefineHint => 'Örn. pasta grafiğe çevir, ilk 10 ile sınırla';
+
+  @override
+  String get aiDetails => 'Yapay zekâ ne yaptı?';
+
+  @override
+  String aiDetailsRun(String duration, String rows, String tokens) {
+    return 'Süre $duration · $rows satır okundu · $tokens token';
+  }
+
+  @override
+  String aiDetailsBlock(String rows, String duration) {
+    return '$rows satır · $duration';
+  }
+
+  @override
+  String get repairsTitle => 'Düzeltilen sorgular';
+
+  @override
+  String get copySql => 'SQL\'i kopyala';
+
+  @override
+  String get copied => 'Kopyalandı';
+
+  @override
+  String get blockError => 'Bu bölüm çalıştırılamadı.';
+
+  @override
+  String get blockEmpty => 'Bu bölüm için veri yok.';
+
+  @override
+  String get blockLoading => 'Hazırlanıyor…';
+
+  @override
+  String tableTruncated(int shown, String total) {
+    return 'İlk $shown satır gösteriliyor ($total satır).';
+  }
+
+  @override
+  String kpiChange(String change) {
+    return '$change önceki döneme göre';
+  }
+
+  @override
+  String get clarifyAnswerHint => 'Ya da kendi yanıtınızı yazın';
+
+  @override
+  String get clarifySend => 'Yanıtla';
+
+  @override
+  String get clarifyViewerOnly =>
+      'Yapay zekâ netleştirme bekliyor; rapor sahibi yanıtlayabilir.';
+
+  @override
+  String get runFailed => 'Rapor çalıştırılamadı.';
+
+  @override
+  String get voiceRefine => 'Sesle değiştir';
 }

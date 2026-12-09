@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neko_insight/app.dart';
 import 'package:neko_insight/data/auth_repository.dart';
 import 'package:neko_insight/data/models.dart';
+import 'package:neko_insight/data/report.dart';
 import 'package:neko_insight/data/report_repository.dart';
 import 'package:neko_insight/data/run.dart';
 import 'package:neko_insight/data/session_repository.dart';
@@ -119,6 +120,38 @@ class FakeReportRepository implements ReportRepository {
 
   @override
   Stream<ReportRun> watchRun(String runId) => runs.stream;
+
+  /// Report details by version; `current` is the current version.
+  final details = <int, ReportDetail>{};
+  int current = 1;
+  final actions = <String>[];
+  final versions = <VersionEntry>[];
+
+  @override
+  Future<ReportDetail?> loadReport(String reportId, {int? version}) async => details[version ?? current];
+
+  @override
+  Future<List<VersionEntry>> loadVersions(String reportId) async => versions;
+
+  Future<AgentResponse> _agent(String action) async {
+    actions.add(action);
+    final failure = failNext;
+    failNext = null;
+    if (failure != null) throw AgentException(failure);
+    return AgentResponse(reportId: 'r-1', version: current + 1, runId: 'run-${actions.length}');
+  }
+
+  @override
+  Future<AgentResponse> refine(String reportId, String instruction) => _agent('refine:$instruction');
+
+  @override
+  Future<AgentResponse> refineBlock(String reportId, String blockId, String instruction) => _agent('block:$blockId:$instruction');
+
+  @override
+  Future<AgentResponse> revert(String reportId, int version) => _agent('revert:$version');
+
+  @override
+  Future<AgentResponse> answerClarification(String reportId, String answer) => _agent('answer:$answer');
 }
 
 class FakeSpeechInput implements SpeechInput {

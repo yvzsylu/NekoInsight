@@ -13,6 +13,7 @@ import '../theme/tokens.g.dart';
 import '../widgets/messages.dart';
 import '../widgets/states.dart';
 import '../widgets/step_timeline.dart';
+import '../widgets/voice_button.dart';
 
 class AskScreen extends ConsumerStatefulWidget {
   const AskScreen({required this.project, super.key});
@@ -27,7 +28,6 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   final _question = TextEditingController();
   bool _submitting = false;
   bool _listening = false;
-  bool? _speechReady;
   String? _error;
   AgentResponse? _started;
 
@@ -41,7 +41,10 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   Future<void> _submit([String? text]) async {
     final question = (text ?? _question.text).trim();
     if (question.isEmpty || _submitting) return;
-    if (_listening) await _toggleVoice();
+    if (_listening) {
+      await ref.read(speechInputProvider).stop();
+      _listening = false;
+    }
     _question.text = question;
     setState(() {
       _submitting = true;
@@ -54,38 +57,6 @@ class _AskScreenState extends ConsumerState<AskScreen> {
       if (mounted) setState(() => _error = agentErrorMessage(AppLocalizations.of(context), e.code));
     } finally {
       if (mounted) setState(() => _submitting = false);
-    }
-  }
-
-  Future<void> _toggleVoice() async {
-    final speech = ref.read(speechInputProvider);
-    if (_listening) {
-      await speech.stop();
-      if (mounted) setState(() => _listening = false);
-      return;
-    }
-    // Permission prompts appear on first use, not at app start.
-    final ready = _speechReady ??= await speech.initialize();
-    if (!mounted) return;
-    if (!ready) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).voiceError)));
-      return;
-    }
-    setState(() => _listening = true);
-    try {
-      await speech.start(
-        onText: (text, _) {
-          if (!mounted) return;
-          _question.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
-        },
-        onDone: () {
-          if (mounted) setState(() => _listening = false);
-        },
-      );
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _listening = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).voiceError)));
     }
   }
 
@@ -128,11 +99,11 @@ class _AskScreenState extends ConsumerState<AskScreen> {
         decoration: InputDecoration(
           hintText: _listening ? l.listening : l.askPlaceholder,
           counterText: '',
-          suffixIcon: IconButton(
+          suffixIcon: VoiceButton(
             key: const Key('ask-voice'),
-            tooltip: _listening ? l.voiceStop : l.voiceStart,
-            onPressed: _submitting ? null : _toggleVoice,
-            icon: Icon(_listening ? Icons.stop_circle : Icons.mic_none, color: _listening ? colors.danger : colors.accent),
+            controller: _question,
+            enabled: !_submitting,
+            onListeningChanged: (v) => setState(() => _listening = v),
           ),
         ),
       ),

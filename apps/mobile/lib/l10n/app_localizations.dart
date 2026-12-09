@@ -543,6 +543,246 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Rapor'**
   String get reportTitle;
+
+  /// No description provided for @reportNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor bulunamadı ya da görme yetkiniz yok.'**
+  String get reportNotFound;
+
+  /// No description provided for @reportLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor yüklenemedi.'**
+  String get reportLoadError;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'v{version}'**
+  String versionLabel(int version);
+
+  /// No description provided for @viewingOldVersion.
+  ///
+  /// In tr, this message translates to:
+  /// **'v{version} görüntüleniyor (güncel: v{current})'**
+  String viewingOldVersion(int version, int current);
+
+  /// No description provided for @backToCurrent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel sürüm'**
+  String get backToCurrent;
+
+  /// No description provided for @revertToThis.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sürüme dön'**
+  String get revertToThis;
+
+  /// No description provided for @revertTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'v{version} sürümüne dönülsün mü?'**
+  String revertTitle(int version);
+
+  /// No description provided for @revertBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporun yeni bir sürümü oluşturulur; eski sürümler silinmez.'**
+  String get revertBody;
+
+  /// No description provided for @confirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get confirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancel;
+
+  /// No description provided for @versionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürümler'**
+  String get versionsTitle;
+
+  /// No description provided for @versionCurrent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel'**
+  String get versionCurrent;
+
+  /// No description provided for @versionBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · {date}'**
+  String versionBy(String name, String date);
+
+  /// No description provided for @assumptionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayımlar'**
+  String get assumptionsTitle;
+
+  /// No description provided for @notRight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğru değil'**
+  String get notRight;
+
+  /// No description provided for @notRightPrefix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu varsayım doğru değil: \"{assumption}\". '**
+  String notRightPrefix(String assumption);
+
+  /// No description provided for @analysisTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz'**
+  String get analysisTitle;
+
+  /// No description provided for @narrativeMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sürüm için analiz yok.'**
+  String get narrativeMissing;
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için'**
+  String get suggestionsTitle;
+
+  /// No description provided for @refineHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raporu değiştirin: örn. sadece Marmara\'yı göster'**
+  String get refineHint;
+
+  /// No description provided for @refineSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygula'**
+  String get refineSend;
+
+  /// No description provided for @blockRefine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölümü değiştir'**
+  String get blockRefine;
+
+  /// No description provided for @blockRefineTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} — değişiklik'**
+  String blockRefineTitle(String title);
+
+  /// No description provided for @blockRefineHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. pasta grafiğe çevir, ilk 10 ile sınırla'**
+  String get blockRefineHint;
+
+  /// No description provided for @aiDetails.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay zekâ ne yaptı?'**
+  String get aiDetails;
+
+  /// No description provided for @aiDetailsRun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre {duration} · {rows} satır okundu · {tokens} token'**
+  String aiDetailsRun(String duration, String rows, String tokens);
+
+  /// No description provided for @aiDetailsBlock.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rows} satır · {duration}'**
+  String aiDetailsBlock(String rows, String duration);
+
+  /// No description provided for @repairsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzeltilen sorgular'**
+  String get repairsTitle;
+
+  /// No description provided for @copySql.
+  ///
+  /// In tr, this message translates to:
+  /// **'SQL\'i kopyala'**
+  String get copySql;
+
+  /// No description provided for @copied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyalandı'**
+  String get copied;
+
+  /// No description provided for @blockError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölüm çalıştırılamadı.'**
+  String get blockError;
+
+  /// No description provided for @blockEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölüm için veri yok.'**
+  String get blockEmpty;
+
+  /// No description provided for @blockLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlanıyor…'**
+  String get blockLoading;
+
+  /// No description provided for @tableTruncated.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk {shown} satır gösteriliyor ({total} satır).'**
+  String tableTruncated(int shown, String total);
+
+  /// No description provided for @kpiChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'{change} önceki döneme göre'**
+  String kpiChange(String change);
+
+  /// No description provided for @clarifyAnswerHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ya da kendi yanıtınızı yazın'**
+  String get clarifyAnswerHint;
+
+  /// No description provided for @clarifySend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtla'**
+  String get clarifySend;
+
+  /// No description provided for @clarifyViewerOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay zekâ netleştirme bekliyor; rapor sahibi yanıtlayabilir.'**
+  String get clarifyViewerOnly;
+
+  /// No description provided for @runFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor çalıştırılamadı.'**
+  String get runFailed;
+
+  /// No description provided for @voiceRefine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesle değiştir'**
+  String get voiceRefine;
 }
 
 class _AppLocalizationsDelegate

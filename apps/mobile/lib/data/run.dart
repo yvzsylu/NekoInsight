@@ -1,6 +1,8 @@
 /// A report run as the app reads it from `report_runs` (same contract as the console).
 library;
 
+import 'report.dart';
+
 enum RunStatus {
   queued,
   running,
@@ -55,7 +57,18 @@ class RunStep {
 }
 
 class ReportRun {
-  const ReportRun({required this.id, required this.reportId, required this.version, required this.status, required this.steps, this.error});
+  const ReportRun({
+    required this.id,
+    required this.reportId,
+    required this.version,
+    required this.status,
+    required this.steps,
+    this.error,
+    this.result,
+    this.durationMs,
+    this.llmTokens,
+    this.rowsRead,
+  });
 
   final String id;
   final String reportId;
@@ -63,8 +76,12 @@ class ReportRun {
   final RunStatus status;
   final List<RunStep> steps;
   final String? error;
+  final RunResult? result;
+  final int? durationMs;
+  final int? llmTokens;
+  final int? rowsRead;
 
-  static const columns = 'id, report_id, version, status, steps, error';
+  static const columns = 'id, report_id, version, status, steps, error, result, duration_ms, llm_tokens, rows_read';
 
   factory ReportRun.fromRow(Map<String, dynamic> row) {
     final steps = row['steps'];
@@ -75,6 +92,10 @@ class ReportRun {
       status: RunStatus.parse(row['status']),
       steps: steps is List ? steps.map(RunStep.tryParse).nonNulls.toList() : const [],
       error: row['error'] as String?,
+      result: RunResult.tryParse(row['result']),
+      durationMs: (row['duration_ms'] as num?)?.round(),
+      llmTokens: (row['llm_tokens'] as num?)?.round(),
+      rowsRead: (row['rows_read'] as num?)?.round(),
     );
   }
 }

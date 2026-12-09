@@ -48,6 +48,23 @@ void main() {
     expect(seen.length, greaterThan(1), reason: 'progress arrives before the end');
     expect(steps.every((s) => s.status == StepStatus.done), isTrue);
 
+    final loaded = (await reports.loadReport(started.reportId))!;
+    expect(loaded.spec!.blocks, isNotEmpty);
+    expect(loaded.run!.result!.blocks.where((b) => b.error == null), isNotEmpty);
+    expect(loaded.narrative, isNotNull);
+
+    final refined = await reports.refine(started.reportId, 'Sadece Marmara ve Ege bölgelerini göster');
+    final refinedRuns = await reports.watchRun(refined.runId).timeout(const Duration(seconds: 90)).toList();
+    expect(refinedRuns.last.status, RunStatus.succeeded);
+    final versions = await reports.loadVersions(started.reportId);
+    final old = (await reports.loadReport(started.reportId, version: 1))!;
+    // ignore: avoid_print
+    print('blocks=${loaded.spec!.blocks.map((b) => b.runtimeType).join(',')} '
+        'v2="${versions.first.changeSummary}" by ${versions.first.createdBy}; v1 isCurrent=${old.isCurrent}');
+    expect(versions.map((v) => v.version), [2, 1]);
+    expect(old.isCurrent, isFalse);
+    expect(old.run!.status, RunStatus.succeeded);
+
     await expectLater(
       reports.ask(projectId: '00000000-0000-0000-0000-000000000000', question: 'x'),
       throwsA(isA<AgentException>()),

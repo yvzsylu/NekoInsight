@@ -98,5 +98,133 @@
   "errorConflict": "Bu kayıt az önce değişti. Yenileyip tekrar deneyin.",
   "errorUpstream": "Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.",
   "errorTooLarge": "İstek çok büyük.",
-  "reportTitle": "Rapor"
+  "reportTitle": "Rapor",
+  "reportNotFound": "Rapor bulunamadı ya da görme yetkiniz yok.",
+  "reportLoadError": "Rapor yüklenemedi.",
+  "versionLabel": "v{version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "viewingOldVersion": "v{version} görüntüleniyor (güncel: v{current})",
+  "@viewingOldVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "backToCurrent": "Güncel sürüm",
+  "revertToThis": "Bu sürüme dön",
+  "revertTitle": "v{version} sürümüne dönülsün mü?",
+  "@revertTitle": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "revertBody": "Raporun yeni bir sürümü oluşturulur; eski sürümler silinmez.",
+  "confirm": "Onayla",
+  "cancel": "Vazgeç",
+  "versionsTitle": "Sürümler",
+  "versionCurrent": "Güncel",
+  "versionBy": "{name} · {date}",
+  "@versionBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assumptionsTitle": "Varsayımlar",
+  "notRight": "Doğru değil",
+  "notRightPrefix": "Şu varsayım doğru değil: \"{assumption}\". ",
+  "@notRightPrefix": {
+    "placeholders": {
+      "assumption": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisTitle": "Analiz",
+  "narrativeMissing": "Bu sürüm için analiz yok.",
+  "suggestionsTitle": "Devam etmek için",
+  "refineHint": "Raporu değiştirin: örn. sadece Marmara'yı göster",
+  "refineSend": "Uygula",
+  "blockRefine": "Bu bölümü değiştir",
+  "blockRefineTitle": "{title} — değişiklik",
+  "@blockRefineTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "blockRefineHint": "Örn. pasta grafiğe çevir, ilk 10 ile sınırla",
+  "aiDetails": "Yapay zekâ ne yaptı?",
+  "aiDetailsRun": "Süre {duration} · {rows} satır okundu · {tokens} token",
+  "@aiDetailsRun": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
+  "aiDetailsBlock": "{rows} satır · {duration}",
+  "@aiDetailsBlock": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "repairsTitle": "Düzeltilen sorgular",
+  "copySql": "SQL'i kopyala",
+  "copied": "Kopyalandı",
+  "blockError": "Bu bölüm çalıştırılamadı.",
+  "blockEmpty": "Bu bölüm için veri yok.",
+  "blockLoading": "Hazırlanıyor…",
+  "tableTruncated": "İlk {shown} satır gösteriliyor ({total} satır).",
+  "@tableTruncated": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiChange": "{change} önceki döneme göre",
+  "@kpiChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "clarifyAnswerHint": "Ya da kendi yanıtınızı yazın",
+  "clarifySend": "Yanıtla",
+  "clarifyViewerOnly": "Yapay zekâ netleştirme bekliyor; rapor sahibi yanıtlayabilir.",
+  "runFailed": "Rapor çalıştırılamadı.",
+  "voiceRefine": "Sesle değiştir"
 }

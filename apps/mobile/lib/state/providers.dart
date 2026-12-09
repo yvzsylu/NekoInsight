@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/auth_repository.dart';
 import '../data/models.dart';
+import '../data/report.dart';
 import '../data/report_repository.dart';
 import '../data/run.dart';
 import '../data/session_repository.dart';
@@ -59,4 +60,13 @@ final starterQuestionsProvider = FutureProvider.autoDispose.family<List<String>,
 
 final runProvider = StreamProvider.autoDispose.family<ReportRun, String>(
   (ref, runId) => ref.watch(reportRepositoryProvider).watchRun(runId),
+);
+
+/// A report at its current version (version null) or at an older one.
+final reportDetailProvider = FutureProvider.autoDispose.family<ReportDetail?, (String, int?)>(
+  (ref, key) => ref.watch(reportRepositoryProvider).loadReport(key.$1, version: key.$2),
+);
+
+final versionsProvider = FutureProvider.autoDispose.family<List<VersionEntry>, String>(
+  (ref, reportId) => ref.watch(reportRepositoryProvider).loadVersions(reportId),
 );

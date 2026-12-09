@@ -549,10 +549,32 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - Opt-in live test (`flutter test test/live --dart-define=LIVE=true`) as the analyst against the local stack: 10 starter questions; "Bu yıl bölgelere göre toplam ciro" succeeded with 6 live updates (running, then succeeded), all five steps done; an unknown project returned an AgentException.
     - The simulator build passes.
 
-- [ ] **T34 — Report screen and refinement**
+- [x] **T34 — Report screen and refinement**
   Depends on: T33, T20
   Do: renderer for KPI/chart/table/narrative/assumptions using the same `ReportSpec`; "What the AI did" bottom sheet; suggestion chips; refine by text or voice; version switcher with change summaries; clarification options.
   Verify: widget tests rendering fixture specs (one per block type) and the refine flow with a fake repository.
+  Done: 2026-12-09 — Mobile report screen (`/reports/:id`).
+  - Contracts: Dart copies of `ReportSpec`, blocks, `BlockResult` and run results, parsed defensively like the console (invalid blocks dropped). Turkish formatting: ₺, %, thousands, Istanbul dates.
+  - Blocks:
+    - KPI cards (value and change against `compareColumn`).
+    - fl_chart line, area, bar, stacked bar and pie charts. Long-format results are pivoted per series; series colours and legend come from the chart tokens.
+    - Horizontally scrollable table with planned columns only, the first 50 rows and a truncation note.
+    - Loading, error and empty state per block.
+  - Text: narrative as plain text (paragraphs, bullets, bold only); assumptions with "Doğru değil", which prefills the refine bar.
+  - "Yapay zekâ ne yaptı?" bottom sheet: run totals (duration, rows read, tokens), and per block the SQL (selectable, copy), rows, duration, errors and repaired queries.
+  - Refinement:
+    - Sticky refine bar by text or voice (shared `VoiceButton`, `tr_TR` on-device), suggestion chips, and a per-block "Bu bölümü değiştir" dialog.
+    - The new run is followed live with the step timeline, then the new version is shown.
+    - Clarification options or a free answer go through `answer_clarification`.
+  - Versions: a switcher sheet with change summaries, the instruction, author and time. An old version is shown read-only with its latest successful run, with "Güncel sürüm" and "Bu sürüme dön" (revert with confirmation).
+  - Permissions mirror `assertCanChange`: only the owner or a project admin gets refine, revert and suggestions. Others read only and can still open the AI details, as in the console.
+  - Verify results:
+    - `flutter analyze` clean; 38 tests pass.
+    - Fixture spec with one block of each type plus empty, error and invalid blocks: KPI ₺ value with %25 change, BarChart, LineChart, PieChart, table cells, narrative, assumptions, suggestions.
+    - Refine flow with the fake repository: refine runs live and then shows v2; "Doğru değil" prefills; block refine; version switcher, then old version, then revert; clarification answer; read-only reader with the AI details sheet; a project admin on someone else's report; not found.
+    - Formatting, pivot, narrative and permission unit tests.
+    - The live test against the local stack also covers this screen's data: report load (KPI and chart blocks with results and narrative), then refine (v2 "Bölgeler Marmara ve Ege ile sınırlandırıldı."), versions [2, 1], and v1 shown as an old version with a successful run.
+    - The simulator build passes.
 
 - [ ] **T35 — Library, history, PDF share**
   Depends on: T34, T21

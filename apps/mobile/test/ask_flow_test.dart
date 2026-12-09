@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:neko_insight/data/models.dart';
 import 'package:neko_insight/data/report_repository.dart';
 import 'package:neko_insight/data/run.dart';
 
 import 'fakes.dart';
+import 'report_fixtures.dart';
 
 const done = StepStatus.done;
 
 void main() {
+  setUpAll(() => initializeDateFormatting('tr_TR'));
+
   testWidgets('starter question → live timeline → open the report', (tester) async {
-    final reports = FakeReportRepository();
+    final reports = FakeReportRepository()..details[1] = detail();
     await tester.pumpWidget(testApp(FakeAuthRepository(userId: 'u'), FakeSessionRepository([neko]), reports: reports));
     await tester.pumpAndSettle();
     expect(find.text('Bu projede sorabilecekleriniz'), findsOneWidget);
@@ -30,7 +34,7 @@ void main() {
     expect(find.text('Rapor hazır'), findsOneWidget);
     await tester.tap(find.byKey(const Key('ask-open-report')));
     await tester.pumpAndSettle();
-    expect(find.text('Rapor'), findsOneWidget);
+    expect(find.text('Bölgelere göre ciro (v1)'), findsOneWidget);
   });
 
   testWidgets('typed question with an agent error, then voice dictation', (tester) async {
