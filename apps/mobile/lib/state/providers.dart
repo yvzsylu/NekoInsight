@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/auth_repository.dart';
+import '../data/models.dart';
+import '../data/session_repository.dart';
+
+/// Overridden in main() (Supabase) and in tests (fakes).
+final authRepositoryProvider = Provider<AuthRepository>((ref) => throw UnimplementedError('authRepositoryProvider'));
+final sessionRepositoryProvider = Provider<SessionRepository>((ref) => throw UnimplementedError('sessionRepositoryProvider'));
+
+/// The signed-in user id, starting from the restored session.
+final userIdProvider = StreamProvider<String?>((ref) async* {
+  final auth = ref.watch(authRepositoryProvider);
+  yield auth.currentUserId;
+  yield* auth.userChanges();
+});
+
+/// Profile and projects of the signed-in user; null when signed out.
+final sessionProvider = FutureProvider<UserSession?>((ref) async {
+  final userId = ref.watch(userIdProvider).value;
+  if (userId == null) return null;
+  return ref.watch(sessionRepositoryProvider).load(userId);
+});
+
+/// The project the user picked (kept for the app's lifetime).
+class SelectedProjectId extends Notifier<String?> {
+  @override
+  String? build() {
+    // A different user (or sign-out) clears the choice.
+    ref.watch(userIdProvider.select((v) => v.value));
+    return null;
+  }
+
+  void select(String id) => state = id;
+}
+
+final selectedProjectIdProvider = NotifierProvider<SelectedProjectId, String?>(SelectedProjectId.new);
+
+/// The current project, only if the user can still open it. With a single project there is
+/// nothing to choose, so it is current without a pick.
+final currentProjectProvider = Provider<Project?>((ref) {
+  final id = ref.watch(selectedProjectIdProvider);
+  final projects = ref.watch(sessionProvider).value?.projects ?? const <Project>[];
+  for (final p in projects) {
+    if (p.id == id) return p;
+  }
+  return id == null && projects.length == 1 ? projects.single : null;
+});

@@ -500,11 +500,33 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 6 — Mobile (Flutter)
 
-- [ ] **T32 — Mobile scaffold**
+- [x] **T32 — Mobile scaffold**
   Depends on: T11, T25 (for the generated Dart theme)
   Do: `flutter create` in `apps/mobile` (org `com.yavuzsoylu`, project `neko_insight`, platforms ios/android); packages via `flutter pub add`: `supabase_flutter` (2.x, initialize with `publishableKey`), `flutter_riverpod`, `go_router`, `fl_chart`, `speech_to_text`, `pdf`, `printing`, `intl`, `flutter_localizations`; generated theme from tokens; Turkish ARB; sign in (OTP + demo password); project picker; config via `--dart-define` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`). iOS/Android permission strings for microphone and speech recognition.
   App icon: use `design/app-icon/` (`icon-1024.png` full-bleed, no alpha, for iOS and the legacy Android icon; `android-foreground.png` plus a white background for the Android adaptive icon) through `flutter_launcher_icons`. Do not pre-round the corners; the OS applies the mask. `icon-rounded-preview.png` is only a preview.
   Verify: `flutter analyze` clean; `flutter test` green; app builds for the simulator (`flutter build ios --simulator` or `flutter build apk --debug`).
+  Done: 2026-12-09 — Flutter app `apps/mobile` (Flutter 3.47.6).
+  - Created with org `com.yavuzsoylu`, project `neko_insight`, iOS and Android only.
+  - Packages added with `flutter pub add`: supabase_flutter 2.18, flutter_riverpod 3.5, go_router 18, fl_chart, speech_to_text, pdf, printing, intl, flutter_localizations, flutter_launcher_icons.
+  - Lints: flutter_lints plus strict casts, inference and raw types, and extra rules.
+  - Config:
+    - Only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, via `--dart-define-from-file`, and `Supabase.initialize(publishableKey:)`.
+    - `AppConfig` refuses secret and legacy keys and shows a Turkish setup screen instead of starting.
+    - `scripts/mobile-env.sh` (run by `make up`) writes the git-ignored `config/local.json` (iOS, 127.0.0.1) and `local-android.json` (10.0.2.2). `config/example.json` is committed.
+  - Theme only from the generated `tokens.g.dart` (light and dark ColorScheme, radii, `context.neko`). Turkish ARB `lib/l10n/app_tr.arb`.
+  - Sign-in: password (demo) or a 6-digit e-mail code, for existing users only (`shouldCreateUser: false`). Supabase auth error codes map to Turkish messages.
+  - Session: profile and visible projects with the same effective-role rule as the console and RLS; deactivated accounts get a clear error.
+  - Project picker with loading, empty and error states; a single project is opened directly.
+  - go_router redirects: splash while the session restores, then login, picker, home. Home has project and role, switch project, sign out, and Ask/Reports tabs (placeholders until T33–T35).
+  - Platform:
+    - iOS microphone and speech recognition usage strings (Turkish), `NSAllowsLocalNetworking`, display name NekoInsight.
+    - Android RECORD_AUDIO and the RecognitionService query; cleartext http allowed only in the debug manifest.
+    - Launcher icons from `design/app-icon` (iOS without alpha; Android adaptive foreground on white).
+  - Makefile: `make mobile`, `make mobile-android`, and `make test-mobile` (analyze + test).
+  - Verify results:
+    - `flutter analyze`: no issues.
+    - `flutter test`: 11 tests pass. They cover config, roles and projects, redirects and the auth error map, plus widget flows with fake repositories: password sign-in with a wrong-password message, then picker, home and sign-out; e-mail code sign-in with code validation that opens the only project; empty projects; a deactivated account.
+    - `flutter build ios --simulator --debug --dart-define-from-file=config/local.json` built `Runner.app` in 36 s. It was installed and launched on the iPhone 17 simulator and the login screen rendered.
 
 - [ ] **T33 — Ask screen**
   Depends on: T32, T19

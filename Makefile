@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile eval eval-mock lint console smoke-console
+.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile mobile mobile-android eval eval-mock lint console smoke-console
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -16,6 +16,7 @@ env: ## Copy values from .env.local into the per-runtime env files
 up: env ## Start Supabase, Edge Functions (background), n8n and Mailpit
 	@supabase start >/dev/null
 	@scripts/console-env.sh
+	@scripts/mobile-env.sh
 	@supabase status -o env | grep -E '^(API_URL|STUDIO_URL|MAILPIT_URL)=' | tr -d '"'
 	@mkdir -p .tmp
 	@if [ -f $(FUNCTIONS_PID) ] && kill -0 $$(cat $(FUNCTIONS_PID)) 2>/dev/null; then \
@@ -68,9 +69,16 @@ test-console: ## Console and token generator unit tests
 	npm test --workspace tools/tokens
 	npm test --workspace apps/console
 
-test-mobile: ## Flutter tests
-	@if [ -f apps/mobile/pubspec.yaml ]; then cd apps/mobile && flutter test; \
-	else echo "test-mobile: skipped, apps/mobile is not scaffolded yet (T32)"; fi
+test-mobile: ## Flutter analyze and tests
+	cd apps/mobile && flutter analyze && flutter test
+
+mobile: ## Run the mobile app on the iOS Simulator against the local stack
+	scripts/mobile-env.sh
+	cd apps/mobile && flutter run --dart-define-from-file=config/local.json
+
+mobile-android: ## Run the mobile app on an Android emulator against the local stack
+	scripts/mobile-env.sh
+	cd apps/mobile && flutter run --dart-define-from-file=config/local-android.json
 
 console: ## Run the console (Next.js dev server) on http://localhost:3000
 	scripts/console-env.sh
