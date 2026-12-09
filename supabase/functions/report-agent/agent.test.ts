@@ -82,7 +82,7 @@ async function harness(role: 'analyst' | 'project_admin' = 'analyst'): Promise<H
         pool,
         provider,
         execute: sourceExecutor(dbUrl!, 100, 5_000),
-        audit: async (e) => void audits.push(e),
+        audit: (e) => (audits.push(e), Promise.resolve()),
         rowCap: 100,
       }, { ids, context, question, userId: user!.id });
       return { outcome, runId: ids.runId, reportId: ids.reportId };

@@ -19,7 +19,8 @@ select set_config('request.jwt.claims',
 insert into public.project_members (project_id, user_id, role)
 values ('c1000000-0000-0000-0000-000000000001', '0000000c-0000-0000-0000-000000000002', 'analyst');
 select is(
-  (select actor_id from public.audit_log where action = 'member.project_role_insert'),
+  (select actor_id from public.audit_log
+    where action = 'member.project_role_insert' and project_id = 'c1000000-0000-0000-0000-000000000001'),
   '0000000c-0000-0000-0000-000000000001'::uuid,
   'granting a project role writes an audit row with the actor');
 

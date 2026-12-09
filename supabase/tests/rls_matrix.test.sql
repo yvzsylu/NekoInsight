@@ -97,7 +97,8 @@ select results_eq($$ select column_name from public.dataset_columns $$, $$ value
   'analyst does not see sensitive columns');
 update public.dataset_columns set is_sensitive = false where column_name = 'dealer_name';
 reset role;
-select is((select count(*)::int from public.audit_log where action = 'dictionary.sensitive_change'), 0,
+select is((select count(*)::int from public.audit_log a join public.dataset_columns c on c.id::text = a.entity_id
+            where a.action = 'dictionary.sensitive_change' and c.table_id = 'e1000000-0000-0000-0000-000000000001'), 0,
   'analyst cannot change sensitive flags (no change, no audit row)');
 
 select pg_temp.act_as('0000000a-0000-0000-0000-000000000001');
