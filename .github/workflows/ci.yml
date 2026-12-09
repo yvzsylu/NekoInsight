@@ -115,12 +115,26 @@ jobs:
         run: scripts/ci-env.sh && scripts/sync-env.sh
       - name: Start Supabase
         run: supabase start -x "${SUPABASE_SKIP}"
+      - name: Serve functions with the CI env (as `make up` does)
+        run: |
+          mkdir -p .tmp
+          nohup supabase functions serve --env-file supabase/functions/.env >.tmp/functions.log 2>&1 &
+          echo $! >.tmp/functions.pid
+          for _ in $(seq 1 60); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS http://127.0.0.1:54321/functions/v1/ingest-file || true)"
+            if [ "${code}" = 200 ] || [ "${code}" = 204 ]; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::functions did not start"; exit 1
       - name: Seed demo users and datasets
         run: make seed
       - name: Deno tests against the local stack
         run: make test-functions
       - name: Permission matrix over HTTP (functions served with the mock LLM)
         run: make test-integration
+      - name: Functions log
+        if: failure()
+        run: tail -n 200 .tmp/functions.log .tmp/functions.mock.log 2>/dev/null || true
 
   console:
     name: Console (lint, typecheck, vitest, build) and automation tests
@@ -228,6 +242,9 @@ jobs:
           npm ci
           scripts/ci-env.sh && scripts/sync-env.sh
           supabase start -x "${SUPABASE_SKIP}"
+          mkdir -p .tmp
+          nohup supabase functions serve --env-file supabase/functions/.env >.tmp/functions.log 2>&1 &
+          sleep 20
           make seed
           make eval
       - name: Upload eval report
