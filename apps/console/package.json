@@ -15,7 +15,8 @@
     "smoke:viewer": "node --env-file=.env.local scripts/smoke-viewer.mts",
     "smoke:data": "node --env-file=.env.local scripts/smoke-data.mts",
     "smoke:members": "node --env-file=.env.local scripts/smoke-members.mts",
-    "smoke:audit": "node --env-file=.env.local scripts/smoke-audit.mts"
+    "smoke:audit": "node --env-file=.env.local scripts/smoke-audit.mts",
+    "smoke:demo": "node --env-file=.env.local scripts/smoke-demo.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

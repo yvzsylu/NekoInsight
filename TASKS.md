@@ -701,10 +701,21 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - `make mobile-e2e` from the clone: all 8 checkpoints on the simulator.
   - Fix noted: in the original checkout `supabase link` had pinned PostgREST to the cloud's `v17.1`, which is not published as an image, so `make up` failed there (not in the clean clone). The pin was moved aside and a README note added.
 
-- [ ] **T41 — Final end-to-end check**
+- [x] **T41 — Final end-to-end check**
   Depends on: T40
   Do: run the full demo script; fix every issue found; final `make test`; tidy `TASKS.md`; print the final summary (done, blocked, manual steps left).
   Verify: all tests green; every Part B task is `[x]` or `[!]` with a reason.
+  Done: 2026-12-09 — `make smoke-demo` (`apps/console/scripts/smoke-demo.mts`) runs the 5-minute demo end to end against Gemini, n8n and Mailpit and checks every step. Result: 36/36.
+  - Ask: report in 6–10 s; the İzmir drop (planted insight) is in the rows; analysis present; the console report page renders "Yapay zekâ ne yaptı?".
+  - Refine to İzmir + Ankara with a bar chart (only those cities' dealers shown), a suggestion chip becomes v3, and the revert to v2 creates v4 with the v2 spec.
+  - Save + weekly schedule → WF-01 email with the CSV in Mailpit; the schedule moved to next week.
+  - Viewer cannot ask/refine (403) but reruns (200); foods cannot read, see or run Neko Parts.
+  - A 900-row detail table exported → `export.large` → WF-03 email to admin.
+  - The admin audit shows create/refine/revert/query/export/export.large/delivery; the viewer sees only their own rows.
+  - The mobile part of the demo is covered by `make mobile-e2e`: typed ask, timeline, report, history, rerun and PDF on the simulator. Voice input is covered by widget tests with a fake recognizer; real speech needs a person.
+  - Issues found while scripting the demo were all in the check itself, not the product: the narrative lives on the version spec, the model may label rows "Dealer (City - Group)", and tables are capped at 50 rows unless the question asks for all. The demo leaves its schedule inactive.
+  - Final `make test`: exit 0. pgTAP PASS (80), Deno 172 + evals 9 + HTTP matrix, tokens 5, console 63, n8n workflows 7, Flutter analyze clean + 45. CI green on GitHub.
+  - Part B: T01–T41 `[x]`. T42 (cloud) is next. M08 isn't needed (T37 automated it).
 
 - [ ] **T42 — Supabase Cloud Free deploy and zero-setup quickstart**
   Depends on: T41, M11
@@ -725,7 +736,7 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ## Part C — Manual steps (human, during or after the run)
 
-- [ ] **M08 — n8n fallback (only if T37 is blocked)**
+- [x] **M08 — n8n fallback (only if T37 is blocked)** — not needed: T37 imports and publishes everything automatically.
   The agent normally automates the owner account, SMTP credential and workflow activation. Only if T37 is marked `[!]`, do the steps below (the owner account already exists: sign in with the email and password from setup).
   1. Open http://localhost:5678 and sign in with the owner email and password.
   2. Credentials → New → SMTP. Name: `Mailpit SMTP`. Host: `mailpit`, port `1025`, no SSL, no auth.
