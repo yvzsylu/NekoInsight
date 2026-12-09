@@ -19,7 +19,8 @@ env:
   NODE_VERSION: 26
   FLUTTER_VERSION: 3.47.6
   # Services the tests never touch; skipping them makes `supabase start` faster.
-  SUPABASE_SKIP: studio,imgproxy,vector,logflare,mailpit,supavisor,postgres-meta
+  # Mailpit stays: Auth sends invite emails through it.
+  SUPABASE_SKIP: studio,imgproxy,vector,logflare,supavisor,postgres-meta
 
 jobs:
   secrets:
@@ -72,7 +73,7 @@ jobs:
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
       - name: Start Supabase (migrations + seed.sql)
-        run: supabase start -x "${SUPABASE_SKIP},edge-runtime"
+        run: supabase start -x "${SUPABASE_SKIP},edge-runtime,mailpit"
       - name: pgTAP
         run: supabase test db
       - name: Lint database functions
