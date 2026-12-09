@@ -1,8 +1,27 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_USERS, type DemoPasswords, membershipRows, passwordFor, profileRows } from './demo.ts';
 
-/** Creates the demo auth users (or resets their password) and returns email → id. */
+/** Turns the database lock on published demo passwords on or off (migration 20261209160000). */
+async function setDemoPasswordLock(admin: SupabaseClient, locked: boolean): Promise<void> {
+  const { error } = await admin.from('app_settings')
+    .upsert({ key: 'demo_passwords_locked', value: locked, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) throw new Error(`demo password lock failed: ${error.message}`);
+}
+
+/**
+ * Creates the demo auth users (or resets their password) and returns email → id.
+ * The password lock is lifted only while the passwords are set.
+ */
 export async function ensureAuthUsers(admin: SupabaseClient, passwords: DemoPasswords): Promise<Map<string, string>> {
+  await setDemoPasswordLock(admin, false);
+  try {
+    return await upsertAuthUsers(admin, passwords);
+  } finally {
+    await setDemoPasswordLock(admin, true);
+  }
+}
+
+async function upsertAuthUsers(admin: SupabaseClient, passwords: DemoPasswords): Promise<Map<string, string>> {
   const existing = new Map<string, string>();
   for (let page = 1; ; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });

@@ -1,6 +1,6 @@
 # NekoInsight — Demo guide
 
-A 5-minute walkthrough of the product, then ready-to-paste questions for both demo projects. Set up first with the [README quickstart](../README.md#quickstart-no-setup) (cloud demo, no setup) or [local mode](../README.md#local-mode-full-stack-10-minutes). Locally all demo users share the `DEMO_PASSWORD` from `.env.local`; on the cloud demo they use `NekoInsight-Demo-2026`, and the admin steps need local mode.
+A 5-minute walkthrough of the product, then ready-to-paste questions for both demo projects. Set up first with [Run it on your machine](../README.md#run-it-on-your-machine) (apps on your machine, live backend) or [local mode](../README.md#developer-setup-full-local-stack). Locally all demo users share the `DEMO_PASSWORD` from `.env.local`; on the cloud demo they use `NekoInsight-Demo-2026`, and the admin steps need local mode.
 
 ## Before you start (once)
 

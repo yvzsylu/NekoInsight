@@ -769,6 +769,9 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ## Part C — Manual steps (human, during or after the run)
 
+  Update 2026-12-09 (public share):
+  - Demo passwords are locked in the database (`demo_passwords_locked` + a trigger on `auth.users`, pgTAP 4 checks). The seed lifts the lock only while it sets the passwords. Verified on the cloud: a changed password is ignored and the published one still works.
+  - README rewritten for the public repo: what the app does, running the apps locally against the live backend, demo users with passwords, a 10-step test checklist, the developer setup, and console screenshots (taken with headless Chrome against the cloud).
 - [x] **M08 — n8n fallback (only if T37 is blocked)** — not needed: T37 imports and publishes everything automatically.
   The agent normally automates the owner account, SMTP credential and workflow activation. Only if T37 is marked `[!]`, do the steps below (the owner account already exists: sign in with the email and password from setup).
   1. Open http://localhost:5678 and sign in with the owner email and password.

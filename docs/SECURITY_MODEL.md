@@ -72,6 +72,7 @@ This is the threat model behind PROJECT.md §7. It lists what we protect, who we
   - Anyone can therefore read the demo data and spend the shared Gemini quota.
     - Limits: 10 AI requests a minute per user, and 20 smart-model questions a day across all projects; after that the fast model answers.
     - If the fast model's free quota also runs out, questions fail with the "AI service busy" message until the next day.
+  - Demo passwords are locked in the database while `demo_passwords_locked` is on (migration `20261209160000`, `demo_password_lock.test.sql`). A visitor who changes a shared account's password gets a success response, but the published password keeps working. Only the seed lifts the lock.
   - Sign-up is closed and the publishable key gives nothing without a session. RLS, the role checks and the sql-guard apply as in local mode.
   - Only demo data belongs in this project.
   - Security Advisor on the cloud project: no ERROR.

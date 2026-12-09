@@ -4,32 +4,120 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yvzsylu/NekoInsight/badge)](https://scorecard.dev/viewer/?uri=github.com/yvzsylu/NekoInsight)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**An AI-native reporting specialist for companies.**
+**An AI-native reporting specialist for companies.** Ask your company's data a question in Turkish, typed or spoken, and get a finished report in seconds.
 
-- A manager describes the report they need in two or three sentences, typed or spoken.
-- NekoInsight writes safe, read-only SQL, runs it on the company's own data and returns KPIs, charts, tables and a written analysis, with a live view of every step.
-- If the report isn't right, the manager refines it in plain language ("sadece İzmir ve Ankara olsun, grafik bar olsun") and every version stays one tap away.
-- Scheduled reports, an admin digest and security alerts arrive by email.
-- Every question, query and export is audited.
+## What it does
+
+A manager writes or says what they need, for example _"Son üç ayda satışı en çok düşen 10 bayiyi şehirleriyle göster"_. NekoInsight then:
+
+1. **Understands the question** against the project's approved data dictionary (tables, columns, metrics, business terms).
+2. **Plans a report** and writes read-only SQL for each part. Every query is checked by a SQL guard and runs in a read-only transaction on that project's data only.
+3. **Shows every step live**: understanding → planning → SQL check → run → analysis.
+4. **Returns a report**: KPI cards, charts and tables, a written analysis, the assumptions it made, and suggestions for the next question. **"Yapay zekâ ne yaptı?"** shows the plan, the SQL and the timings.
+5. **Refines in plain language.** For example, "sadece İzmir ve Ankara olsun, grafik bar olsun" creates a new version. Every version stays in the history and can be restored.
+
+Around that core:
+
+- **Reports**: save, rerun, print or save as PDF, download tables as CSV, schedule weekly or monthly emails.
+- **Roles and tenancy**: org owner/admin, project admin, analyst and viewer. A project's users never see another project. Sensitive columns are hidden from non-admins.
+- **Data onboarding (admins)**: upload CSV files or connect an external PostgreSQL database read-only. AI profiles the data and suggests a dictionary, which an admin approves.
+- **Audit**: every question, SQL run, refinement, export and permission change is in an append-only audit log, which admins can filter and export.
+- **Email automation (n8n)**: scheduled reports, a weekly admin digest, and instant security alerts (large exports, new admins, new external sources, bursts of permission denials).
+- **Two clients**: a web console (Next.js) and a mobile app (Flutter, with voice input and PDF sharing). Both use Turkish UI text.
+
+| Console: ask | Console: report | Console: audit |
+| --- | --- | --- |
+| ![Ask page with suggested questions](docs/screenshots/console-ask.png) | ![Report with assumptions and table](docs/screenshots/console-report.png) | ![Audit log](docs/screenshots/console-audit.png) |
 
 | Mobile: live steps | Mobile: report | Scheduled report email |
 | --- | --- | --- |
 | ![Live step timeline](docs/screenshots/mobile-timeline.png) | ![Report with KPI and chart](docs/screenshots/mobile-report.png) | ![WF-01 email](docs/screenshots/email-scheduled-report.png) |
 
-> Console screenshots: _add `docs/screenshots/console-ask.png`, `console-report.png`, `console-audit.png`._
-
 ## Contents
 
+- [Run it on your machine](#run-it-on-your-machine)
+- [Demo users and passwords](#demo-users-and-passwords)
+- [What to test](#what-to-test)
 - [Architecture](#architecture)
-- [Quickstart (no setup)](#quickstart-no-setup)
-- [Local mode (full stack, 10 minutes)](#local-mode-full-stack-10-minutes)
-- [Demo users](#demo-users)
-- [Everyday commands](#everyday-commands)
+- [Developer setup: full local stack](#developer-setup-full-local-stack)
+- [Automated tests and commands](#automated-tests-and-commands)
 - [Automation (n8n and Mailpit)](#automation-n8n-and-mailpit)
 - [Security](#security)
 - [Quality and repo health](#quality-and-repo-health)
 - [Eval results](#eval-results)
-- Demo script and example questions: [`docs/DEMO.md`](docs/DEMO.md)
+- Demo script and 30 example questions: [`docs/DEMO.md`](docs/DEMO.md)
+
+## Run it on your machine
+
+The console and the mobile app run on your computer and connect to the live demo backend on Supabase Cloud. The backend holds the database, the AI functions and the demo data. You don't need Docker, a database or a Gemini key.
+
+**Needs:** Git, Node.js 24+ and npm. For mobile you also need Flutter 3.47+ with Xcode (iOS Simulator) or Android Studio (Android emulator).
+
+### Web console
+
+```bash
+git clone https://github.com/yvzsylu/NekoInsight.git
+cd NekoInsight
+npm install
+npm run console:cloud        # or: make console-cloud
+```
+
+Open **http://localhost:3000** and sign in with one of the [demo users](#demo-users-and-passwords).
+
+### Mobile app
+
+Start an iOS Simulator or an Android emulator, then:
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run --dart-define-from-file=config/cloud.json    # or, from the repo root: make mobile-cloud
+```
+
+In Xcode 27 the simulator window is the **DeviceHub** app (`Xcode.app/Contents/Applications/DeviceHub.app`). If the Mac keyboard or clipboard doesn't reach the simulator, restart it with `xcrun simctl shutdown booted && xcrun simctl boot <device>`.
+
+### How the shared demo works
+
+- **Keys in the repo.** Only the cloud project's URL and **publishable** key are committed (`apps/console/.env.cloud`, `apps/mobile/config/cloud.json`). They are public by design: RLS and the Edge Functions decide what each user can see. The Gemini key and every other secret stay in the cloud project.
+- **AI quota.** The first 20 questions of the day, across all projects, use the smart Gemini model. After that, questions run on the fast (Flash-Lite) model, so nothing is blocked. The only hard limit is spam protection: 10 AI requests a minute per user.
+- **Accounts.** Sign-up is closed; only the demo users below can sign in. Their passwords are locked in the database, so changing one has no effect and nobody can lock the others out.
+- **Not in the cloud demo.** Emails from n8n (scheduled reports, digest, alerts) run only in the [full local stack](#developer-setup-full-local-stack).
+- **Pausing.** The backend is on the Supabase Free plan, which **pauses after 7 days without activity**. If sign-in fails with a network error, ask the repo owner to restore it.
+
+## Demo users and passwords
+
+| User | Password | Who | Role | Can do |
+| --- | --- | --- | --- | --- |
+| `analyst@demo.local` | `NekoInsight-Demo-2026` | Mert Kaya | Neko Parts: analyst | Ask, refine, save, schedule, export |
+| `viewer@demo.local` | `NekoInsight-Demo-2026` | Selin Aydın | Neko Parts: viewer | Read and rerun saved reports; cannot ask; sensitive columns hidden |
+| `foods@demo.local` | `NekoInsight-Demo-2026` | Can Yıldız | Fresh Foods: analyst | Same as analyst, but only in Fresh Foods; Neko Parts does not exist for this user |
+| `admin@demo.local` | not shared on the cloud demo | Ayşe Demir | Org owner | Members, roles, data onboarding, audit, digests and alerts. Use it in the [full local stack](#developer-setup-full-local-stack), where it signs in with your own `DEMO_PASSWORD` |
+
+There are two demo projects:
+
+- **Neko Parts**: automotive spare-parts distribution (dealers, orders, returns, lost demand, stock, balances).
+- **Fresh Foods**: food wholesale (stores, sales, waste).
+
+Both contain planted insights, listed in [`datasets/README.md`](datasets/README.md). Real (non-demo) users sign in with an email code, and org admins also need TOTP MFA.
+
+## What to test
+
+Sign in to the console (or the mobile app) and work through these. Ready-to-paste questions are in [`docs/DEMO.md`](docs/DEMO.md#example-questions).
+
+| # | Sign in as | Do this | You should see |
+| --- | --- | --- | --- |
+| 1 | analyst | **Sor** → ask _"Son üç ayda satışı en çok düşen 10 bayiyi şehirleriyle göster, düşüşün hangi ürün gruplarından geldiğini de ekle."_ | The step timeline runs live, then a report with a table/chart and a written analysis. Three İzmir dealers dropped by about 35%: this is the planted insight |
+| 2 | analyst | In the report, open **"Yapay zekâ ne yaptı?"** | The plan, the checked SQL, the assumptions and the timings |
+| 3 | analyst | Type in the box at the bottom: _"Sadece İzmir ve Ankara olsun, grafik bar olsun."_ | Version 2 with only those cities, a bar chart and a change summary |
+| 4 | analyst | Click a suggestion chip, then **Sürümler** → restore version 2 | Version 3 appears, then a new version with the v2 content; nothing is lost |
+| 5 | analyst | **Kaydet**, **Zamanla**, **Yazdır / PDF**, the CSV download on a table | The report is saved and appears under **Raporlar**. A schedule is created (its email is sent only in the local stack). A PDF and a CSV are produced |
+| 6 | analyst | **Raporlar** → search, **Geçmişim**, **Yeniden çalıştır** | Saved reports and your own history; a rerun returns fresh numbers |
+| 7 | viewer | Open a saved report and rerun it; look for **Sor** | Rerun works; there is no **Sor** and no refine box |
+| 8 | foods | Ask _"Son 6 ayda en çok fire veren 10 mağaza hangileri?"_; try a Neko Parts report URL | A Fresh Foods report. Neko Parts is not listed and its URLs show "not found" |
+| 9 | analyst (mobile) | Tap the microphone on **Sor** and speak a question; open the report; menu → **PDF olarak paylaş** | Voice-to-text, the same live steps, a mobile report and the share sheet with a PDF |
+| 10 | analyst (mobile) | **Raporlar → Geçmişim**, open a saved report, **Yeniden çalıştır** | History, saved reports and reruns work the same as on the web |
+
+Admin screens (**Veri**, **Üyeler**, **Denetim**) and the email workflows are covered in [`docs/DEMO.md`](docs/DEMO.md). Try them in the full local stack.
 
 ## Architecture
 
@@ -70,39 +158,24 @@ flowchart LR
 
 Clients only ever hold the Supabase URL and the **publishable** key. All AI work and privileged actions run in Edge Functions. Model SQL passes the SQL guard and runs in a read-only transaction under a reader role. Product brief: [`docs/PROJECT.md`](docs/PROJECT.md).
 
-## Quickstart (no setup)
+Repository layout:
 
-Try it against the shared demo backend on Supabase Cloud. You don't need Docker, a database or a Gemini key; you need Node 24+ (and Flutter 3.47+ for mobile).
+| Folder | What is in it |
+| --- | --- |
+| `apps/console` | Next.js web console |
+| `apps/mobile` | Flutter app |
+| `supabase` | Migrations, pgTAP tests, Edge Functions (`functions/`) |
+| `automation/n8n` | n8n workflows (JSON), Docker Compose, import script |
+| `evals` | NL→SQL golden questions and the eval runner |
+| `datasets`, `tools` | Demo data generator, seed tool, design-token generator |
+| `design` | Design tokens (`tokens.json`), shared by the console and mobile |
+| `docs` | Product brief, demo guide, security model, screenshots |
 
-```bash
-git clone https://github.com/yvzsylu/NekoInsight.git && cd NekoInsight
-npm install
-npm run console:cloud         # http://localhost:3000 (or: make console-cloud)
-```
+## Developer setup: full local stack
 
-Sign in as `analyst@demo.local` with password **`NekoInsight-Demo-2026`** and ask a question, e.g. _"Son üç ayda satışı en çok düşen 10 bayiyi şehirleriyle göster"_. `viewer@demo.local` and `foods@demo.local` use the same password (see [Demo users](#demo-users)). The org admin is not shared on the cloud demo; run local mode to try the admin screens.
+Everything runs on your machine: Supabase in Docker, Edge Functions, n8n and Mailpit. Use this to work on the code, to run the automated tests, or to try the admin screens and the email workflows.
 
-Mobile (iOS Simulator or Android emulator):
-
-```bash
-cd apps/mobile && flutter run --dart-define-from-file=config/cloud.json   # or: make mobile-cloud
-```
-
-How it works:
-
-- The repo commits only the cloud project's URL and **publishable** key: `apps/console/.env.cloud` and `apps/mobile/config/cloud.json`. Those values are public by design; RLS and the Edge Functions decide what each user can see.
-- The Gemini key and every other secret stay in the cloud project's function secrets.
-- Gemini quota: the first 20 questions of the day, across all projects, use the smart model; after that, questions run on the fast (Flash-Lite) model, so nothing is blocked. Questions are counted per day in Istanbul time.
-- The only hard limit is spam protection: 10 AI requests a minute per user.
-- Sign-up is closed, so only the seeded demo users can sign in.
-- The cloud demo has no n8n or Mailpit. Scheduled emails, digests and alerts run in local mode.
-- The project is on the Supabase Free plan, which **pauses after 7 days without activity**. If sign-in fails with a network error, the project is paused; the owner restores it from the Supabase dashboard.
-
-Owner only: `make cloud-deploy` pushes migrations, functions, function secrets and auth settings to the linked project. Then `scripts/with-cloud-env.sh npm run seed` and `npm run seed:reports` seed it. Both read `.env.local` and the Supabase CLI login; see `scripts/cloud-deploy.sh`.
-
-## Local mode (full stack, 10 minutes)
-
-Needs: Docker (8 GB), Node 24+, Deno 2, the Supabase CLI, `make`, and for mobile Flutter 3.47+ with Xcode or the Android SDK. You also need a Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey)); without one, set `LLM_PROVIDER=mock`.
+**Needs:** Docker (8 GB), Node 24+, Deno 2, the Supabase CLI, `make`, and Flutter 3.47+ for mobile. You also need a Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey)); without one, set `LLM_PROVIDER=mock`.
 
 ```bash
 git clone https://github.com/yvzsylu/NekoInsight.git && cd NekoInsight
@@ -112,11 +185,16 @@ make up                       # Supabase + Edge Functions + n8n + Mailpit (write
 make reset                    # fresh database: migrations + seed.sql (+ Vault settings)
 make seed                     # demo users, memberships and two demo datasets
 make n8n-import               # n8n credentials + WF-01/02/03, published
-make console                  # http://localhost:3000
+make console                  # http://localhost:3000 against the local stack
 make mobile                   # iOS Simulator (make mobile-android for the emulator)
 ```
 
-`make up` copies `.env.local` into `supabase/functions/.env` and `automation/n8n/.env` (`make env`). It also writes the console's `.env.local` and the mobile `config/local*.json` with the local URL and publishable key. What goes into `.env.local`:
+`make up` does two things:
+
+- It copies `.env.local` into `supabase/functions/.env` and `automation/n8n/.env` (`make env`).
+- It writes the console's `.env.local` and the mobile `config/local*.json` with the local URL and publishable key.
+
+Locally, all four demo users, including `admin@demo.local`, sign in with your `DEMO_PASSWORD`. What goes into `.env.local`:
 
 | Key | Value |
 | --- | --- |
@@ -126,6 +204,7 @@ make mobile                   # iOS Simulator (make mobile-android for the emula
 | `N8N_WEBHOOK_TOKEN`, `N8N_CALLER_SECRET`, `N8N_ENCRYPTION_KEY` | Each from `openssl rand -hex 32` |
 | `N8N_OWNER_EMAIL`, `N8N_OWNER_FIRST_NAME`, `N8N_OWNER_LAST_NAME` | Your n8n login |
 | `N8N_OWNER_PASSWORD_HASH` | `htpasswd -bnBC 10 "" 'your-password' \| tr -d ':\n'`, single-quoted |
+| `CLOUD_DEMO_PASSWORD`, `CLOUD_ADMIN_PASSWORD` | Only for the repo owner's cloud deploy |
 
 Local URLs:
 
@@ -138,29 +217,27 @@ Local URLs:
 
 If `supabase start` fails to pull an image such as `postgrest:v17.1` after `supabase link`, the link pinned the cloud project's service versions in `supabase/.temp/*-version`. Delete the failing pin (e.g. `supabase/.temp/rest-version`) so the local stack uses the CLI's default.
 
-## Demo users
+**Cloud deploy (repo owner only).**
+1. `make cloud-deploy` pushes migrations, functions, function secrets and auth settings to the linked project.
+2. Then seed it with `scripts/with-cloud-env.sh npm run seed` and `scripts/with-cloud-env.sh npm run seed:reports`.
 
-Locally, every demo user signs in with your `DEMO_PASSWORD`. On the cloud demo, `analyst`, `viewer` and `foods` use `NekoInsight-Demo-2026` and the admin is private. Real users sign in with an email OTP.
+Both steps read `.env.local` and the Supabase CLI login.
 
-| User | Who | Org role | Project access | Shows |
-| --- | --- | --- | --- | --- |
-| `admin@demo.local` | Ayşe Demir | owner | all projects (as admin) | Members, roles, data onboarding, audit, digests and alerts |
-| `analyst@demo.local` | Mert Kaya | member | Neko Parts: analyst | Ask, refine, save, schedule, export |
-| `viewer@demo.local` | Selin Aydın | member | Neko Parts: viewer | Reads and reruns saved reports; cannot ask or see sensitive columns |
-| `foods@demo.local` | Can Yıldız | member | Fresh Foods: analyst | Tenancy: cannot see Neko Parts at all |
-
-The demo projects are **Neko Parts** (automotive spare-parts distribution: dealers, orders, returns, lost demand, stock, balances) and **Fresh Foods** (food wholesale: stores, sales, waste). Both contain planted insights, listed in [`datasets/README.md`](datasets/README.md).
-
-## Everyday commands
+## Automated tests and commands
 
 ```bash
-make help          # every target
-make up / down     # start / stop the whole local stack
-make test          # pgTAP, Deno, evals unit, HTTP matrix, console, n8n workflows, mobile
-make check         # format, lint and types before a commit
-make eval          # NL→SQL evals against Gemini → evals/report.md
-make mobile-e2e    # drive the app on a booted iOS Simulator (screenshots in .tmp/mobile-e2e)
+make help              # every target
+make up / down         # start / stop the whole local stack
+make test              # all suites: pgTAP, Deno, evals unit, HTTP matrix, console, n8n workflows, mobile
+make check             # format, lint and types before a commit
+make smoke-console     # sign in as each demo user against a running console; check navigation and guards
+make smoke-demo        # the 5-minute demo end to end (Gemini, n8n, Mailpit), 36 checks
+make mobile-e2e        # drive the app on a booted iOS Simulator (screenshots in .tmp/mobile-e2e)
+make mobile-e2e-cloud  # the same, against the live cloud backend
+make eval              # NL→SQL evals against Gemini → evals/report.md
 ```
+
+`make test` needs the local stack (`make up`, `make seed`). The tests use the mock LLM, so they need no Gemini key. CI runs the same suites on every push.
 
 ### Keys
 
@@ -210,7 +287,7 @@ The full threat model, with controls mapped to tests, is in [`docs/SECURITY_MODE
 - **Identity.**
   - Real users sign in with an email OTP.
   - Org admins need TOTP MFA (`aal2`).
-  - AI requests are rate-limited per user per minute and per project per day.
+  - AI requests are rate-limited per user per minute; a daily smart-model budget moves later questions to the fast model.
 - **Console.** Strict nonce-based CSP and security headers. **Mobile:** obfuscated release builds, and the app refuses a secret key.
 
 Found a vulnerability? See [`SECURITY.md`](SECURITY.md).
@@ -219,7 +296,7 @@ Found a vulnerability? See [`SECURITY.md`](SECURITY.md).
 
 | Check | Where |
 | --- | --- |
-| CI on every push and PR: pgTAP (80 checks), Deno (170+ tests on a seeded stack + HTTP permission matrix), console lint/typecheck/vitest/build, n8n workflow tests, Flutter analyze/test, DB lint and security advisors | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| CI on every push and PR: pgTAP (86 checks), Deno (170+ tests on a seeded stack + HTTP permission matrix), console lint/typecheck/vitest/build, n8n workflow tests, Flutter analyze/test, DB lint and security advisors | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Secret scanning: gitleaks in CI and as a pre-commit hook | CI `secrets` job |
 | Dependency vulnerabilities: OSV-Scanner in CI; Dependabot for npm, pub and Actions | CI `deps` job, [`.github/dependabot.yml`](.github/dependabot.yml) |
 | Supply chain: OpenSSF Scorecard; every action pinned to a commit SHA; least-privilege job permissions | [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml) |
