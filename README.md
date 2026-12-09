@@ -79,7 +79,8 @@ In Xcode 27 the simulator window is the **DeviceHub** app (`Xcode.app/Contents/A
 ### How the shared demo works
 
 - **Keys in the repo.** Only the cloud project's URL and **publishable** key are committed (`apps/console/.env.cloud`, `apps/mobile/config/cloud.json`). They are public by design: RLS and the Edge Functions decide what each user can see. The Gemini key and every other secret stay in the cloud project.
-- **AI quota.** The first 20 questions of the day, across all projects, use the smart Gemini model. After that, questions run on the fast (Flash-Lite) model, so nothing is blocked. The only hard limit is spam protection: 10 AI requests a minute per user.
+- **AI quota and speed.** The first 20 questions of the day, across all projects, use the smart Gemini model. After that, questions run on the fast (Flash-Lite) model, so nothing is blocked.
+- **Slow or overloaded AI.** If the smart model doesn't answer within 30 seconds or reports high demand, the question moves to the fast model, and the next few minutes of questions start there. A report always ends within about 2 minutes, with a result or a clear error. It never waits forever. The only hard limit is spam protection: 10 AI requests a minute per user.
 - **Accounts.** Sign-up is closed; only the demo users below can sign in. Their passwords are locked in the database, so changing one has no effect and nobody can lock the others out.
 - **Not in the cloud demo.** Emails from n8n (scheduled reports, digest, alerts) run only in the [full local stack](#developer-setup-full-local-stack).
 - **Pausing.** The backend is on the Supabase Free plan, which **pauses after 7 days without activity**. If sign-in fails with a network error, ask the repo owner to restore it.
@@ -296,7 +297,7 @@ Found a vulnerability? See [`SECURITY.md`](SECURITY.md).
 
 | Check | Where |
 | --- | --- |
-| CI on every push and PR: pgTAP (86 checks), Deno (170+ tests on a seeded stack + HTTP permission matrix), console lint/typecheck/vitest/build, n8n workflow tests, Flutter analyze/test, DB lint and security advisors | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| CI on every push and PR: pgTAP (92 checks), Deno (170+ tests on a seeded stack + HTTP permission matrix), console lint/typecheck/vitest/build, n8n workflow tests, Flutter analyze/test, DB lint and security advisors | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Secret scanning: gitleaks in CI and as a pre-commit hook | CI `secrets` job |
 | Dependency vulnerabilities: OSV-Scanner in CI; Dependabot for npm, pub and Actions | CI `deps` job, [`.github/dependabot.yml`](.github/dependabot.yml) |
 | Supply chain: OpenSSF Scorecard; every action pinned to a commit SHA; least-privilege job permissions | [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml) |

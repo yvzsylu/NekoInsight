@@ -23,6 +23,8 @@ import {
 } from './store.ts';
 
 Deno.serve(handle(['user'], async ({ req, caller, admin, env }) => {
+  // The whole job, including the background part, must end before the runtime's wall clock.
+  const deadlineAt = Date.now() + env.JOB_DEADLINE_MS;
   const userId = requireUser(caller);
   const body = await readJson(req, ReportAgentRequest);
   const pool = getInternalPool(env.SUPABASE_DB_URL);
@@ -57,7 +59,7 @@ Deno.serve(handle(['user'], async ({ req, caller, admin, env }) => {
       'report.refine': () => mockRefine(current!),
       'report.refine_block': () => mockRefineBlock(current!, body.action === 'refine_block' ? body.blockId : ''),
     },
-  }, tier);
+  }, { tier, deadlineAt });
   const deps: JobDeps = {
     pool,
     provider,

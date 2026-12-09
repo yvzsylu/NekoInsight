@@ -766,6 +766,12 @@ abstract class AppLocalizations {
   /// **'Rapor çalıştırılamadı.'**
   String get runFailed;
 
+  /// No description provided for @runFailedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soruyu farklı ifade etmeyi deneyin ya da daha sonra tekrar deneyin.'**
+  String get runFailedHint;
+
   /// No description provided for @voiceRefine.
   ///
   /// In tr, this message translates to:

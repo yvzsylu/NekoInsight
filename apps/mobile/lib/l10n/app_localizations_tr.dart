@@ -382,6 +382,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get runFailed => 'Rapor çalıştırılamadı.';
 
   @override
+  String get runFailedHint =>
+      'Soruyu farklı ifade etmeyi deneyin ya da daha sonra tekrar deneyin.';
+
+  @override
   String get voiceRefine => 'Sesle değiştir';
 
   @override

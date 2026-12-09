@@ -165,9 +165,10 @@ class _Progress extends ConsumerWidget {
         Text('“$question”', style: text.bodyLarge?.copyWith(fontStyle: FontStyle.italic)),
         const SizedBox(height: NekoTokens.spaceMd),
         if (latest != null) StepTimeline(run: latest) else if (run.hasError) ErrorState(message: l.errorNetwork) else const LoadingState(),
-        if (latest?.status == RunStatus.failed && latest?.error != null) ...[
+        // The server's error text is English and technical; users get the Turkish message.
+        if (latest?.status == RunStatus.failed) ...[
           const SizedBox(height: NekoTokens.spaceSm),
-          Text(latest!.error!, style: text.bodySmall?.copyWith(color: context.neko.danger)),
+          Text('${l.runFailed} ${l.runFailedHint}', style: text.bodySmall?.copyWith(color: context.neko.danger)),
         ],
         const SizedBox(height: NekoTokens.spaceLg),
         if (latest?.status == RunStatus.succeeded || latest?.status == RunStatus.needsClarification)

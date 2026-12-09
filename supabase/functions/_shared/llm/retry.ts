@@ -7,7 +7,8 @@ export interface RetryPolicy {
 }
 
 export const DEFAULT_RETRY: RetryPolicy = {
-  maxAttempts: 3,
+  // Short overloads (503) often clear within seconds; the job's deadline bounds the total wait.
+  maxAttempts: 4,
   baseDelayMs: 600,
   maxDelayMs: 8_000,
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

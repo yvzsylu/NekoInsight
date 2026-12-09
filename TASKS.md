@@ -772,6 +772,17 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   Update 2026-12-09 (public share):
   - Demo passwords are locked in the database (`demo_passwords_locked` + a trigger on `auth.users`, pgTAP 4 checks). The seed lifts the lock only while it sets the passwords. Verified on the cloud: a changed password is ignored and the published one still works.
   - README rewritten for the public repo: what the app does, running the apps locally against the live backend, demo users with passwords, a 10-step test checklist, the developer setup, and console screenshots (taken with headless Chrome against the cloud).
+  Fix 2026-12-09 (owner report: a question waited 10+ minutes):
+  - Cause: the smart model (`gemini-3.8-flash`) was overloaded. A call waited 90 s and was retried on the same model, the Edge Runtime stopped the job at its 150 s wall clock (`WallClockTime` in the logs), and the run stayed `running` forever.
+  - Fixes:
+    - A job time budget (`JOB_DEADLINE_MS`, 120 s): each model call's timeout is cut to the time left, and no call or retry starts past it.
+    - Per-call timeout 30 s.
+    - A timeout or 503 on the smart model moves the call to the fast model at once, and the smart model is skipped for 3 minutes.
+    - Up to 4 attempts. A used-up daily quota without a fallback fails at once.
+    - Safety net: pg_cron `expire-stale-report-runs` runs every minute and fails runs older than 4 minutes, audited as `report.failed` with reason `timeout`. Realtime updates the waiting screen.
+    - Mobile shows the Turkish failure message instead of the server's English error text.
+  - Verified on the cloud: the stuck run was closed by the cron job. The same question then succeeded in 35 s (smart timed out, fast answered). The next two questions took 5.0 s and 3.5 s.
+  - Tests: pgTAP 92, Deno 177, mobile 46.
 - [x] **M08 — n8n fallback (only if T37 is blocked)** — not needed: T37 imports and publishes everything automatically.
   The agent normally automates the owner account, SMTP credential and workflow activation. Only if T37 is marked `[!]`, do the steps below (the owner account already exists: sign in with the email and password from setup).
   1. Open http://localhost:5678 and sign in with the owner email and password.

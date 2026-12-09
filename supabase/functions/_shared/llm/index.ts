@@ -18,8 +18,12 @@ export function createProvider(
     LLM_TIMEOUT_MS?: number;
   },
   mock: MockOptions = {},
-  /** `fast` runs smart-tier calls on the fast model too (the day's smart budget is used up). */
-  tier: ModelTier = 'smart',
+  options: {
+    /** `fast` runs smart-tier calls on the fast model too (the day's smart budget is used up). */
+    tier?: ModelTier;
+    /** Epoch ms by which every model call must be done (see GeminiOptions.deadlineAt). */
+    deadlineAt?: number;
+  } = {},
 ): LlmProvider {
   if (env.LLM_PROVIDER === 'mock') return new MockProvider(mock);
   if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL_SMART || !env.GEMINI_MODEL_FAST) {
@@ -27,7 +31,8 @@ export function createProvider(
   }
   return new GeminiProvider({
     apiKey: env.GEMINI_API_KEY,
-    models: modelsFor({ smart: env.GEMINI_MODEL_SMART, fast: env.GEMINI_MODEL_FAST }, tier),
+    models: modelsFor({ smart: env.GEMINI_MODEL_SMART, fast: env.GEMINI_MODEL_FAST }, options.tier ?? 'smart'),
+    ...(options.deadlineAt ? { deadlineAt: options.deadlineAt } : {}),
     ...(env.LLM_TIMEOUT_MS ? { timeoutMs: env.LLM_TIMEOUT_MS } : {}),
   });
 }

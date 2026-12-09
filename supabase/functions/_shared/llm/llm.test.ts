@@ -66,7 +66,7 @@ Deno.test('rate-limit delay honours RetryInfo, capped, with a 5 s floor', () => 
   assertEquals(rateLimitDelayMs('quota exceeded', 8_000), 8_000);
 });
 
-Deno.test('gemini: retries 503 and 429 with backoff, then succeeds', async () => {
+Deno.test('gemini: retries 503 and 429 with backoff on a model without fallback, then succeeds', async () => {
   const sleeps: number[] = [];
   const { fn } = scripted([
     new ApiError({ message: 'unavailable', status: 503 }),
@@ -79,9 +79,36 @@ Deno.test('gemini: retries 503 and 429 with backoff, then succeeds', async () =>
     generateContent: fn,
     retry: { sleep: (ms) => (sleeps.push(ms), Promise.resolve()), random: () => 1 },
   });
-  const result = await provider.generateJson(request);
+  const result = await provider.generateJson({ ...request, model: 'fast' });
   assertEquals(result.attempts, 3);
   assertEquals(sleeps, [600, 5_000]); // 503 → backoff, 429 → rate-limit floor
+});
+
+Deno.test('gemini: an overloaded smart model switches to the fast model at once and is skipped for a while', async () => {
+  GeminiProvider.skipUntil.clear();
+  const sleeps: number[] = [];
+  let clock = 0;
+  const { fn, seen } = scripted([
+    new ApiError({ message: 'This model is currently experiencing high demand', status: 503 }),
+    '{"answer":"fast","count":1}',
+    '{"answer":"fast again","count":2}',
+    '{"answer":"smart is back","count":3}',
+  ]);
+  const provider = new GeminiProvider({
+    apiKey: 'test',
+    models: { smart: 'model-smart', fast: 'model-fast' },
+    generateContent: fn,
+    retry: { sleep: (ms) => (sleeps.push(ms), Promise.resolve()), random: () => 0.5 },
+    now: () => clock,
+  });
+  const first = await provider.generateJson(request);
+  assertEquals([first.model, first.attempts, sleeps.length], ['model-fast', 1, 0]);
+  clock += 60_000; // still overloaded: the next question goes straight to the fast model
+  assertEquals((await provider.generateJson(request)).model, 'model-fast');
+  clock += 3 * 60_000; // after the skip window the smart model is tried again
+  assertEquals((await provider.generateJson(request)).model, 'model-smart');
+  assertEquals(seen.map((s) => s.model), ['model-smart', 'model-fast', 'model-fast', 'model-smart']);
+  GeminiProvider.skipUntil.clear();
 });
 
 Deno.test('gemini: non-retryable errors fail immediately as unavailable', async () => {
@@ -92,9 +119,41 @@ Deno.test('gemini: non-retryable errors fail immediately as unavailable', async 
 
 Deno.test('gemini: a timeout is retried and reported as timeout when it persists', async () => {
   const timeout = () => new DOMException('timed out', 'TimeoutError');
-  const { fn, seen } = scripted([timeout(), timeout(), timeout()]);
+  GeminiProvider.skipUntil.clear();
+  const { fn, seen } = scripted([timeout(), timeout(), timeout(), timeout(), timeout()]);
   await assertRejects(() => gemini(fn).generateJson(request), LlmUnavailableError, 'timeout');
-  assertEquals(seen.length, 3);
+  // A slow smart model hands over to the fast model, which gets its own attempts.
+  assertEquals(seen.map((s) => s.model), ['model-smart', 'model-fast', 'model-fast', 'model-fast', 'model-fast']);
+  GeminiProvider.skipUntil.clear();
+});
+
+Deno.test('gemini: a call is not started or retried past the deadline', async () => {
+  let clock = 0;
+  const slow: GenerateContentFn = () => {
+    clock += 50_000; // the call used 50 s, then timed out
+    return Promise.reject(new DOMException('timed out', 'TimeoutError'));
+  };
+  const calls: number[] = [];
+  const provider = new GeminiProvider({
+    apiKey: 'test',
+    models: { smart: 'model-smart', fast: 'model-fast' },
+    generateContent: (params) => (calls.push(clock), slow(params)),
+    retry: noSleep,
+    now: () => clock,
+    deadlineAt: 80_000,
+  });
+  await assertRejects(() => provider.generateJson(request), LlmUnavailableError, 'no time left');
+  assertEquals(calls, [0, 50_000]); // the second call ran past the deadline: no third one
+
+  const late = new GeminiProvider({
+    apiKey: 'test',
+    models: { smart: 'model-smart', fast: 'model-fast' },
+    generateContent: () => Promise.reject(new Error('must not be called')),
+    retry: noSleep,
+    now: () => 119_000,
+    deadlineAt: 120_000,
+  });
+  await assertRejects(() => late.generateJson(request), LlmUnavailableError, 'time budget used up');
 });
 
 Deno.test('gemini: invalid JSON gets a correction turn and is fixed', async () => {
@@ -109,12 +168,12 @@ Deno.test('gemini: invalid JSON gets a correction turn and is fixed', async () =
 });
 
 Deno.test('gemini: output that never validates raises LlmOutputError', async () => {
-  const { fn } = scripted(['nope', '{}', '[]']);
+  const { fn } = scripted(['nope', '{}', '[]', '{"answer":""}']);
   await assertRejects(() => gemini(fn).generateJson(request), LlmOutputError);
 });
 
 Deno.test('gemini: a daily quota on the smart model falls back to the fast model at once', async () => {
-  GeminiProvider.exhausted.clear();
+  GeminiProvider.skipUntil.clear();
   const daily = () =>
     new ApiError({
       message: '{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","retryDelay":"28066s"}',
@@ -136,13 +195,13 @@ Deno.test('gemini: a daily quota on the smart model falls back to the fast model
   const second = await provider.generateJson(request);
   assertEquals(second.model, 'model-fast');
   assertEquals(seen.map((s) => s.model), ['model-smart', 'model-fast', 'model-fast']);
-  GeminiProvider.exhausted.clear();
+  GeminiProvider.skipUntil.clear();
 });
 
 Deno.test('a daily quota on the fast model has no fallback and fails as unavailable', async () => {
-  GeminiProvider.exhausted.clear();
+  GeminiProvider.skipUntil.clear();
   const daily = () => new ApiError({ message: 'GenerateRequestsPerDayPerProjectPerModel', status: 429 });
-  const { fn } = scripted([daily(), daily(), daily()]);
+  const { fn, seen } = scripted([daily(), daily(), daily()]);
   const provider = new GeminiProvider({
     apiKey: 'test',
     models: { smart: 's', fast: 'f' },
@@ -150,6 +209,7 @@ Deno.test('a daily quota on the fast model has no fallback and fails as unavaila
     retry: noSleep,
   });
   await assertRejects(() => provider.generateJson({ ...request, model: 'fast' }), LlmUnavailableError, 'HTTP 429');
+  assertEquals(seen.length, 1); // retrying a used-up daily quota is pointless
 });
 
 Deno.test('backoff is capped and jittered', () => {

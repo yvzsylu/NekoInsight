@@ -18,6 +18,7 @@ import { publicBlocks, resolveActor } from './actor.ts';
 import { createRun, finishRerun, loadSchedule } from './store.ts';
 
 Deno.serve(handle(['user', 'secret'], async ({ req, caller, admin, env }) => {
+  const deadlineAt = Date.now() + env.JOB_DEADLINE_MS;
   const body = await readJson(req, RunReportRequest);
   const pool = getInternalPool(env.SUPABASE_DB_URL);
   const schedule = body.scheduleId ? await loadSchedule(pool, body.scheduleId) : undefined;
@@ -47,7 +48,7 @@ Deno.serve(handle(['user', 'secret'], async ({ req, caller, admin, env }) => {
   const runId = await createRun(pool, { reportId: report.id, version, trigger: actor.trigger, userId: actor.userId });
   const steps = new StepTracker((s) => updateSteps(pool, runId, s));
   const started = performance.now();
-  const provider = createProvider(env, { responders: { 'report.narrate': () => mockNarration() } });
+  const provider = createProvider(env, { responders: { 'report.narrate': () => mockNarration() } }, { deadlineAt });
   const audit = (action: string, details: Record<string, unknown>) =>
     logEvent(admin, {
       action,

@@ -217,6 +217,7 @@
   "clarifySend": "Yanıtla",
   "clarifyViewerOnly": "Yapay zekâ netleştirme bekliyor; rapor sahibi yanıtlayabilir.",
   "runFailed": "Rapor çalıştırılamadı.",
+  "runFailedHint": "Soruyu farklı ifade etmeyi deneyin ya da daha sonra tekrar deneyin.",
   "voiceRefine": "Sesle değiştir",
   "librarySearch": "Rapor veya kişi ara",
   "filterAll": "Tümü",

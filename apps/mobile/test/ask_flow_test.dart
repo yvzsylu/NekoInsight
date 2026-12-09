@@ -37,6 +37,19 @@ void main() {
     expect(find.text('Bölgelere göre ciro (v1)'), findsOneWidget);
   });
 
+  testWidgets('a failed or timed-out run shows the Turkish message, not the server text', (tester) async {
+    final reports = FakeReportRepository()..details[1] = detail();
+    await tester.pumpWidget(testApp(FakeAuthRepository(userId: 'u'), FakeSessionRepository([neko]), reports: reports));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bu yıl bölgelere göre toplam ciro'));
+    await tester.pump();
+    reports.runs.add(run(RunStatus.failed, [(StepKey.understand, done), (StepKey.plan, StepStatus.failed)],
+        error: 'Report generation timed out'));
+    await tester.pump();
+    expect(find.textContaining('Rapor çalıştırılamadı.'), findsOneWidget);
+    expect(find.textContaining('timed out'), findsNothing);
+  });
+
   testWidgets('typed question with an agent error, then voice dictation', (tester) async {
     final reports = FakeReportRepository(starters: const [])..failNext = AgentErrorCode.rateLimited;
     final speech = FakeSpeechInput();

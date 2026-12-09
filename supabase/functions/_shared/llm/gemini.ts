@@ -42,10 +42,20 @@ export interface GeminiOptions {
   /** Tier to use when a tier's daily quota is exhausted (default: smart → fast). */
   fallback?: Partial<Record<ModelTier, ModelTier>>;
   now?: () => number;
+  /**
+   * Epoch ms by which every call (with its retries) must be done, so a job ends before the Edge
+   * Runtime's wall-clock limit kills it. Each call's timeout is cut to the time that is left.
+   */
+  deadlineAt?: number;
 }
 
+/** Below this much time left, a new model call is not started. */
+const MIN_CALL_MS = 3_000;
+
 /** How long a model whose daily quota ran out is skipped before trying it again. */
-const EXHAUSTED_SKIP_MS = 15 * 60 * 1000;
+const QUOTA_SKIP_MS = 15 * 60 * 1000;
+/** How long a model that was overloaded (503) or too slow is skipped before trying it again. */
+const OVERLOAD_SKIP_MS = 3 * 60 * 1000;
 
 /** Free-tier daily quota errors name a per-day quota id (e.g. GenerateRequestsPerDayPerProjectPerModel-FreeTier). */
 export function isDailyQuotaError(status: number | undefined, message: string): boolean {
@@ -69,12 +79,14 @@ export class GeminiProvider implements LlmProvider {
   readonly #generate: GenerateContentFn;
   readonly #fallback: Partial<Record<ModelTier, ModelTier>>;
   readonly #now: () => number;
-  /** Models whose daily quota ran out, with the time it was seen (per isolate). */
-  static readonly exhausted = new Map<string, number>();
+  readonly #deadlineAt: number | undefined;
+  /** Models to skip (daily quota used up, overloaded or too slow) until the given epoch ms, per isolate. */
+  static readonly skipUntil = new Map<string, number>();
 
   constructor(options: GeminiOptions) {
     this.#fallback = options.fallback ?? { smart: 'fast' };
     this.#now = options.now ?? Date.now;
+    this.#deadlineAt = options.deadlineAt;
     this.#models = options.models;
     this.#timeoutMs = options.timeoutMs ?? 90_000;
     this.#retry = { ...DEFAULT_RETRY, ...options.retry };
@@ -91,8 +103,8 @@ export class GeminiProvider implements LlmProvider {
     const fallbackTier = this.#fallback[request.model];
     const fallbackModel = fallbackTier ? this.#models[fallbackTier] : undefined;
     let model = this.#models[request.model];
-    const seen = GeminiProvider.exhausted.get(model);
-    if (fallbackModel && seen !== undefined && this.#now() - seen < EXHAUSTED_SKIP_MS) model = fallbackModel;
+    const skipUntil = GeminiProvider.skipUntil.get(model);
+    if (fallbackModel && skipUntil !== undefined && this.#now() < skipUntil) model = fallbackModel;
     const responseJsonSchema = toResponseSchema(request.schema);
     const messages = [...request.messages];
     const started = performance.now();
@@ -100,6 +112,8 @@ export class GeminiProvider implements LlmProvider {
     let lastIssues: string[] = [];
 
     for (let attempt = 1; attempt <= this.#retry.maxAttempts; attempt += 1) {
+      const left = this.#timeLeft();
+      if (left < MIN_CALL_MS) throw new LlmUnavailableError(`${request.name}: time budget used up`);
       let response: Awaited<ReturnType<GenerateContentFn>>;
       try {
         response = await this.#generate({
@@ -109,30 +123,39 @@ export class GeminiProvider implements LlmProvider {
             systemInstruction: request.system,
             responseMimeType: 'application/json',
             responseJsonSchema,
-            abortSignal: AbortSignal.timeout(this.#timeoutMs),
+            abortSignal: AbortSignal.timeout(Math.min(this.#timeoutMs, left)),
             ...(request.thinking === 'low' ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
           },
         });
       } catch (error) {
         const status = error instanceof ApiError ? error.status : undefined;
         const message = error instanceof Error ? error.message : '';
-        if (isDailyQuotaError(status, message) && fallbackModel && model !== fallbackModel) {
-          // Waiting hours for a daily quota is pointless: switch tiers now, without spending an attempt.
-          GeminiProvider.exhausted.set(model, this.#now());
-          console.warn(JSON.stringify({ level: 'warn', event: 'llm_daily_quota', model, fallback: fallbackModel }));
+        const timedOut = error instanceof DOMException &&
+          (error.name === 'TimeoutError' || error.name === 'AbortError');
+        const reason = timedOut ? 'timeout' : status ? `HTTP ${status}` : 'network error';
+        const quota = isDailyQuotaError(status, message);
+        const overloaded = timedOut || status === 503 || status === 529;
+        if ((quota || overloaded) && fallbackModel && model !== fallbackModel) {
+          // Waiting for a used-up, overloaded or slow model is pointless: switch tiers now, keep using the
+          // fallback for a while, and give it its own attempts.
+          GeminiProvider.skipUntil.set(model, this.#now() + (quota ? QUOTA_SKIP_MS : OVERLOAD_SKIP_MS));
+          const event = quota ? 'llm_daily_quota' : 'llm_overloaded_fallback';
+          console.warn(JSON.stringify({ level: 'warn', event, model, fallback: fallbackModel, reason }));
           model = fallbackModel;
           attempt -= 1;
           continue;
         }
-        const timedOut = error instanceof DOMException &&
-          (error.name === 'TimeoutError' || error.name === 'AbortError');
         const retryable = timedOut || isRetryableStatus(status) || (status === undefined && error instanceof TypeError);
-        if (!retryable || attempt === this.#retry.maxAttempts) {
-          const reason = timedOut ? 'timeout' : status ? `HTTP ${status}` : 'network error';
+        if (!retryable || quota || attempt === this.#retry.maxAttempts) {
           throw new LlmUnavailableError(`${request.name}: model call failed (${reason})`, { cause: error });
         }
         const backoff = backoffMs(attempt, this.#retry);
         const delay = status === 429 ? rateLimitDelayMs(message, backoff) : backoff;
+        if (this.#timeLeft() - delay < MIN_CALL_MS) {
+          throw new LlmUnavailableError(`${request.name}: model call failed (${reason}); no time left to retry`, {
+            cause: error,
+          });
+        }
         await this.#retry.sleep(delay);
         continue;
       }
@@ -153,5 +176,9 @@ export class GeminiProvider implements LlmProvider {
       messages.push({ role: 'user', text: correctionMessage(parsed.issues) });
     }
     throw new LlmOutputError(request.name, lastIssues);
+  }
+
+  #timeLeft(): number {
+    return this.#deadlineAt === undefined ? Number.POSITIVE_INFINITY : this.#deadlineAt - this.#now();
   }
 }

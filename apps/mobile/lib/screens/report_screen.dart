@@ -256,7 +256,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
             ],
             if (running && run != null) ...[StepTimeline(run: run), const SizedBox(height: NekoTokens.spaceLg)],
             if (status == RunStatus.failed) ...[
-              ErrorState(message: run?.error ?? l.runFailed),
+              ErrorState(message: '${l.runFailed} ${l.runFailedHint}'),
               const SizedBox(height: NekoTokens.spaceLg),
             ],
             if (status == RunStatus.needsClarification && spec?.clarification != null) ...[

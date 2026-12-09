@@ -22,6 +22,7 @@ interface ColumnRow {
 }
 
 Deno.serve(handle(['user'], async ({ req, caller, admin, env, requestId }) => {
+  const deadlineAt = Date.now() + env.JOB_DEADLINE_MS;
   const userId = requireUser(caller);
   const body = await readJson(req, ProfileSourceRequest);
 
@@ -72,7 +73,9 @@ Deno.serve(handle(['user'], async ({ req, caller, admin, env, requestId }) => {
     const access = (source.projects as unknown as { llm_data_access: DataAccess }).llm_data_access;
     const prepared = prepare(stats, access, alreadySensitive);
 
-    const provider = createProvider(env, { responders: { 'profile.dictionary': () => mockDictionary(prepared) } });
+    const provider = createProvider(env, { responders: { 'profile.dictionary': () => mockDictionary(prepared) } }, {
+      deadlineAt,
+    });
     const llm = await provider.generateJson({
       name: 'profile.dictionary',
       schema: DictionaryDraft,
