@@ -25,7 +25,6 @@ export type AgentErrorCode =
   | 'conflict'
   | 'payload_too_large'
   | 'rate_limited'
-  | 'daily_cap_reached'
   | 'upstream_unavailable'
   | 'internal'
   | 'network';
@@ -38,7 +37,7 @@ export class AgentError extends Error {
 
 const KNOWN = new Set<AgentErrorCode>([
   'bad_request', 'unauthorized', 'forbidden', 'not_found', 'conflict', 'payload_too_large', 'rate_limited',
-  'daily_cap_reached', 'upstream_unavailable', 'internal',
+  'upstream_unavailable', 'internal',
 ]);
 
 /** Calls the report-agent Edge Function with the user's session (it returns 202 and runs in the background). */

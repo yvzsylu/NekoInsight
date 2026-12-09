@@ -10,7 +10,6 @@ String agentErrorMessage(AppLocalizations l, AgentErrorCode code) => switch (cod
       AgentErrorCode.conflict => l.errorConflict,
       AgentErrorCode.payloadTooLarge => l.errorTooLarge,
       AgentErrorCode.rateLimited => l.errorRateLimited,
-      AgentErrorCode.dailyCapReached => l.errorDailyCap,
       AgentErrorCode.upstreamUnavailable => l.errorUpstream,
       AgentErrorCode.network => l.errorNetwork,
       AgentErrorCode.internal => l.errorGeneric,

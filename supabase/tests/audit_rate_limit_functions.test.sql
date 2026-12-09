@@ -1,7 +1,7 @@
 -- Audit log immutability, audit triggers, rate limits and security definer hygiene.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('0000000c-0000-0000-0000-000000000001', 'owner@c.local'),
@@ -11,7 +11,8 @@ insert into public.profiles (id, org_id, email, org_role) values
   ('0000000c-0000-0000-0000-000000000001', '0000000c-0000-0000-0000-00000000000c', 'owner@c.local', 'owner'),
   ('0000000c-0000-0000-0000-000000000002', '0000000c-0000-0000-0000-00000000000c', 'member@c.local', 'member');
 insert into public.projects (id, org_id, name) values
-  ('c1000000-0000-0000-0000-000000000001', '0000000c-0000-0000-0000-00000000000c', 'PC');
+  ('c1000000-0000-0000-0000-000000000001', '0000000c-0000-0000-0000-00000000000c', 'PC'),
+  ('c2000000-0000-0000-0000-000000000002', '0000000c-0000-0000-0000-00000000000c', 'PC2');
 
 -- Audit ------------------------------------------------------------------------
 select set_config('request.jwt.claims',
@@ -41,13 +42,21 @@ reset role;
 -- Rate limits ----------------------------------------------------------------
 select is(
   (select array_agg(public.consume_ai_request('0000000c-0000-0000-0000-000000000001', 3)) from generate_series(1, 5)),
-  array['ok', 'ok', 'ok', 'per_minute', 'per_minute'],
-  'per-minute limit allows 3 requests and rejects the rest');
+  array['smart', 'smart', 'smart', 'per_minute', 'per_minute'],
+  'per-minute limit allows 3 requests and rejects the rest; no budget means the smart model');
+delete from public.ai_smart_budget;
 select is(
   (select array_agg(public.consume_ai_request('0000000c-0000-0000-0000-000000000002', 100,
-     'c1000000-0000-0000-0000-000000000001', 2)) from generate_series(1, 3)),
-  array['ok', 'ok', 'daily_cap'],
-  'per-project daily cap is enforced');
+     case when i % 2 = 0 then 'c1000000-0000-0000-0000-000000000001'::uuid else 'c2000000-0000-0000-0000-000000000002'::uuid end,
+     3) order by i) from generate_series(1, 5) i),
+  array['smart', 'smart', 'smart', 'fast', 'fast'],
+  'the smart budget is shared by all projects; later questions use the fast model and are not blocked');
+select is(
+  (select used from public.ai_smart_budget),
+  3, 'the budget counts only smart questions');
+select is(
+  public.consume_ai_request('0000000c-0000-0000-0000-000000000001', 3, null, 10),
+  'per_minute', 'a rejected request does not use the smart budget');
 set local role authenticated;
 select throws_ok(
   $$ select public.consume_ai_request('0000000c-0000-0000-0000-000000000001', 1000) $$,

@@ -2,7 +2,7 @@ import { assertEquals, assertRejects } from 'jsr:@std/assert@1';
 import { ApiError, z } from '../deps.ts';
 import { ReportSpec } from '../schemas.ts';
 import { GeminiProvider, type GenerateContentFn } from './gemini.ts';
-import { createProvider, fixtureKeyOf, LlmOutputError, LlmUnavailableError, MockProvider } from './index.ts';
+import { createProvider, fixtureKeyOf, LlmOutputError, LlmUnavailableError, MockProvider, modelsFor } from './index.ts';
 import { toResponseSchema } from './json-schema.ts';
 import { backoffMs, rateLimitDelayMs } from './retry.ts';
 
@@ -224,4 +224,10 @@ Deno.test('createProvider selects by LLM_PROVIDER and requires Gemini settings',
     threw = true;
   }
   assertEquals(threw, true);
+});
+
+Deno.test('a used-up smart budget runs smart-tier calls on the fast model', () => {
+  const models = { smart: 'model-smart', fast: 'model-fast' };
+  assertEquals(modelsFor(models, 'smart'), models);
+  assertEquals(modelsFor(models, 'fast'), { smart: 'model-fast', fast: 'model-fast' });
 });

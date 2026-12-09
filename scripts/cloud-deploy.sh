@@ -29,9 +29,9 @@ chmod 600 "${secrets}"
   for name in GEMINI_API_KEY GEMINI_MODEL_SMART GEMINI_MODEL_FAST N8N_CALLER_SECRET; do echo "${name}=$(value_of "${name}")"; done
   echo "LLM_PROVIDER=gemini"
   echo "CONSOLE_ORIGIN=http://localhost:3000"
-  # Shared free-tier Gemini quota: 4 questions a minute per user, 60 a day per project.
-  echo "AI_RATE_LIMIT_PER_MINUTE=4"
-  echo "AI_PROJECT_DAILY_CAP=60"
+  # Free-tier Gemini: the first 20 questions a day (all projects together) use the smart model,
+  # later ones the fast model. AI_RATE_LIMIT_PER_MINUTE keeps its default (10 per user) as spam protection.
+  echo "AI_SMART_DAILY_BUDGET=20"
 } > "${secrets}"
 supabase secrets set --env-file "${secrets}" --yes
 

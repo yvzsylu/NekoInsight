@@ -5,7 +5,7 @@ import { AppError, jsonResponse } from '../_shared/errors.ts';
 import { executeInternal, getInternalPool, loadVaultSecret, runReadOnly } from '../_shared/executor.ts';
 import { createProvider } from '../_shared/llm/index.ts';
 import { requireProjectRole } from '../_shared/permissions.ts';
-import { enforceRateLimit } from '../_shared/rateLimit.ts';
+import { admitAiRequest } from '../_shared/rateLimit.ts';
 import { readJson } from '../_shared/request.ts';
 import { ProfileSourceRequest } from '../_shared/schemas.ts';
 import { type DataAccess, DictionaryDraft, prepare, PROFILE_SYSTEM, profileMessages } from './draft.ts';
@@ -30,10 +30,8 @@ Deno.serve(handle(['user'], async ({ req, caller, admin, env, requestId }) => {
     .eq('id', body.dataSourceId).maybeSingle();
   if (!source) throw new AppError('not_found', 'Data source not found');
   await requireProjectRole(admin, userId, source.project_id, 'project_admin');
-  await enforceRateLimit(admin, userId, source.project_id, {
-    perMinute: env.AI_RATE_LIMIT_PER_MINUTE,
-    projectDailyCap: env.AI_PROJECT_DAILY_CAP,
-  });
+  // Profiling uses only the fast model, so it does not touch the smart budget.
+  await admitAiRequest(admin, userId, source.project_id, { perMinute: env.AI_RATE_LIMIT_PER_MINUTE });
 
   const { data: tableRows, error: tablesError } = await admin.from('dataset_tables')
     .select('id, table_name, dataset_columns(id, column_name, data_type, is_sensitive, ordinal)')

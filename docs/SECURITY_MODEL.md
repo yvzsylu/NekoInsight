@@ -39,7 +39,7 @@ This is the threat model behind PROJECT.md §7. It lists what we protect, who we
 | T8 | Secret leakage to clients or the repo | Clients hold only `SUPABASE_URL` + the publishable key (the mobile `AppConfig` rejects `sb_secret_` keys); `.env*` git-ignored; gitleaks pre-commit hook and CI; build outputs scanned (see §5) | `apps/mobile/test` (config), `_shared/env.test.ts`, gitleaks |
 | T9 | A leaked Supabase secret key drives report runs | Functions in secret mode also require `x-nekoinsight-caller` (N8N_CALLER_SECRET, constant-time compare); a scheduled run acts only as the schedule owner, who must still be analyst+ | `_shared/auth.test.ts`, `run-report/run.test.ts`, `tests/integration.test.ts` |
 | T10 | Forged or replayed webhook to n8n | The DB → n8n webhook carries a Vault-stored token header (n8n Header Auth → 403 without it); the payload is `{auditId, kind}` only; n8n re-reads details and recomputes the kind from the database, so a forged id produces nothing | `security_alert_webhook.test.sql`, `automation_rpcs.test.sql`, live check in T37 |
-| T11 | AI cost abuse / denial of service | Per-user per-minute limit (`AI_RATE_LIMIT_PER_MINUTE`, 10) and per-project daily cap (`AI_PROJECT_DAILY_CAP`, 300), enforced in the database; LLM and query timeouts | `_shared/rateLimit.test.ts`, `audit_rate_limit_functions.test.sql` |
+| T11 | AI cost abuse / denial of service | Per-user per-minute limit (`AI_RATE_LIMIT_PER_MINUTE`, 10), enforced in the database. A daily smart-model budget shared by all projects (`AI_SMART_DAILY_BUDGET`, 20) moves later questions to the fast model instead of blocking them. LLM and query timeouts | `_shared/rateLimit.test.ts`, `audit_rate_limit_functions.test.sql` |
 | T12 | Mass data export | Exports capped at `QUERY_ROW_CAP`; every export audited (`report.export`); ≥ 500 rows also logs `export.large`, which WF-03 emails to admins; CSV cells are formula-injection safe | `export-report/export.test.ts`, `_shared/csv.test.ts` |
 | T13 | Tampering with the audit trail | `audit_log` triggers block update, delete and truncate; clients only read it under RLS; inserts come from `security definer` functions and triggers | `audit_rate_limit_functions.test.sql` |
 | T14 | Malicious upload | Private `uploads` bucket, path `project_id/…`, project admins only; files are parsed into typed columns, never executed | `storage_uploads.test.sql`, `ingest-file/load.test.ts`, `ingest-file/infer.test.ts` |
@@ -69,7 +69,9 @@ This is the threat model behind PROJECT.md §7. It lists what we protect, who we
   - The advisor's "unused index" info items are accepted too.
 - **Shared cloud demo (T42).**
   - The analyst, viewer and foods passwords are published in the README; the org owner has a private password.
-  - Anyone can therefore read the demo data and spend the shared Gemini quota. The quota is capped at 4 questions a minute per user and 60 a day per project (`daily_cap_reached`).
+  - Anyone can therefore read the demo data and spend the shared Gemini quota.
+    - Limits: 10 AI requests a minute per user, and 20 smart-model questions a day across all projects; after that the fast model answers.
+    - If the fast model's free quota also runs out, questions fail with the "AI service busy" message until the next day.
   - Sign-up is closed and the publishable key gives nothing without a session. RLS, the role checks and the sql-guard apply as in local mode.
   - Only demo data belongs in this project.
   - Security Advisor on the cloud project: no ERROR.

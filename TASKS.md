@@ -759,6 +759,11 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
     - gitleaks clean.
     - Cloud Security Advisor: 0 ERROR. The WARNs are the RLS helper functions (`authenticated` must execute them), Supabase's own `rls_auto_enable`, and leaked-password protection (a paid feature). All are documented.
     - `make test` green.
+  Update 2026-12-09 (owner request): there is no longer a per-project cap or a 4-a-minute limit.
+  - The first 20 questions a day, across all projects (`AI_SMART_DAILY_BUDGET`, table `ai_smart_budget`, Istanbul days), use the smart model. Later questions run on the fast model instead of being blocked. Gemini's own daily-quota error still switches to the fast model at once.
+  - The per-user limit is back at its default of 10 a minute, as spam protection. The `daily_cap_reached` code was removed.
+  - `report.create`/`report.refine` audit rows record the tier used (`details.model`).
+  - Verified on the cloud: one question from Neko Parts and one from Fresh Foods → shared counter 0→2, model `smart`. With the counter at 20 → the question succeeded on `fast` and the counter stayed at 20 (then reset to the real 2).
 
 ---
 

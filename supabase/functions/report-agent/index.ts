@@ -5,7 +5,7 @@ import { AppError, jsonResponse } from '../_shared/errors.ts';
 import { getInternalPool } from '../_shared/executor.ts';
 import { createProvider } from '../_shared/llm/index.ts';
 import { requireProjectRole } from '../_shared/permissions.ts';
-import { enforceRateLimit } from '../_shared/rateLimit.ts';
+import { admitAiRequest } from '../_shared/rateLimit.ts';
 import { readJson } from '../_shared/request.ts';
 import { ReportAgentRequest, type ReportSpec } from '../_shared/schemas.ts';
 import { assertCanChange } from './access.ts';
@@ -39,12 +39,11 @@ Deno.serve(handle(['user'], async ({ req, caller, admin, env }) => {
   }
   const role = await requireProjectRole(admin, userId, projectId, 'analyst');
   if (report) assertCanChange(role, report, userId);
-  if (body.action !== 'revert') {
-    await enforceRateLimit(admin, userId, projectId, {
-      perMinute: env.AI_RATE_LIMIT_PER_MINUTE,
-      projectDailyCap: env.AI_PROJECT_DAILY_CAP,
-    });
-  }
+  // Revert makes no AI call. The others use the smart model while today's shared budget lasts.
+  const tier = body.action === 'revert' ? 'smart' : await admitAiRequest(admin, userId, projectId, {
+    perMinute: env.AI_RATE_LIMIT_PER_MINUTE,
+    smartDailyBudget: env.AI_SMART_DAILY_BUDGET,
+  });
 
   const context = await loadContext(pool, projectId, role, todayIstanbul());
   const firstSource = context.sources[0];
@@ -58,13 +57,14 @@ Deno.serve(handle(['user'], async ({ req, caller, admin, env }) => {
       'report.refine': () => mockRefine(current!),
       'report.refine_block': () => mockRefineBlock(current!, body.action === 'refine_block' ? body.blockId : ''),
     },
-  });
+  }, tier);
   const deps: JobDeps = {
     pool,
     provider,
     execute: sourceExecutor(env.SUPABASE_DB_URL, env.QUERY_ROW_CAP, env.QUERY_TIMEOUT_MS),
     audit: (event) => logEvent(admin, event),
     rowCap: env.QUERY_ROW_CAP,
+    modelTier: tier,
   };
 
   if (body.action === 'create') {

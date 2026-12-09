@@ -92,7 +92,8 @@ How it works:
 
 - The repo commits only the cloud project's URL and **publishable** key: `apps/console/.env.cloud` and `apps/mobile/config/cloud.json`. Those values are public by design; RLS and the Edge Functions decide what each user can see.
 - The Gemini key and every other secret stay in the cloud project's function secrets.
-- The shared AI quota is protected by a per-user limit (4 questions a minute) and a per-project daily cap (60 a day). When the cap is hit, the app says so in Turkish; saved reports can still be opened and rerun.
+- Gemini quota: the first 20 questions of the day, across all projects, use the smart model; after that, questions run on the fast (Flash-Lite) model, so nothing is blocked. Questions are counted per day in Istanbul time.
+- The only hard limit is spam protection: 10 AI requests a minute per user.
 - Sign-up is closed, so only the seeded demo users can sign in.
 - The cloud demo has no n8n or Mailpit. Scheduled emails, digests and alerts run in local mode.
 - The project is on the Supabase Free plan, which **pauses after 7 days without activity**. If sign-in fails with a network error, the project is paused; the owner restores it from the Supabase dashboard.

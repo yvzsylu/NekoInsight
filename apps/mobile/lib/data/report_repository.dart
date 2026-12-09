@@ -15,7 +15,6 @@ enum AgentErrorCode {
   conflict,
   payloadTooLarge,
   rateLimited,
-  dailyCapReached,
   upstreamUnavailable,
   internal,
   network,
@@ -40,7 +39,6 @@ AgentErrorCode parseAgentErrorCode(Object? body) {
     'conflict' => AgentErrorCode.conflict,
     'payload_too_large' => AgentErrorCode.payloadTooLarge,
     'rate_limited' => AgentErrorCode.rateLimited,
-    'daily_cap_reached' => AgentErrorCode.dailyCapReached,
     'upstream_unavailable' => AgentErrorCode.upstreamUnavailable,
     _ => AgentErrorCode.internal,
   };

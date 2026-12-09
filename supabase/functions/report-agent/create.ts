@@ -1,7 +1,7 @@
 import type { AuditEvent } from '../_shared/audit.ts';
 import type { Sql } from '../_shared/deps.ts';
 import { executeExternal, executeInternal, loadVaultSecret, type QueryResult } from '../_shared/executor.ts';
-import { LlmOutputError, type LlmProvider, LlmUnavailableError } from '../_shared/llm/index.ts';
+import { LlmOutputError, type LlmProvider, LlmUnavailableError, type ModelTier } from '../_shared/llm/index.ts';
 import type { AgentContext, SourceContext } from './context.ts';
 import { type CreateOutcome, type PipelineDeps, runCreatePipeline } from './pipeline.ts';
 import { StepTracker } from './steps.ts';
@@ -13,6 +13,8 @@ export interface JobDeps {
   execute: (source: SourceContext, sql: string) => Promise<QueryResult>;
   audit: (event: AuditEvent) => Promise<void>;
   rowCap: number;
+  /** Tier the smart-model calls ran on (`fast` once the day's smart budget is used up); audited. */
+  modelTier: ModelTier;
 }
 
 export type ReportAction = 'create' | 'refine' | 'refine_block' | 'revert' | 'answer_clarification';
@@ -107,6 +109,7 @@ export async function runReportJob(deps: JobDeps, job: ReportJob): Promise<JobOu
         status: outcome.status,
         blocks: outcome.results.length,
         tokens: outcome.usage.totalTokens,
+        model: deps.modelTier,
       },
     });
     await auditQueries(deps, job, outcome);

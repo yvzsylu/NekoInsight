@@ -86,6 +86,7 @@ Deno.test({ name: 'refine, refine_block, revert and clarification versions', ...
     pool,
     provider,
     rowCap: 100,
+    modelTier: 'smart',
     audit: () => Promise.resolve(),
     execute: (source, query) => (executed.push(query), base(source, query)),
   });

@@ -196,7 +196,6 @@
     "not_found": "Kayıt bulunamadı.",
     "conflict": "Bu kayıt az önce değişti. Sayfayı yenileyip tekrar deneyin.",
     "rate_limited": "Çok sık istek gönderildi. Bir dakika sonra tekrar deneyin.",
-    "daily_cap_reached": "Bu projenin bugünkü yapay zekâ kullanım hakkı doldu. Kayıtlı raporları açıp yeniden çalıştırabilirsiniz; yeni sorular yarın tekrar açılır.",
     "upstream_unavailable": "Yapay zekâ servisi şu an yoğun. Biraz sonra tekrar deneyin.",
     "internal": "Beklenmeyen bir hata oluştu.",
     "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",

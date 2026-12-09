@@ -4,7 +4,7 @@ import { AppError, jsonResponse } from '../_shared/errors.ts';
 import { getInternalPool } from '../_shared/executor.ts';
 import { createProvider, ZERO_USAGE } from '../_shared/llm/index.ts';
 import { requireProjectRole } from '../_shared/permissions.ts';
-import { enforceRateLimit } from '../_shared/rateLimit.ts';
+import { admitAiRequest } from '../_shared/rateLimit.ts';
 import { assertCanReadReport } from '../_shared/reports.ts';
 import { readJson } from '../_shared/request.ts';
 import { RunReportRequest } from '../_shared/schemas.ts';
@@ -34,10 +34,8 @@ Deno.serve(handle(['user', 'secret'], async ({ req, caller, admin, env }) => {
   );
   assertCanReadReport(role, report, actor.userId);
   if (body.narrate) {
-    await enforceRateLimit(admin, actor.userId, report.projectId, {
-      perMinute: env.AI_RATE_LIMIT_PER_MINUTE,
-      projectDailyCap: env.AI_PROJECT_DAILY_CAP,
-    });
+    // Narration uses only the fast model, so it does not touch the smart budget.
+    await admitAiRequest(admin, actor.userId, report.projectId, { perMinute: env.AI_RATE_LIMIT_PER_MINUTE });
   }
 
   const version = body.version ?? report.currentVersion;

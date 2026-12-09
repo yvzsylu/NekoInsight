@@ -283,7 +283,7 @@ When a data source is added, the AI profiles it: row counts, column types, null 
 | Secrets | Edge Function secrets via `supabase/functions/.env` locally; external DB credentials and n8n webhook token in Vault |
 | Webhooks | DB → n8n with a header token read from Vault in a `security definer` function; n8n → functions with a secret key; minimal payloads (IDs only) |
 | Storage | Private `uploads` bucket; path `project_id/…`; only project admins can upload |
-| Rate limits | Per-user per-minute AI request limit; per-project daily cap |
+| Rate limits | Per-user per-minute AI request limit; a daily smart-model budget shared by all projects, after which questions use the fast model |
 | Exports | Row cap; every export audited; WF-03 alerts on large exports |
 | Console | Strict CSP and security headers |
 | Mobile | Release builds obfuscated; no secrets beyond the publishable key |

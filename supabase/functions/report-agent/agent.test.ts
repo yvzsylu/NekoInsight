@@ -84,6 +84,7 @@ async function harness(role: 'analyst' | 'project_admin' = 'analyst'): Promise<H
         execute: sourceExecutor(dbUrl!, 100, 5_000),
         audit: (e) => (audits.push(e), Promise.resolve()),
         rowCap: 100,
+        modelTier: 'smart',
       }, { ids, context, question, userId: user!.id });
       return { outcome, runId: ids.runId, reportId: ids.reportId };
     }) as Harness['run'],
@@ -145,6 +146,7 @@ Deno.test({ name: 'create: happy path persists spec, results, steps and audit', 
     const [report] = await h.admin`select title from public.reports where id = ${reportId}`;
     assertEquals(report!.title, 'Test raporu');
     assertEquals(h.audits.map((a) => a.action), ['report.create', 'query.execute', 'query.execute']);
+    assertEquals(h.audits[0]?.details?.model, 'smart');
   } finally {
     await cleanup(h);
   }

@@ -11,7 +11,8 @@ const EnvSchema = z
     N8N_CALLER_SECRET: z.string().min(32).optional(),
     CONSOLE_ORIGIN: z.url().default('http://localhost:3000'),
     AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
-    AI_PROJECT_DAILY_CAP: z.coerce.number().int().positive().default(300),
+    // Smart-model questions per day, shared by all projects (the free tier allows about 20); then the fast model.
+    AI_SMART_DAILY_BUDGET: z.coerce.number().int().nonnegative().default(20),
     LLM_TIMEOUT_MS: z.coerce.number().int().min(5_000).max(140_000).default(90_000),
     QUERY_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8_000),
     QUERY_ROW_CAP: z.coerce.number().int().min(10).max(10_000).default(1_000),

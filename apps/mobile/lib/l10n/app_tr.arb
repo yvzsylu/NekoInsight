@@ -26,7 +26,6 @@
   "errorInvalidCredentials": "E-posta veya şifre hatalı.",
   "errorInvalidCode": "Kod hatalı ya da süresi dolmuş.",
   "errorRateLimited": "Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.",
-  "errorDailyCap": "Bu projenin bugünkü yapay zekâ kullanım hakkı doldu. Kayıtlı raporları açıp yeniden çalıştırabilirsiniz; yeni sorular yarın tekrar açılır.",
   "errorNetwork": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
   "errorInactive": "Hesabınız devre dışı. Yöneticinizle görüşün.",
   "errorGeneric": "Bir şeyler ters gitti. Tekrar deneyin.",

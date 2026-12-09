@@ -7,6 +7,7 @@ Deno.test('mock provider needs no Gemini settings and gets defaults', () => {
   const env = loadEnv({ ...base, LLM_PROVIDER: 'mock' });
   assertEquals(env.LLM_PROVIDER, 'mock');
   assertEquals(env.AI_RATE_LIMIT_PER_MINUTE, 10);
+  assertEquals(env.AI_SMART_DAILY_BUDGET, 20);
   assertEquals(env.QUERY_TIMEOUT_MS, 8000);
   assertEquals(env.CONSOLE_ORIGIN, 'http://localhost:3000');
 });
