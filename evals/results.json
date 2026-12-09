@@ -1,0 +1,3551 @@
+{
+  "startedAt": "2026-12-09T01:32:19.643Z",
+  "provider": "gemini",
+  "durationMs": 143212,
+  "outcomes": [
+    {
+      "id": "np01",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "2026 yılında toplam net satışımız ne kadar?",
+      "expectedSql": "select round(sum(net_amount)::numeric, 2) as total from order_lines where order_date >= date '2026-01-01' and order_date < date '2027-01-01'",
+      "expectedRows": [
+        {
+          "total": 69205957.85
+        }
+      ],
+      "expectedRowCount": 1,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "toplam_net_satis_2026",
+      "blocks": [
+        {
+          "id": "toplam_net_satis_2026",
+          "type": "kpi",
+          "sql": "SELECT round(sum(net_amount)::numeric, 2) AS toplam_net_satis FROM order_lines WHERE order_date >= '2026-01-01' AND order_date <= '2026-12-31'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_net_satis": 69205957.85
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "aylik_net_satis_2026",
+          "type": "chart",
+          "sql": "SELECT date_trunc('month', order_date)::date AS ay, round(sum(net_amount)::numeric, 2) AS net_satis FROM order_lines WHERE order_date >= '2026-01-01' AND order_date <= '2026-12-31' GROUP BY 1 ORDER BY 1",
+          "rowCount": 11,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2026-01-01",
+              "net_satis": 7398481.35
+            },
+            {
+              "ay": "2026-02-01",
+              "net_satis": 7023967.7
+            },
+            {
+              "ay": "2026-03-01",
+              "net_satis": 5241631.55
+            },
+            {
+              "ay": "2026-04-01",
+              "net_satis": 6109279.35
+            },
+            {
+              "ay": "2026-05-01",
+              "net_satis": 6028464.85
+            }
+          ],
+          "reason": "row count 11, expected 1"
+        }
+      ],
+      "planMs": 2054,
+      "totalMs": 2076,
+      "tokens": 2859,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np02",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "Şehirlere göre kaç bayimiz var?",
+      "expectedSql": "select city, count(*) as dealers from dealers group by city",
+      "expectedRows": [
+        {
+          "city": "Bursa",
+          "dealers": 7
+        },
+        {
+          "city": "Gaziantep",
+          "dealers": 4
+        },
+        {
+          "city": "Adana",
+          "dealers": 5
+        },
+        {
+          "city": "Konya",
+          "dealers": 5
+        },
+        {
+          "city": "Antalya",
+          "dealers": 6
+        }
+      ],
+      "expectedRowCount": 8,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "sehire_gore_bayiler",
+      "blocks": [
+        {
+          "id": "bayi_sayisi_kpi",
+          "type": "kpi",
+          "sql": "SELECT count(dealer_id) as toplam_bayi FROM dealers",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_bayi": 60
+            }
+          ],
+          "reason": "row count 1, expected 8"
+        },
+        {
+          "id": "sehire_gore_bayiler",
+          "type": "chart",
+          "sql": "SELECT city as x, count(dealer_id) as bayi_sayisi FROM dealers GROUP BY city ORDER BY bayi_sayisi DESC",
+          "rowCount": 8,
+          "repairs": 0,
+          "rows": [
+            {
+              "x": "İstanbul",
+              "bayi_sayisi": 14
+            },
+            {
+              "x": "Ankara",
+              "bayi_sayisi": 10
+            },
+            {
+              "x": "İzmir",
+              "bayi_sayisi": 9
+            },
+            {
+              "x": "Bursa",
+              "bayi_sayisi": 7
+            },
+            {
+              "x": "Antalya",
+              "bayi_sayisi": 6
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1575,
+      "totalMs": 1588,
+      "tokens": 2690,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np03",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "Her ürün grubunda kaç ürün var?",
+      "expectedSql": "select category, count(*) as products from products group by category",
+      "expectedRows": [
+        {
+          "category": "Motor Yağı",
+          "products": 26
+        },
+        {
+          "category": "Debriyaj Seti",
+          "products": 24
+        },
+        {
+          "category": "Triger Seti",
+          "products": 24
+        },
+        {
+          "category": "Silecek",
+          "products": 24
+        },
+        {
+          "category": "Yağ Filtresi",
+          "products": 32
+        }
+      ],
+      "expectedRowCount": 15,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "urun_grubu_dagilimi_chart",
+      "blocks": [
+        {
+          "id": "urun_sayisi_kpi",
+          "type": "kpi",
+          "sql": "select count(product_id) as toplam_urun from products",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_urun": 400
+            }
+          ],
+          "reason": "row count 1, expected 15"
+        },
+        {
+          "id": "urun_grubu_dagilimi_chart",
+          "type": "chart",
+          "sql": "select category as x, count(product_id) as urun_sayisi from products group by category order by urun_sayisi desc",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "x": "Fren Balatası",
+              "urun_sayisi": 40
+            },
+            {
+              "x": "Hava Filtresi",
+              "urun_sayisi": 32
+            },
+            {
+              "x": "Yağ Filtresi",
+              "urun_sayisi": 32
+            },
+            {
+              "x": "Amortisör",
+              "urun_sayisi": 30
+            },
+            {
+              "x": "Fren Diski",
+              "urun_sayisi": 30
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1460,
+      "totalMs": 1465,
+      "tokens": 2705,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np04",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "2026'da en çok net satış yapan 10 bayi hangileri?",
+      "expectedSql": "select d.dealer_name, round(sum(o.net_amount)::numeric, 2) as net from order_lines o join dealers d on d.dealer_id = o.dealer_id where o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by d.dealer_name order by net desc limit 10",
+      "expectedRows": [
+        {
+          "dealer_name": "Polat Oto Sanayi",
+          "net": 1615559.25
+        },
+        {
+          "dealer_name": "Öztürk Oto Yedek Parça",
+          "net": 1535110
+        },
+        {
+          "dealer_name": "Sarı Otomotiv",
+          "net": 1476075
+        },
+        {
+          "dealer_name": "Arslan Oto Sanayi",
+          "net": 1469991.35
+        },
+        {
+          "dealer_name": "Güler Oto Market",
+          "net": 1465731.25
+        }
+      ],
+      "expectedRowCount": 10,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "top_10_dealers_sales_2026",
+      "blocks": [
+        {
+          "id": "top_10_dealers_sales_2026",
+          "type": "table",
+          "sql": "SELECT d.dealer_name, sum(o.net_amount) AS toplam_net_satis FROM order_lines o JOIN dealers d ON o.dealer_id = d.dealer_id WHERE o.order_date >= '2026-01-01' AND o.order_date <= '2026-12-31' GROUP BY d.dealer_name ORDER BY toplam_net_satis DESC LIMIT 10",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "dealer_name": "Polat Oto Sanayi",
+              "toplam_net_satis": 1615559.25
+            },
+            {
+              "dealer_name": "Öztürk Oto Yedek Parça",
+              "toplam_net_satis": 1535110
+            },
+            {
+              "dealer_name": "Sarı Otomotiv",
+              "toplam_net_satis": 1476075
+            },
+            {
+              "dealer_name": "Arslan Oto Sanayi",
+              "toplam_net_satis": 1469991.35
+            },
+            {
+              "dealer_name": "Güler Oto Market",
+              "toplam_net_satis": 1465731.25
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1545,
+      "totalMs": 1554,
+      "tokens": 2781,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np05",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "Geçen ay ürün gruplarına göre net satışlar nasıldı?",
+      "expectedSql": "select p.category, round(sum(o.net_amount)::numeric, 2) as net from order_lines o join products p on p.product_id = o.product_id where o.order_date >= date '2026-11-01' and o.order_date < date '2026-12-01' group by p.category",
+      "expectedRows": [
+        {
+          "category": "Motor Yağı",
+          "net": 738951.55
+        },
+        {
+          "category": "Debriyaj Seti",
+          "net": 529422.55
+        },
+        {
+          "category": "Triger Seti",
+          "net": 385532.85
+        },
+        {
+          "category": "Silecek",
+          "net": 516246.6
+        },
+        {
+          "category": "Yağ Filtresi",
+          "net": 657049.1
+        }
+      ],
+      "expectedRowCount": 15,
+      "pass": false,
+      "reason": "top_product_categories_chart: no generated column matches: net; category_sales_table: no generated column matches: net",
+      "blocks": [
+        {
+          "id": "top_product_categories_chart",
+          "type": "chart",
+          "sql": "select t2.category as category, round(sum(t1.net_amount)::numeric, 2) as toplam_net_satis from order_lines t1 join products t2 on t1.product_id = t2.product_id where t1.order_date >= '2026-10-01' and t1.order_date <= '2026-10-31' group by t2.category order by toplam_net_satis desc limit 50",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "category": "Motor Yağı",
+              "toplam_net_satis": 828124.45
+            },
+            {
+              "category": "Fren Balatası",
+              "toplam_net_satis": 674948
+            },
+            {
+              "category": "Yağ Filtresi",
+              "toplam_net_satis": 584255.85
+            },
+            {
+              "category": "Debriyaj Seti",
+              "toplam_net_satis": 547148.75
+            },
+            {
+              "category": "Hava Filtresi",
+              "toplam_net_satis": 499047.1
+            }
+          ],
+          "reason": "no generated column matches: net"
+        },
+        {
+          "id": "category_sales_table",
+          "type": "table",
+          "sql": "select t2.category as urun_grubu, sum(t1.quantity) as toplam_adet, round(sum(t1.net_amount)::numeric, 2) as toplam_net_satis from order_lines t1 join products t2 on t1.product_id = t2.product_id where t1.order_date >= '2026-10-01' and t1.order_date <= '2026-10-31' group by t2.category order by toplam_net_satis desc limit 50",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "urun_grubu": "Motor Yağı",
+              "toplam_adet": 540,
+              "toplam_net_satis": 828124.45
+            },
+            {
+              "urun_grubu": "Fren Balatası",
+              "toplam_adet": 432,
+              "toplam_net_satis": 674948
+            },
+            {
+              "urun_grubu": "Yağ Filtresi",
+              "toplam_adet": 1588,
+              "toplam_net_satis": 584255.85
+            },
+            {
+              "urun_grubu": "Debriyaj Seti",
+              "toplam_adet": 69,
+              "toplam_net_satis": 547148.75
+            },
+            {
+              "urun_grubu": "Hava Filtresi",
+              "toplam_adet": 1045,
+              "toplam_net_satis": 499047.1
+            }
+          ],
+          "reason": "no generated column matches: net"
+        }
+      ],
+      "planMs": 1954,
+      "totalMs": 1959,
+      "tokens": 2975,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np06",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "2026 yılında aylık net satışlar nasıl gitti?",
+      "expectedSql": "select date_trunc('month', order_date)::date as month, round(sum(net_amount)::numeric, 2) as net from order_lines where order_date >= date '2026-01-01' and order_date < date '2027-01-01' group by 1 order by 1",
+      "expectedRows": [
+        {
+          "month": "2026-01-01",
+          "net": 7398481.35
+        },
+        {
+          "month": "2026-02-01",
+          "net": 7023967.7
+        },
+        {
+          "month": "2026-03-01",
+          "net": 5241631.55
+        },
+        {
+          "month": "2026-04-01",
+          "net": 6109279.35
+        },
+        {
+          "month": "2026-05-01",
+          "net": 6028464.85
+        }
+      ],
+      "expectedRowCount": 11,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "aylik_net_satis_grafik",
+      "blocks": [
+        {
+          "id": "toplam_net_satis_2026",
+          "type": "kpi",
+          "sql": "select round(sum(net_amount)::numeric, 2) as toplam_net_satis from order_lines where date_trunc('year', order_date)::date = '2026-01-01'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_net_satis": 69205957.85
+            }
+          ],
+          "reason": "row count 1, expected 11"
+        },
+        {
+          "id": "aylik_net_satis_grafik",
+          "type": "chart",
+          "sql": "select date_trunc('month', order_date)::date as ay, round(sum(net_amount)::numeric, 2) as net_satis from order_lines where date_trunc('year', order_date)::date = '2026-01-01' group by 1 order by 1",
+          "rowCount": 11,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2026-01-01",
+              "net_satis": 7398481.35
+            },
+            {
+              "ay": "2026-02-01",
+              "net_satis": 7023967.7
+            },
+            {
+              "ay": "2026-03-01",
+              "net_satis": 5241631.55
+            },
+            {
+              "ay": "2026-04-01",
+              "net_satis": 6109279.35
+            },
+            {
+              "ay": "2026-05-01",
+              "net_satis": 6028464.85
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 4739,
+      "totalMs": 4751,
+      "tokens": 2827,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np07",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "2026 net satışlarının bölgelere göre yüzde payı nedir?",
+      "expectedSql": "select d.region, round((100 * sum(o.net_amount) / sum(sum(o.net_amount)) over ())::numeric, 2) as share_pct from order_lines o join dealers d on d.dealer_id = o.dealer_id where o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by d.region",
+      "expectedRows": [
+        {
+          "region": "Güneydoğu Anadolu",
+          "share_pct": 5.25
+        },
+        {
+          "region": "İç Anadolu",
+          "share_pct": 24.49
+        },
+        {
+          "region": "Ege",
+          "share_pct": 15.68
+        },
+        {
+          "region": "Marmara",
+          "share_pct": 34.15
+        },
+        {
+          "region": "Akdeniz",
+          "share_pct": 20.44
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "bolge_net_satis_pie",
+      "blocks": [
+        {
+          "id": "bolge_net_satis_pie",
+          "type": "chart",
+          "sql": "with regional_sales as (select d.region as region, sum(o.net_amount) as total_sales from order_lines o join dealers d on o.dealer_id = d.dealer_id where date_part('year', o.order_date) = 2026 group by d.region), total_all as (select sum(total_sales) as grand_total from regional_sales) select r.region as x, round((r.total_sales * 100.0 / t.grand_total)::numeric, 2) as y_yuzde from regional_sales r cross join total_all t order by y_yuzde desc",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "x": "Marmara",
+              "y_yuzde": 34.15
+            },
+            {
+              "x": "İç Anadolu",
+              "y_yuzde": 24.49
+            },
+            {
+              "x": "Akdeniz",
+              "y_yuzde": 20.44
+            },
+            {
+              "x": "Ege",
+              "y_yuzde": 15.68
+            },
+            {
+              "x": "Güneydoğu Anadolu",
+              "y_yuzde": 5.25
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "bolge_net_satis_tablo",
+          "type": "table",
+          "sql": "with regional_sales as (select d.region as bolge, round(sum(o.net_amount)::numeric, 2) as net_satis_tutari from order_lines o join dealers d on o.dealer_id = d.dealer_id where date_part('year', o.order_date) = 2026 group by d.region), total_all as (select sum(net_satis_tutari) as grand_total from regional_sales) select r.bolge, r.net_satis_tutari, round((r.net_satis_tutari * 100.0 / t.grand_total)::numeric, 2) as yuzde_pay from regional_sales r cross join total_all t order by net_satis_tutari desc",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "bolge": "Marmara",
+              "net_satis_tutari": 23630378.45,
+              "yuzde_pay": 34.15
+            },
+            {
+              "bolge": "İç Anadolu",
+              "net_satis_tutari": 16948249.35,
+              "yuzde_pay": 24.49
+            },
+            {
+              "bolge": "Akdeniz",
+              "net_satis_tutari": 14144290.25,
+              "yuzde_pay": 20.44
+            },
+            {
+              "bolge": "Ege",
+              "net_satis_tutari": 10849179.15,
+              "yuzde_pay": 15.68
+            },
+            {
+              "bolge": "Güneydoğu Anadolu",
+              "net_satis_tutari": 3633860.65,
+              "yuzde_pay": 5.25
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 2183,
+      "totalMs": 2192,
+      "tokens": 3078,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np08",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "İade nedenlerine göre toplam iade adedi ve iade tutarı nedir?",
+      "expectedSql": "select reason, sum(quantity) as qty, round(sum(refund_amount)::numeric, 2) as refund from returns group by reason",
+      "expectedRows": [
+        {
+          "reason": "Yanlış sipariş",
+          "qty": 781,
+          "refund": 762340.6
+        },
+        {
+          "reason": "Hasarlı teslimat",
+          "qty": 688,
+          "refund": 726249.2
+        },
+        {
+          "reason": "Uyumsuz parça",
+          "qty": 782,
+          "refund": 770683.7
+        },
+        {
+          "reason": "Hatalı ürün",
+          "qty": 668,
+          "refund": 641297
+        }
+      ],
+      "expectedRowCount": 4,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "iade_nedenleri_tablo",
+      "blocks": [
+        {
+          "id": "iade_nedenleri_tablo",
+          "type": "table",
+          "sql": "SELECT reason AS iade_nedeni, sum(quantity) AS toplam_iade_adedi, round(sum(refund_amount)::numeric, 2) AS toplam_iade_tutari FROM returns GROUP BY reason ORDER BY toplam_iade_tutari DESC",
+          "rowCount": 4,
+          "repairs": 0,
+          "rows": [
+            {
+              "iade_nedeni": "Uyumsuz parça",
+              "toplam_iade_adedi": 782,
+              "toplam_iade_tutari": 770683.7
+            },
+            {
+              "iade_nedeni": "Yanlış sipariş",
+              "toplam_iade_adedi": 781,
+              "toplam_iade_tutari": 762340.6
+            },
+            {
+              "iade_nedeni": "Hasarlı teslimat",
+              "toplam_iade_adedi": 688,
+              "toplam_iade_tutari": 726249.2
+            },
+            {
+              "iade_nedeni": "Hatalı ürün",
+              "toplam_iade_adedi": 668,
+              "toplam_iade_tutari": 641297
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "iade_nedenleri_grafik",
+          "type": "chart",
+          "sql": "SELECT reason AS iade_nedeni, round(sum(refund_amount)::numeric, 2) AS toplam_iade_tutari FROM returns GROUP BY reason ORDER BY toplam_iade_tutari DESC",
+          "rowCount": 4,
+          "repairs": 0,
+          "rows": [
+            {
+              "iade_nedeni": "Uyumsuz parça",
+              "toplam_iade_tutari": 770683.7
+            },
+            {
+              "iade_nedeni": "Yanlış sipariş",
+              "toplam_iade_tutari": 762340.6
+            },
+            {
+              "iade_nedeni": "Hasarlı teslimat",
+              "toplam_iade_tutari": 726249.2
+            },
+            {
+              "iade_nedeni": "Hatalı ürün",
+              "toplam_iade_tutari": 641297
+            }
+          ],
+          "reason": "no generated column matches: qty"
+        }
+      ],
+      "planMs": 1523,
+      "totalMs": 1525,
+      "tokens": 2851,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np09",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "Ürün gruplarına göre iade oranı nedir (iade adedi / satış adedi, yüzde olarak)?",
+      "expectedSql": "with s as (select p.category, sum(o.quantity) as sold from order_lines o join products p on p.product_id = o.product_id group by p.category), r as (select p.category, sum(r.quantity) as returned from returns r join products p on p.product_id = r.product_id group by p.category) select s.category, round((100.0 * coalesce(r.returned, 0) / s.sold)::numeric, 2) as return_rate_pct from s left join r on r.category = s.category",
+      "expectedRows": [
+        {
+          "category": "Motor Yağı",
+          "return_rate_pct": 1.8
+        },
+        {
+          "category": "Debriyaj Seti",
+          "return_rate_pct": 2.18
+        },
+        {
+          "category": "Triger Seti",
+          "return_rate_pct": 2.96
+        },
+        {
+          "category": "Yağ Filtresi",
+          "return_rate_pct": 1.29
+        },
+        {
+          "category": "Silecek",
+          "return_rate_pct": 1.5
+        }
+      ],
+      "expectedRowCount": 15,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "return_rate_by_category",
+      "blocks": [
+        {
+          "id": "return_rate_by_category",
+          "type": "chart",
+          "sql": "select p.category as category, round((coalesce(sum(r.quantity), 0)::numeric / nullif(sum(ol.quantity), 0)) * 100, 2) as iade_orani from products p left join order_lines ol on p.product_id = ol.product_id left join returns r on ol.order_line_id = r.order_line_id group by p.category order by iade_orani desc",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "category": "Triger Seti",
+              "iade_orani": 2.96
+            },
+            {
+              "category": "Akü",
+              "iade_orani": 2.81
+            },
+            {
+              "category": "Fren Diski",
+              "iade_orani": 2.55
+            },
+            {
+              "category": "Amortisör",
+              "iade_orani": 2.35
+            },
+            {
+              "category": "Debriyaj Seti",
+              "iade_orani": 2.18
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "return_rate_table",
+          "type": "table",
+          "sql": "select p.category as urun_grubu, sum(ol.quantity) as toplam_satis_adedi, sum(r.quantity) as toplam_iade_adedi, round((coalesce(sum(r.quantity), 0)::numeric / nullif(sum(ol.quantity), 0)) * 100, 2) as iade_orani_yuzde from products p left join order_lines ol on p.product_id = ol.product_id left join returns r on ol.order_line_id = r.order_line_id group by p.category order by iade_orani_yuzde desc",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "urun_grubu": "Triger Seti",
+              "toplam_satis_adedi": 1484,
+              "toplam_iade_adedi": 44,
+              "iade_orani_yuzde": 2.96
+            },
+            {
+              "urun_grubu": "Akü",
+              "toplam_satis_adedi": 3812,
+              "toplam_iade_adedi": 107,
+              "iade_orani_yuzde": 2.81
+            },
+            {
+              "urun_grubu": "Fren Diski",
+              "toplam_satis_adedi": 3260,
+              "toplam_iade_adedi": 83,
+              "iade_orani_yuzde": 2.55
+            },
+            {
+              "urun_grubu": "Amortisör",
+              "toplam_satis_adedi": 2853,
+              "toplam_iade_adedi": 67,
+              "iade_orani_yuzde": 2.35
+            },
+            {
+              "urun_grubu": "Debriyaj Seti",
+              "toplam_satis_adedi": 1424,
+              "toplam_iade_adedi": 31,
+              "iade_orani_yuzde": 2.18
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 3392,
+      "totalMs": 3422,
+      "tokens": 2999,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np10",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "Kredi limitine en çok yaklaşan 5 bayi hangileri? Açık bakiyenin limite oranını yüzde olarak göster.",
+      "expectedSql": "select d.dealer_name, round((100 * b.outstanding_balance / d.credit_limit)::numeric, 1) as utilisation_pct from dealer_balances b join dealers d on d.dealer_id = b.dealer_id order by b.outstanding_balance / d.credit_limit desc limit 5",
+      "expectedRows": [
+        {
+          "dealer_name": "Arslan Oto Sanayi",
+          "utilisation_pct": 97
+        },
+        {
+          "dealer_name": "Doğan Oto Yedek Parça",
+          "utilisation_pct": 94
+        },
+        {
+          "dealer_name": "Öztürk Oto Yedek Parça",
+          "utilisation_pct": 69.7
+        },
+        {
+          "dealer_name": "Sarı Otomotiv",
+          "utilisation_pct": 69.1
+        },
+        {
+          "dealer_name": "Yıldırım Oto Sanayi",
+          "utilisation_pct": 68.6
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "top_credit_limit_ratio_dealers",
+      "blocks": [
+        {
+          "id": "top_credit_limit_ratio_dealers",
+          "type": "table",
+          "sql": "SELECT t1.dealer_name, t1.credit_limit, round(t2.outstanding_balance::numeric, 2) AS acik_bakiye, round((t2.outstanding_balance / t1.credit_limit * 100)::numeric, 2) AS limit_kullanim_orani FROM dealers t1 JOIN dealer_balances t2 ON t1.dealer_id = t2.dealer_id ORDER BY (t2.outstanding_balance / t1.credit_limit) DESC LIMIT 5",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "dealer_name": "Arslan Oto Sanayi",
+              "credit_limit": 650000,
+              "acik_bakiye": 630500,
+              "limit_kullanim_orani": 97
+            },
+            {
+              "dealer_name": "Doğan Oto Yedek Parça",
+              "credit_limit": 1150000,
+              "acik_bakiye": 1081000,
+              "limit_kullanim_orani": 94
+            },
+            {
+              "dealer_name": "Öztürk Oto Yedek Parça",
+              "credit_limit": 1450000,
+              "acik_bakiye": 1010085.39,
+              "limit_kullanim_orani": 69.66
+            },
+            {
+              "dealer_name": "Sarı Otomotiv",
+              "credit_limit": 1450000,
+              "acik_bakiye": 1001367.65,
+              "limit_kullanim_orani": 69.06
+            },
+            {
+              "dealer_name": "Yıldırım Oto Sanayi",
+              "credit_limit": 700000,
+              "acik_bakiye": 479863.46,
+              "limit_kullanim_orani": 68.55
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1721,
+      "totalMs": 1727,
+      "tokens": 2798,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np11",
+      "project": "Neko Parts",
+      "difficulty": "easy",
+      "question": "Vadesi geçmiş borcu olan kaç bayi var ve toplam vadesi geçmiş tutar ne kadar?",
+      "expectedSql": "select count(*) as dealers, round(sum(overdue_amount)::numeric, 2) as overdue from dealer_balances where overdue_amount > 0",
+      "expectedRows": [
+        {
+          "dealers": 60,
+          "overdue": 1818784.33
+        }
+      ],
+      "expectedRowCount": 1,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "kpi blocks combined",
+      "blocks": [
+        {
+          "id": "vadesi_gecmis_bayi_sayisi",
+          "type": "kpi",
+          "sql": "SELECT count(dealer_id) as vadesi_gecmis_bayi_sayisi FROM dealer_balances WHERE overdue_amount > 0",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "vadesi_gecmis_bayi_sayisi": 60
+            }
+          ],
+          "reason": "no generated column matches: overdue"
+        },
+        {
+          "id": "toplam_vadesi_gecmis_tutar",
+          "type": "kpi",
+          "sql": "SELECT round(sum(overdue_amount)::numeric, 2) as toplam_vadesi_gecmis_tutar FROM dealer_balances WHERE overdue_amount > 0",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_vadesi_gecmis_tutar": 1818784.33
+            }
+          ],
+          "reason": "no generated column matches: dealers"
+        },
+        {
+          "id": "bolgesel_vadesi_gecmis_tutar",
+          "type": "chart",
+          "sql": "SELECT d.region, round(sum(b.overdue_amount)::numeric, 2) as toplam_gecikmis_tutar FROM dealer_balances b JOIN dealers d ON b.dealer_id = d.dealer_id WHERE b.overdue_amount > 0 GROUP BY d.region ORDER BY toplam_gecikmis_tutar DESC",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "region": "Marmara",
+              "toplam_gecikmis_tutar": 648350.84
+            },
+            {
+              "region": "Akdeniz",
+              "toplam_gecikmis_tutar": 514833.34
+            },
+            {
+              "region": "İç Anadolu",
+              "toplam_gecikmis_tutar": 350026.49
+            },
+            {
+              "region": "Ege",
+              "toplam_gecikmis_tutar": 203432.54
+            },
+            {
+              "region": "Güneydoğu Anadolu",
+              "toplam_gecikmis_tutar": 102141.12
+            }
+          ],
+          "reason": "row count 5, expected 1"
+        }
+      ],
+      "planMs": 1775,
+      "totalMs": 1797,
+      "tokens": 2973,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": true
+    },
+    {
+      "id": "np12",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "Mart 2026'da stok yokluğu nedeniyle karşılanamayan talep adedi ürün gruplarına göre nedir?",
+      "expectedSql": "select p.category, sum(l.requested_quantity) as lost_qty from lost_demand l join products p on p.product_id = l.product_id where l.reason = 'Stok yok' and l.request_date >= date '2026-03-01' and l.request_date < date '2026-04-01' group by p.category",
+      "expectedRows": [
+        {
+          "category": "Motor Yağı",
+          "lost_qty": 2
+        },
+        {
+          "category": "Debriyaj Seti",
+          "lost_qty": 1
+        },
+        {
+          "category": "Triger Seti",
+          "lost_qty": 1
+        },
+        {
+          "category": "Hava Filtresi",
+          "lost_qty": 562
+        },
+        {
+          "category": "Yağ Filtresi",
+          "lost_qty": 1132
+        }
+      ],
+      "expectedRowCount": 13,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "kategoriye_gore_talep_chart",
+      "blocks": [
+        {
+          "id": "karsilenamayan_talep_kpi",
+          "type": "kpi",
+          "sql": "select sum(t1.requested_quantity) as toplam_talep from lost_demand t1 where t1.request_date >= '2026-03-01' and t1.request_date <= '2026-03-31' and t1.reason = 'Stok yok'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_talep": 2489
+            }
+          ],
+          "reason": "row count 1, expected 13"
+        },
+        {
+          "id": "kategoriye_gore_talep_chart",
+          "type": "chart",
+          "sql": "select t2.category as urun_grubu, sum(t1.requested_quantity) as toplam_talep_adeti from lost_demand t1 join products t2 on t1.product_id = t2.product_id where t1.request_date >= '2026-03-01' and t1.request_date <= '2026-03-31' and t1.reason = 'Stok yok' group by t2.category order by toplam_talep_adeti desc",
+          "rowCount": 13,
+          "repairs": 0,
+          "rows": [
+            {
+              "urun_grubu": "Yağ Filtresi",
+              "toplam_talep_adeti": 1132
+            },
+            {
+              "urun_grubu": "Hava Filtresi",
+              "toplam_talep_adeti": 562
+            },
+            {
+              "urun_grubu": "Polen Filtresi",
+              "toplam_talep_adeti": 497
+            },
+            {
+              "urun_grubu": "Yakıt Filtresi",
+              "toplam_talep_adeti": 274
+            },
+            {
+              "urun_grubu": "Buji",
+              "toplam_talep_adeti": 8
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "kategoriye_gore_talep_table",
+          "type": "table",
+          "sql": "select t2.category as urun_grubu, sum(t1.requested_quantity) as toplam_talep_adeti, count(distinct t1.product_id) as etkilenen_urun_sayisi from lost_demand t1 join products t2 on t1.product_id = t2.product_id where t1.request_date >= '2026-03-01' and t1.request_date <= '2026-03-31' and t1.reason = 'Stok yok' group by t2.category order by toplam_talep_adeti desc",
+          "rowCount": 13,
+          "repairs": 0,
+          "rows": [
+            {
+              "urun_grubu": "Yağ Filtresi",
+              "toplam_talep_adeti": 1132,
+              "etkilenen_urun_sayisi": 31
+            },
+            {
+              "urun_grubu": "Hava Filtresi",
+              "toplam_talep_adeti": 562,
+              "etkilenen_urun_sayisi": 30
+            },
+            {
+              "urun_grubu": "Polen Filtresi",
+              "toplam_talep_adeti": 497,
+              "etkilenen_urun_sayisi": 23
+            },
+            {
+              "urun_grubu": "Yakıt Filtresi",
+              "toplam_talep_adeti": 274,
+              "etkilenen_urun_sayisi": 21
+            },
+            {
+              "urun_grubu": "Buji",
+              "toplam_talep_adeti": 8,
+              "etkilenen_urun_sayisi": 1
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 2407,
+      "totalMs": 2417,
+      "tokens": 3217,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np13",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "Son stok sayımında ürün gruplarına göre eldeki toplam stok adedi ne kadar?",
+      "expectedSql": "select p.category, sum(s.on_hand_qty) as on_hand from stock_snapshots s join products p on p.product_id = s.product_id where s.snapshot_date = (select max(snapshot_date) from stock_snapshots) group by p.category",
+      "expectedRows": [
+        {
+          "category": "Motor Yağı",
+          "on_hand": 4145
+        },
+        {
+          "category": "Debriyaj Seti",
+          "on_hand": 622
+        },
+        {
+          "category": "Triger Seti",
+          "on_hand": 725
+        },
+        {
+          "category": "Silecek",
+          "on_hand": 3290
+        },
+        {
+          "category": "Yağ Filtresi",
+          "on_hand": 5842
+        }
+      ],
+      "expectedRowCount": 15,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "stock_by_category_chart",
+      "blocks": [
+        {
+          "id": "stock_by_category_chart",
+          "type": "chart",
+          "sql": "SELECT p.category AS category, sum(s.on_hand_qty) AS toplam_stok FROM stock_snapshots s JOIN products p ON s.product_id = p.product_id WHERE s.snapshot_date = (SELECT max(snapshot_date) FROM stock_snapshots) GROUP BY p.category ORDER BY toplam_stok DESC",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "category": "Yağ Filtresi",
+              "toplam_stok": 5842
+            },
+            {
+              "category": "Far Ampulü",
+              "toplam_stok": 5570
+            },
+            {
+              "category": "Buji",
+              "toplam_stok": 5265
+            },
+            {
+              "category": "Motor Yağı",
+              "toplam_stok": 4145
+            },
+            {
+              "category": "Hava Filtresi",
+              "toplam_stok": 3941
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "stock_by_category_table",
+          "type": "table",
+          "sql": "SELECT p.category AS urun_grubu, sum(s.on_hand_qty) AS eldeki_toplam_stok, sum(s.reserved_qty) AS toplam_rezerve, sum(s.reorder_point) AS toplam_yeniden_siparis_noktasi FROM stock_snapshots s JOIN products p ON s.product_id = p.product_id WHERE s.snapshot_date = (SELECT max(snapshot_date) FROM stock_snapshots) GROUP BY p.category ORDER BY eldeki_toplam_stok DESC",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "urun_grubu": "Yağ Filtresi",
+              "eldeki_toplam_stok": 5842,
+              "toplam_rezerve": 385,
+              "toplam_yeniden_siparis_noktasi": 2443
+            },
+            {
+              "urun_grubu": "Far Ampulü",
+              "eldeki_toplam_stok": 5570,
+              "toplam_rezerve": 438,
+              "toplam_yeniden_siparis_noktasi": 2404
+            },
+            {
+              "urun_grubu": "Buji",
+              "eldeki_toplam_stok": 5265,
+              "toplam_rezerve": 343,
+              "toplam_yeniden_siparis_noktasi": 2360
+            },
+            {
+              "urun_grubu": "Motor Yağı",
+              "eldeki_toplam_stok": 4145,
+              "toplam_rezerve": 257,
+              "toplam_yeniden_siparis_noktasi": 1849
+            },
+            {
+              "urun_grubu": "Hava Filtresi",
+              "eldeki_toplam_stok": 3941,
+              "toplam_rezerve": 284,
+              "toplam_yeniden_siparis_noktasi": 1930
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1696,
+      "totalMs": 1708,
+      "tokens": 2936,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": true
+    },
+    {
+      "id": "np14",
+      "project": "Neko Parts",
+      "difficulty": "hard",
+      "question": "Akü satış adetleri 2024-25 kışı (Aralık-Şubat) ile 2025-26 kışında (Aralık-Şubat) ne kadardı?",
+      "expectedSql": "select case when o.order_date < date '2025-03-01' then '2024-25' else '2025-26' end as season, sum(o.quantity) as qty from order_lines o join products p on p.product_id = o.product_id where p.category = 'Akü' and ((o.order_date >= date '2024-12-01' and o.order_date < date '2025-03-01') or (o.order_date >= date '2025-12-01' and o.order_date < date '2026-03-01')) group by 1",
+      "expectedRows": [
+        {
+          "season": "2024-25",
+          "qty": 798
+        },
+        {
+          "season": "2025-26",
+          "qty": 1006
+        }
+      ],
+      "expectedRowCount": 2,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "battery_sales_winter_comparison",
+      "blocks": [
+        {
+          "id": "battery_sales_winter_comparison",
+          "type": "chart",
+          "sql": "select case when date_trunc('month', o.order_date)::date in ('2024-12-01', '2025-01-01', '2025-02-01') then '2024-25 Kışı' when date_trunc('month', o.order_date)::date in ('2025-12-01', '2026-01-01', '2026-02-01') then '2025-26 Kışı' end as \"kIS_dOnemi\", sum(o.quantity) as toplam_satis_adeti from order_lines o join products p on o.product_id = p.product_id where p.category = 'Akü' and date_trunc('month', o.order_date)::date in ('2024-12-01', '2025-01-01', '2025-02-01', '2025-12-01', '2026-01-01', '2026-02-01') group by 1 order by 1",
+          "rowCount": 2,
+          "repairs": 1,
+          "rows": [
+            {
+              "kIS_dOnemi": "2024-25 Kışı",
+              "toplam_satis_adeti": 798
+            },
+            {
+              "kIS_dOnemi": "2025-26 Kışı",
+              "toplam_satis_adeti": 1006
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "battery_sales_monthly_breakdown",
+          "type": "table",
+          "sql": "select date_trunc('month', o.order_date)::date as ay, sum(o.quantity) as toplam_satis_adeti, round(sum(o.net_amount)::numeric, 2) as toplam_net_satis from order_lines o join products p on o.product_id = p.product_id where p.category = 'Akü' and date_trunc('month', o.order_date)::date in ('2024-12-01', '2025-01-01', '2025-02-01', '2025-12-01', '2026-01-01', '2026-02-01') group by 1 order by 1",
+          "rowCount": 6,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2024-12-01",
+              "toplam_satis_adeti": 261,
+              "toplam_net_satis": 1083821.15
+            },
+            {
+              "ay": "2025-01-01",
+              "toplam_satis_adeti": 302,
+              "toplam_net_satis": 1282693.7
+            },
+            {
+              "ay": "2025-02-01",
+              "toplam_satis_adeti": 235,
+              "toplam_net_satis": 1015538.85
+            },
+            {
+              "ay": "2025-12-01",
+              "toplam_satis_adeti": 328,
+              "toplam_net_satis": 1397074.55
+            },
+            {
+              "ay": "2026-01-01",
+              "toplam_satis_adeti": 364,
+              "toplam_net_satis": 1550736.5
+            }
+          ],
+          "reason": "row count 6, expected 2"
+        }
+      ],
+      "planMs": 2469,
+      "totalMs": 3614,
+      "tokens": 5833,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np15",
+      "project": "Neko Parts",
+      "difficulty": "hard",
+      "question": "2026'da her şehirde en çok net satış yapan bayi hangisi?",
+      "expectedSql": "select city, dealer_name, net from (select d.city, d.dealer_name, round(sum(o.net_amount)::numeric, 2) as net, row_number() over (partition by d.city order by sum(o.net_amount) desc) as rn from order_lines o join dealers d on d.dealer_id = o.dealer_id where o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by d.city, d.dealer_name) t where rn = 1",
+      "expectedRows": [
+        {
+          "city": "Adana",
+          "dealer_name": "Tunç Yedek Parça Ltd. Şti.",
+          "net": 1452877.8
+        },
+        {
+          "city": "Ankara",
+          "dealer_name": "Sarı Otomotiv",
+          "net": 1476075
+        },
+        {
+          "city": "Antalya",
+          "dealer_name": "Öztürk Oto Yedek Parça",
+          "net": 1535110
+        },
+        {
+          "city": "Bursa",
+          "dealer_name": "Yıldız Otomotiv",
+          "net": 1440420
+        },
+        {
+          "city": "Gaziantep",
+          "dealer_name": "Koç Oto Market",
+          "net": 979122.85
+        }
+      ],
+      "expectedRowCount": 8,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "top_dealer_per_city_2026",
+      "blocks": [
+        {
+          "id": "top_dealer_per_city_2026",
+          "type": "table",
+          "sql": "with city_dealer_sales as (select d.city as sehir_adi, d.dealer_name as bayi_adi, round(sum(o.net_amount)::numeric, 2) as toplam_net_satis, rank() over (partition by d.city order by sum(o.net_amount) desc) as rnk from order_lines o join dealers d on o.dealer_id = d.dealer_id where date_part('year', o.order_date) = 2026 group by d.city, d.dealer_name) select sehir_adi, bayi_adi, toplam_net_satis from city_dealer_sales where rnk = 1 order by toplam_net_satis desc",
+          "rowCount": 8,
+          "repairs": 0,
+          "rows": [
+            {
+              "sehir_adi": "Konya",
+              "bayi_adi": "Polat Oto Sanayi",
+              "toplam_net_satis": 1615559.25
+            },
+            {
+              "sehir_adi": "Antalya",
+              "bayi_adi": "Öztürk Oto Yedek Parça",
+              "toplam_net_satis": 1535110
+            },
+            {
+              "sehir_adi": "Ankara",
+              "bayi_adi": "Sarı Otomotiv",
+              "toplam_net_satis": 1476075
+            },
+            {
+              "sehir_adi": "İstanbul",
+              "bayi_adi": "Güler Oto Market",
+              "toplam_net_satis": 1465731.25
+            },
+            {
+              "sehir_adi": "Adana",
+              "bayi_adi": "Tunç Yedek Parça Ltd. Şti.",
+              "toplam_net_satis": 1452877.8
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1714,
+      "totalMs": 1743,
+      "tokens": 2836,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np16",
+      "project": "Neko Parts",
+      "difficulty": "hard",
+      "question": "2026'da her ayın net satışı bir önceki aya göre yüzde kaç değişti? Ocak için Aralık 2025 ile karşılaştır.",
+      "expectedSql": "with m as (select date_trunc('month', order_date)::date as month, sum(net_amount) as net from order_lines where order_date >= date '2025-12-01' and order_date < date '2027-01-01' group by 1) select month, round((100 * (net - lag(net) over (order by month)) / lag(net) over (order by month))::numeric, 1) as change_pct from m order by month offset 1",
+      "expectedRows": [
+        {
+          "month": "2026-01-01",
+          "change_pct": 0.8
+        },
+        {
+          "month": "2026-02-01",
+          "change_pct": -5.1
+        },
+        {
+          "month": "2026-03-01",
+          "change_pct": -25.4
+        },
+        {
+          "month": "2026-04-01",
+          "change_pct": 16.6
+        },
+        {
+          "month": "2026-05-01",
+          "change_pct": -1.3
+        }
+      ],
+      "expectedRowCount": 11,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "monthly_sales_growth_chart",
+      "blocks": [
+        {
+          "id": "monthly_sales_growth_chart",
+          "type": "chart",
+          "sql": "with monthly as (select date_trunc('month', order_date)::date as ay, round(sum(net_amount)::numeric, 2) as net_satis from order_lines where order_date >= '2025-12-01' and order_date < '2027-01-01' group by 1), with_lag as (select ay, net_satis, lag(net_satis) over (order by ay) as onceki_net_satis from monthly) select to_char(ay, 'YYYY-MM') as x, net_satis, coalesce(round(((net_satis - onceki_net_satis) / nullif(onceki_net_satis, 0) * 100)::numeric, 2), 0) as degisim_orani from with_lag where ay >= '2026-01-01' order by ay",
+          "rowCount": 11,
+          "repairs": 0,
+          "rows": [
+            {
+              "x": "2026-01",
+              "net_satis": 7398481.35,
+              "degisim_orani": 0.8
+            },
+            {
+              "x": "2026-02",
+              "net_satis": 7023967.7,
+              "degisim_orani": -5.06
+            },
+            {
+              "x": "2026-03",
+              "net_satis": 5241631.55,
+              "degisim_orani": -25.38
+            },
+            {
+              "x": "2026-04",
+              "net_satis": 6109279.35,
+              "degisim_orani": 16.55
+            },
+            {
+              "x": "2026-05",
+              "net_satis": 6028464.85,
+              "degisim_orani": -1.32
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "monthly_sales_growth_table",
+          "type": "table",
+          "sql": "with monthly as (select date_trunc('month', order_date)::date as ay, round(sum(net_amount)::numeric, 2) as net_satis from order_lines where order_date >= '2025-12-01' and order_date < '2027-01-01' group by 1), with_lag as (select ay, net_satis, lag(net_satis) over (order by ay) as onceki_net_satis from monthly) select to_char(ay, 'YYYY-MM') as donem, net_satis, coalesce(onceki_net_satis, 0) as onceki_ay_net_satis, coalesce(round(((net_satis - onceki_net_satis) / nullif(onceki_net_satis, 0) * 100)::numeric, 2), 0) as aylik_degisim_yuzde from with_lag where ay >= '2026-01-01' order by ay",
+          "rowCount": 11,
+          "repairs": 0,
+          "rows": [
+            {
+              "donem": "2026-01",
+              "net_satis": 7398481.35,
+              "onceki_ay_net_satis": 7339781.35,
+              "aylik_degisim_yuzde": 0.8
+            },
+            {
+              "donem": "2026-02",
+              "net_satis": 7023967.7,
+              "onceki_ay_net_satis": 7398481.35,
+              "aylik_degisim_yuzde": -5.06
+            },
+            {
+              "donem": "2026-03",
+              "net_satis": 5241631.55,
+              "onceki_ay_net_satis": 7023967.7,
+              "aylik_degisim_yuzde": -25.38
+            },
+            {
+              "donem": "2026-04",
+              "net_satis": 6109279.35,
+              "onceki_ay_net_satis": 5241631.55,
+              "aylik_degisim_yuzde": 16.55
+            },
+            {
+              "donem": "2026-05",
+              "net_satis": 6028464.85,
+              "onceki_ay_net_satis": 6109279.35,
+              "aylik_degisim_yuzde": -1.32
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 2473,
+      "totalMs": 2498,
+      "tokens": 3265,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np17",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "Ankara'da 2026'da fren balatası net satışlarının markalara göre dağılımı nedir?",
+      "expectedSql": "select p.brand, round(sum(o.net_amount)::numeric, 2) as net from order_lines o join products p on p.product_id = o.product_id join dealers d on d.dealer_id = o.dealer_id where d.city = 'Ankara' and p.category = 'Fren Balatası' and o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by p.brand",
+      "expectedRows": [
+        {
+          "brand": "Bosch",
+          "net": 221664.85
+        },
+        {
+          "brand": "TRW",
+          "net": 405094.85
+        },
+        {
+          "brand": "Brembo",
+          "net": 457208.8
+        }
+      ],
+      "expectedRowCount": 3,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "ankara_fren_balatasi_marka_satis",
+      "blocks": [
+        {
+          "id": "ankara_fren_balatasi_marka_satis",
+          "type": "chart",
+          "sql": "SELECT p.brand AS marka, round(sum(o.net_amount)::numeric, 2) AS toplam_net_satis FROM order_lines o JOIN dealers d ON o.dealer_id = d.dealer_id JOIN products p ON o.product_id = p.product_id WHERE d.city = 'Ankara' AND p.category = 'Fren Balatası' AND o.order_date >= '2026-01-01' AND o.order_date <= '2026-11-30' GROUP BY p.brand ORDER BY toplam_net_satis DESC",
+          "rowCount": 3,
+          "repairs": 0,
+          "rows": [
+            {
+              "marka": "Brembo",
+              "toplam_net_satis": 457208.8
+            },
+            {
+              "marka": "TRW",
+              "toplam_net_satis": 405094.85
+            },
+            {
+              "marka": "Bosch",
+              "toplam_net_satis": 221664.85
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "ankara_fren_balatasi_detay_tablo",
+          "type": "table",
+          "sql": "SELECT p.brand AS marka, count(o.order_line_id) AS toplam_satis_adeti, round(sum(o.net_amount)::numeric, 2) AS toplam_net_satis FROM order_lines o JOIN dealers d ON o.dealer_id = d.dealer_id JOIN products p ON o.product_id = p.product_id WHERE d.city = 'Ankara' AND p.category = 'Fren Balatası' AND o.order_date >= '2026-01-01' AND o.order_date <= '2026-11-30' GROUP BY p.brand ORDER BY toplam_net_satis DESC",
+          "rowCount": 3,
+          "repairs": 0,
+          "rows": [
+            {
+              "marka": "Brembo",
+              "toplam_satis_adeti": 181,
+              "toplam_net_satis": 457208.8
+            },
+            {
+              "marka": "TRW",
+              "toplam_satis_adeti": 164,
+              "toplam_net_satis": 405094.85
+            },
+            {
+              "marka": "Bosch",
+              "toplam_satis_adeti": 91,
+              "toplam_net_satis": 221664.85
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 2149,
+      "totalMs": 2165,
+      "tokens": 3133,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np18",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "2026'da sipariş başına ortalama net satış tutarı ne kadar?",
+      "expectedSql": "select round((sum(net_amount) / count(distinct order_id))::numeric, 2) as avg_order from order_lines where order_date >= date '2026-01-01' and order_date < date '2027-01-01'",
+      "expectedRows": [
+        {
+          "avg_order": 8825.04
+        }
+      ],
+      "expectedRowCount": 1,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "ortalama_siparis_tutari_2026",
+      "blocks": [
+        {
+          "id": "ortalama_siparis_tutari_2026",
+          "type": "kpi",
+          "sql": "select round(sum(net_amount)::numeric / nullif(count(distinct order_id), 0), 2) as ortalama_tutar from order_lines where date_trunc('year', order_date)::date = '2026-01-01'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "ortalama_tutar": 8825.04
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "aylik_siparis_tutari_trend",
+          "type": "chart",
+          "sql": "select date_trunc('month', order_date)::date as ay, round(sum(net_amount)::numeric / nullif(count(distinct order_id), 0), 2) as ortalama_tutar from order_lines where date_trunc('year', order_date)::date = '2026-01-01' group by 1 order by 1",
+          "rowCount": 11,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2026-01-01",
+              "ortalama_tutar": 9133.93
+            },
+            {
+              "ay": "2026-02-01",
+              "ortalama_tutar": 9242.06
+            },
+            {
+              "ay": "2026-03-01",
+              "ortalama_tutar": 7731.02
+            },
+            {
+              "ay": "2026-04-01",
+              "ortalama_tutar": 8702.68
+            },
+            {
+              "ay": "2026-05-01",
+              "ortalama_tutar": 8699.08
+            }
+          ],
+          "reason": "row count 11, expected 1"
+        }
+      ],
+      "planMs": 1799,
+      "totalMs": 1840,
+      "tokens": 2914,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np19",
+      "project": "Neko Parts",
+      "difficulty": "hard",
+      "question": "İzmir bayilerinin Haziran-Ağustos 2026 ve Eylül-Kasım 2026 net satışları ile yüzde değişimi nedir?",
+      "expectedSql": "select d.dealer_name, round(sum(o.net_amount) filter (where o.order_date >= date '2026-06-01' and o.order_date < date '2026-09-01')::numeric, 2) as summer, round(sum(o.net_amount) filter (where o.order_date >= date '2026-09-01' and o.order_date < date '2026-12-01')::numeric, 2) as autumn, round((100 * (sum(o.net_amount) filter (where o.order_date >= date '2026-09-01' and o.order_date < date '2026-12-01') / sum(o.net_amount) filter (where o.order_date >= date '2026-06-01' and o.order_date < date '2026-09-01') - 1))::numeric, 1) as change_pct from order_lines o join dealers d on d.dealer_id = o.dealer_id where d.city = 'İzmir' group by d.dealer_name",
+      "expectedRows": [
+        {
+          "dealer_name": "Öztürk Oto Sanayi",
+          "summer": 357659.2,
+          "autumn": 233956,
+          "change_pct": -34.6
+        },
+        {
+          "dealer_name": "Yıldırım Oto Sanayi",
+          "summer": 374242.5,
+          "autumn": 429709.5,
+          "change_pct": 14.8
+        },
+        {
+          "dealer_name": "Özkan Yedek Parça Ltd. Şti.",
+          "summer": 336246.2,
+          "autumn": 349397.6,
+          "change_pct": 3.9
+        },
+        {
+          "dealer_name": "Turan Yedek Parça Ltd. Şti.",
+          "summer": 360555,
+          "autumn": 243430,
+          "change_pct": -32.5
+        },
+        {
+          "dealer_name": "Yıldırım Oto Market",
+          "summer": 293835,
+          "autumn": 363835,
+          "change_pct": 23.8
+        }
+      ],
+      "expectedRowCount": 9,
+      "pass": false,
+      "reason": "izmir_sales_periods: row count 2, expected 9; izmir_sales_change_pct: row count 1, expected 9",
+      "blocks": [
+        {
+          "id": "izmir_sales_periods",
+          "type": "chart",
+          "sql": "select case when order_date >= '2026-06-01' and order_date <= '2026-08-31' then 'Haziran-Ağustos 2026' when order_date >= '2026-09-01' and order_date <= '2026-11-30' then 'Eylül-Kasım 2026' end as donem, round(sum(o.net_amount)::numeric, 2) as net_satis from order_lines o join dealers d on o.dealer_id = d.dealer_id where d.city = 'İzmir' and o.order_date >= '2026-06-01' and o.order_date <= '2026-11-30' group by 1 order by min(o.order_date)",
+          "rowCount": 2,
+          "repairs": 0,
+          "rows": [
+            {
+              "donem": "Haziran-Ağustos 2026",
+              "net_satis": 2923580.15
+            },
+            {
+              "donem": "Eylül-Kasım 2026",
+              "net_satis": 2804117.35
+            }
+          ],
+          "reason": "row count 2, expected 9"
+        },
+        {
+          "id": "izmir_sales_change_pct",
+          "type": "kpi",
+          "sql": "with p1 as (select sum(o.net_amount) as val from order_lines o join dealers d on o.dealer_id = d.dealer_id where d.city = 'İzmir' and o.order_date >= '2026-06-01' and o.order_date <= '2026-08-31'), p2 as (select sum(o.net_amount) as val from order_lines o join dealers d on o.dealer_id = d.dealer_id where d.city = 'İzmir' and o.order_date >= '2026-09-01' and o.order_date <= '2026-11-30') select round(((p2.val - p1.val) / nullif(p1.val, 0) * 100)::numeric, 2) as yuzde_degisim, round(p1.val::numeric, 2) as onceki_donem from p1, p2",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "yuzde_degisim": -4.09,
+              "onceki_donem": 2923580.15
+            }
+          ],
+          "reason": "row count 1, expected 9"
+        }
+      ],
+      "planMs": 2504,
+      "totalMs": 2518,
+      "tokens": 3307,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "np20",
+      "project": "Neko Parts",
+      "difficulty": "medium",
+      "question": "2026'da en çok iade tutarı olan ürün grubu hangisi? Ürün gruplarına göre iade tutarlarını göster.",
+      "expectedSql": "select p.category, round(sum(r.refund_amount)::numeric, 2) as refund from returns r join products p on p.product_id = r.product_id where r.return_date >= date '2026-01-01' and r.return_date < date '2027-01-01' group by p.category",
+      "expectedRows": [
+        {
+          "category": "Motor Yağı",
+          "refund": 149963.05
+        },
+        {
+          "category": "Debriyaj Seti",
+          "refund": 117203.7
+        },
+        {
+          "category": "Triger Seti",
+          "refund": 119762.15
+        },
+        {
+          "category": "Silecek",
+          "refund": 55463.4
+        },
+        {
+          "category": "Yağ Filtresi",
+          "refund": 87261.1
+        }
+      ],
+      "expectedRowCount": 15,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "returns_by_category_chart",
+      "blocks": [
+        {
+          "id": "top_return_category_kpi",
+          "type": "kpi",
+          "sql": "SELECT p.category AS category_name, round(sum(r.refund_amount)::numeric, 2) AS top_refund FROM returns r JOIN products p ON r.product_id = p.product_id WHERE date_part('year', r.return_date) = 2026 GROUP BY p.category ORDER BY top_refund DESC LIMIT 1",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "category_name": "Akü",
+              "top_refund": 195696.6
+            }
+          ],
+          "reason": "row count 1, expected 15"
+        },
+        {
+          "id": "returns_by_category_chart",
+          "type": "chart",
+          "sql": "SELECT p.category AS product_category, round(sum(r.refund_amount)::numeric, 2) AS toplam_iade_tutari FROM returns r JOIN products p ON r.product_id = p.product_id WHERE date_part('year', r.return_date) = 2026 GROUP BY p.category ORDER BY toplam_iade_tutari DESC",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "product_category": "Akü",
+              "toplam_iade_tutari": 195696.6
+            },
+            {
+              "product_category": "Fren Balatası",
+              "toplam_iade_tutari": 185383.3
+            },
+            {
+              "product_category": "Motor Yağı",
+              "toplam_iade_tutari": 149963.05
+            },
+            {
+              "product_category": "Triger Seti",
+              "toplam_iade_tutari": 119762.15
+            },
+            {
+              "product_category": "Debriyaj Seti",
+              "toplam_iade_tutari": 117203.7
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "returns_by_category_table",
+          "type": "table",
+          "sql": "SELECT p.category AS product_category, sum(r.quantity) AS toplam_iade_adedi, round(sum(r.refund_amount)::numeric, 2) AS toplam_iade_tutari FROM returns r JOIN products p ON r.product_id = p.product_id WHERE date_part('year', r.return_date) = 2026 GROUP BY p.category ORDER BY toplam_iade_tutari DESC",
+          "rowCount": 15,
+          "repairs": 0,
+          "rows": [
+            {
+              "product_category": "Akü",
+              "toplam_iade_adedi": 46,
+              "toplam_iade_tutari": 195696.6
+            },
+            {
+              "product_category": "Fren Balatası",
+              "toplam_iade_adedi": 123,
+              "toplam_iade_tutari": 185383.3
+            },
+            {
+              "product_category": "Motor Yağı",
+              "toplam_iade_adedi": 93,
+              "toplam_iade_tutari": 149963.05
+            },
+            {
+              "product_category": "Triger Seti",
+              "toplam_iade_adedi": 18,
+              "toplam_iade_tutari": 119762.15
+            },
+            {
+              "product_category": "Debriyaj Seti",
+              "toplam_iade_adedi": 16,
+              "toplam_iade_tutari": 117203.7
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1962,
+      "totalMs": 1970,
+      "tokens": 3117,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff01",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "Zincirlere göre kaç mağazamız var?",
+      "expectedSql": "select chain, count(*) as stores from stores group by chain",
+      "expectedRows": [
+        {
+          "chain": "Yeşil Sepet",
+          "stores": 19
+        },
+        {
+          "chain": "Bereket Market",
+          "stores": 18
+        },
+        {
+          "chain": "Anadolu Market",
+          "stores": 19
+        },
+        {
+          "chain": "Ege Taze",
+          "stores": 7
+        },
+        {
+          "chain": "Kent Gross",
+          "stores": 17
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "zincirlere_gore_magaza_sayisi",
+      "blocks": [
+        {
+          "id": "toplam_magaza_kpi",
+          "type": "kpi",
+          "sql": "SELECT count(store_id) as toplam_magaza FROM stores",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_magaza": 80
+            }
+          ],
+          "reason": "row count 1, expected 5"
+        },
+        {
+          "id": "zincirlere_gore_magaza_sayisi",
+          "type": "chart",
+          "sql": "SELECT chain as zincir, count(store_id) as magaza_sayisi FROM stores GROUP BY chain ORDER BY magaza_sayisi DESC",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "zincir": "Yeşil Sepet",
+              "magaza_sayisi": 19
+            },
+            {
+              "zincir": "Anadolu Market",
+              "magaza_sayisi": 19
+            },
+            {
+              "zincir": "Bereket Market",
+              "magaza_sayisi": 18
+            },
+            {
+              "zincir": "Kent Gross",
+              "magaza_sayisi": 17
+            },
+            {
+              "zincir": "Ege Taze",
+              "magaza_sayisi": 7
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1427,
+      "totalMs": 1435,
+      "tokens": 2171,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff02",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "2026 yılında toplam net satış ne kadar?",
+      "expectedSql": "select round(sum(net_amount)::numeric, 2) as total from sales where sale_date >= date '2026-01-01' and sale_date < date '2027-01-01'",
+      "expectedRows": [
+        {
+          "total": 42937659.48
+        }
+      ],
+      "expectedRowCount": 1,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "toplam_net_satis_2026",
+      "blocks": [
+        {
+          "id": "toplam_net_satis_2026",
+          "type": "kpi",
+          "sql": "SELECT round(sum(net_amount)::numeric, 2) AS toplam_net_satis FROM sales WHERE sale_date >= '2026-01-01' AND sale_date <= '2026-12-31'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_net_satis": 42937659.48
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "aylik_net_satis_2026",
+          "type": "chart",
+          "sql": "SELECT date_trunc('month', sale_date)::date AS ay, round(sum(net_amount)::numeric, 2) AS aylik_satis FROM sales WHERE sale_date >= '2026-01-01' AND sale_date <= '2026-12-31' GROUP BY 1 ORDER BY 1",
+          "rowCount": 11,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2026-01-01",
+              "aylik_satis": 3740520.78
+            },
+            {
+              "ay": "2026-02-01",
+              "aylik_satis": 3505315.41
+            },
+            {
+              "ay": "2026-03-01",
+              "aylik_satis": 3980267.09
+            },
+            {
+              "ay": "2026-04-01",
+              "aylik_satis": 3634504.16
+            },
+            {
+              "ay": "2026-05-01",
+              "aylik_satis": 4077489.85
+            }
+          ],
+          "reason": "row count 11, expected 1"
+        }
+      ],
+      "planMs": 3460,
+      "totalMs": 3481,
+      "tokens": 2303,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff03",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "Kategorilere göre toplam net satış nedir?",
+      "expectedSql": "select p.category, round(sum(s.net_amount)::numeric, 2) as net from sales s join products p on p.product_id = s.product_id group by p.category",
+      "expectedRows": [
+        {
+          "category": "Süt Ürünleri",
+          "net": 7508813.36
+        },
+        {
+          "category": "Dondurulmuş",
+          "net": 2493847.58
+        },
+        {
+          "category": "Meyve",
+          "net": 5290482.16
+        },
+        {
+          "category": "İçecek",
+          "net": 6015395.93
+        },
+        {
+          "category": "Et Ürünleri",
+          "net": 3341448.97
+        }
+      ],
+      "expectedRowCount": 10,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "kategorilere_gore_satis_chart",
+      "blocks": [
+        {
+          "id": "kategori_bazli_satis_kpi",
+          "type": "kpi",
+          "sql": "select round(sum(net_amount)::numeric, 2) as toplam_net_satis from sales",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_net_satis": 46713690.27
+            }
+          ],
+          "reason": "row count 1, expected 10"
+        },
+        {
+          "id": "kategorilere_gore_satis_chart",
+          "type": "chart",
+          "sql": "select t1.category as kategori, round(sum(t2.net_amount)::numeric, 2) as toplam_net_satis from products as t1 join sales as t2 on t1.product_id = t2.product_id group by t1.category order by toplam_net_satis desc",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "kategori": "Süt Ürünleri",
+              "toplam_net_satis": 7508813.36
+            },
+            {
+              "kategori": "İçecek",
+              "toplam_net_satis": 6015395.93
+            },
+            {
+              "kategori": "Sebze",
+              "toplam_net_satis": 5590636.31
+            },
+            {
+              "kategori": "Meyve",
+              "toplam_net_satis": 5290482.16
+            },
+            {
+              "kategori": "Kuru Gıda",
+              "toplam_net_satis": 4706188.46
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1357,
+      "totalMs": 1377,
+      "tokens": 2250,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff04",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "Net satış tutarına göre en çok satan 10 ürün hangileri?",
+      "expectedSql": "select p.product_name, round(sum(s.net_amount)::numeric, 2) as net from sales s join products p on p.product_id = s.product_id group by p.product_name order by net desc limit 10",
+      "expectedRows": [
+        {
+          "product_name": "Köy Sofrası Örgü Peyniri 250 g",
+          "net": 249049.35
+        },
+        {
+          "product_name": "Köy Sofrası Hellim 2 L",
+          "net": 244911.04
+        },
+        {
+          "product_name": "Serin Su Soğuk Çay 500 g",
+          "net": 243352.32
+        },
+        {
+          "product_name": "Doğa Tavuk Bütün Piliç 2 kg",
+          "net": 241405.6
+        },
+        {
+          "product_name": "Anadolu Fırın Kurabiye 5 kg",
+          "net": 240662.88
+        }
+      ],
+      "expectedRowCount": 10,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "top_products_table",
+      "blocks": [
+        {
+          "id": "top_products_table",
+          "type": "table",
+          "sql": "SELECT p.product_name, p.category, round(sum(s.net_amount)::numeric, 2) AS toplam_net_satis, sum(s.quantity) AS toplam_satis_adedi FROM sales s JOIN products p ON s.product_id = p.product_id GROUP BY p.product_name, p.category ORDER BY toplam_net_satis DESC LIMIT 10",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "product_name": "Köy Sofrası Örgü Peyniri 250 g",
+              "category": "Peynir",
+              "toplam_net_satis": 249049.35,
+              "toplam_satis_adedi": 495
+            },
+            {
+              "product_name": "Köy Sofrası Hellim 2 L",
+              "category": "Peynir",
+              "toplam_net_satis": 244911.04,
+              "toplam_satis_adedi": 1312
+            },
+            {
+              "product_name": "Serin Su Soğuk Çay 500 g",
+              "category": "İçecek",
+              "toplam_net_satis": 243352.32,
+              "toplam_satis_adedi": 3992
+            },
+            {
+              "product_name": "Doğa Tavuk Bütün Piliç 2 kg",
+              "category": "Tavuk",
+              "toplam_net_satis": 241405.6,
+              "toplam_satis_adedi": 809
+            },
+            {
+              "product_name": "Anadolu Fırın Kurabiye 5 kg",
+              "category": "Unlu Mamul",
+              "toplam_net_satis": 240662.88,
+              "toplam_satis_adedi": 1921
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1307,
+      "totalMs": 1329,
+      "tokens": 2143,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff05",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Bölgelere göre mağaza sayısı ve toplam net satış nedir?",
+      "expectedSql": "select st.region, count(distinct st.store_id) as stores, round(sum(s.net_amount)::numeric, 2) as net from stores st left join sales s on s.store_id = st.store_id group by st.region",
+      "expectedRows": [
+        {
+          "region": "Akdeniz",
+          "stores": 12,
+          "net": 7132126.46
+        },
+        {
+          "region": "Ege",
+          "stores": 18,
+          "net": 11252420.71
+        },
+        {
+          "region": "İç Anadolu",
+          "stores": 16,
+          "net": 9140185.99
+        },
+        {
+          "region": "Karadeniz",
+          "stores": 12,
+          "net": 6669797.9
+        },
+        {
+          "region": "Marmara",
+          "stores": 22,
+          "net": 12519159.21
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "bolge_bazli_ozet",
+      "blocks": [
+        {
+          "id": "bolge_bazli_ozet",
+          "type": "table",
+          "sql": "SELECT s.region AS bolge, count(DISTINCT s.store_id) AS magaza_sayisi, round(sum(sa.net_amount)::numeric, 2) AS toplam_net_satis FROM stores s LEFT JOIN sales sa ON s.store_id = sa.store_id GROUP BY s.region ORDER BY toplam_net_satis DESC",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "bolge": "Marmara",
+              "magaza_sayisi": 22,
+              "toplam_net_satis": 12519159.21
+            },
+            {
+              "bolge": "Ege",
+              "magaza_sayisi": 18,
+              "toplam_net_satis": 11252420.71
+            },
+            {
+              "bolge": "İç Anadolu",
+              "magaza_sayisi": 16,
+              "toplam_net_satis": 9140185.99
+            },
+            {
+              "bolge": "Akdeniz",
+              "magaza_sayisi": 12,
+              "toplam_net_satis": 7132126.46
+            },
+            {
+              "bolge": "Karadeniz",
+              "magaza_sayisi": 12,
+              "toplam_net_satis": 6669797.9
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "bolge_net_satis_grafik",
+          "type": "chart",
+          "sql": "SELECT s.region AS bolge, round(sum(sa.net_amount)::numeric, 2) AS toplam_net_satis FROM stores s LEFT JOIN sales sa ON s.store_id = sa.store_id GROUP BY s.region ORDER BY toplam_net_satis DESC",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "bolge": "Marmara",
+              "toplam_net_satis": 12519159.21
+            },
+            {
+              "bolge": "Ege",
+              "toplam_net_satis": 11252420.71
+            },
+            {
+              "bolge": "İç Anadolu",
+              "toplam_net_satis": 9140185.99
+            },
+            {
+              "bolge": "Akdeniz",
+              "toplam_net_satis": 7132126.46
+            },
+            {
+              "bolge": "Karadeniz",
+              "toplam_net_satis": 6669797.9
+            }
+          ],
+          "reason": "no generated column matches: stores"
+        }
+      ],
+      "planMs": 1919,
+      "totalMs": 1952,
+      "tokens": 2345,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff06",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "Aylık net satış trendi nasıl?",
+      "expectedSql": "select date_trunc('month', sale_date)::date as month, round(sum(net_amount)::numeric, 2) as net from sales group by 1 order by 1",
+      "expectedRows": [
+        {
+          "month": "2025-12-01",
+          "net": 3776030.79
+        },
+        {
+          "month": "2026-01-01",
+          "net": 3740520.78
+        },
+        {
+          "month": "2026-02-01",
+          "net": 3505315.41
+        },
+        {
+          "month": "2026-03-01",
+          "net": 3980267.09
+        },
+        {
+          "month": "2026-04-01",
+          "net": 3634504.16
+        }
+      ],
+      "expectedRowCount": 12,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "aylik_satis_trend_grafik",
+      "blocks": [
+        {
+          "id": "aylik_satis_trend_grafik",
+          "type": "chart",
+          "sql": "select date_trunc('month', sale_date)::date as ay, round(sum(net_amount)::numeric, 2) as toplam_net_satis from sales group by 1 order by 1 asc",
+          "rowCount": 12,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2025-12-01",
+              "toplam_net_satis": 3776030.79
+            },
+            {
+              "ay": "2026-01-01",
+              "toplam_net_satis": 3740520.78
+            },
+            {
+              "ay": "2026-02-01",
+              "toplam_net_satis": 3505315.41
+            },
+            {
+              "ay": "2026-03-01",
+              "toplam_net_satis": 3980267.09
+            },
+            {
+              "ay": "2026-04-01",
+              "toplam_net_satis": 3634504.16
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "aylik_satis_tablo",
+          "type": "table",
+          "sql": "select date_trunc('month', sale_date)::date as ay, count(sale_id) as islem_sayisi, sum(quantity) as toplam_satis_adedi, round(sum(net_amount)::numeric, 2) as toplam_net_satis from sales group by 1 order by 1 desc",
+          "rowCount": 12,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2026-11-01",
+              "islem_sayisi": 2679,
+              "toplam_satis_adedi": 44959,
+              "toplam_net_satis": 3999047.55
+            },
+            {
+              "ay": "2026-10-01",
+              "islem_sayisi": 2785,
+              "toplam_satis_adedi": 45185,
+              "toplam_net_satis": 4148621.71
+            },
+            {
+              "ay": "2026-09-01",
+              "islem_sayisi": 2682,
+              "toplam_satis_adedi": 45483,
+              "toplam_net_satis": 4035723.59
+            },
+            {
+              "ay": "2026-08-01",
+              "islem_sayisi": 2727,
+              "toplam_satis_adedi": 47620,
+              "toplam_net_satis": 4092822.87
+            },
+            {
+              "ay": "2026-07-01",
+              "islem_sayisi": 2639,
+              "toplam_satis_adedi": 46464,
+              "toplam_net_satis": 3912880.89
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 57134,
+      "totalMs": 57168,
+      "tokens": 2282,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff07",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "Fire nedenlerine göre toplam fire maliyeti nedir?",
+      "expectedSql": "select reason, round(sum(cost_amount)::numeric, 2) as cost from waste group by reason",
+      "expectedRows": [
+        {
+          "reason": "Son kullanma tarihi geçti",
+          "cost": 998138.51
+        },
+        {
+          "reason": "Hasarlı ambalaj",
+          "cost": 1015628.43
+        },
+        {
+          "reason": "Soğuk zincir kırılması",
+          "cost": 1038106.19
+        },
+        {
+          "reason": "Bozulma",
+          "cost": 1052325.39
+        }
+      ],
+      "expectedRowCount": 4,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "fire_maliyeti_tablosu",
+      "blocks": [
+        {
+          "id": "fire_maliyeti_tablosu",
+          "type": "table",
+          "sql": "SELECT reason AS fire_nedeni, sum(quantity) AS toplam_fire_adedi, round(sum(cost_amount)::numeric, 2) AS toplam_fire_maliyeti FROM waste GROUP BY reason ORDER BY toplam_fire_maliyeti DESC",
+          "rowCount": 4,
+          "repairs": 0,
+          "rows": [
+            {
+              "fire_nedeni": "Bozulma",
+              "toplam_fire_adedi": 8129,
+              "toplam_fire_maliyeti": 1052325.39
+            },
+            {
+              "fire_nedeni": "Soğuk zincir kırılması",
+              "toplam_fire_adedi": 8822,
+              "toplam_fire_maliyeti": 1038106.19
+            },
+            {
+              "fire_nedeni": "Hasarlı ambalaj",
+              "toplam_fire_adedi": 7920,
+              "toplam_fire_maliyeti": 1015628.43
+            },
+            {
+              "fire_nedeni": "Son kullanma tarihi geçti",
+              "toplam_fire_adedi": 8332,
+              "toplam_fire_maliyeti": 998138.51
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "fire_maliyeti_grafik",
+          "type": "chart",
+          "sql": "SELECT reason AS fire_nedeni, round(sum(cost_amount)::numeric, 2) AS toplam_fire_maliyeti FROM waste GROUP BY reason ORDER BY toplam_fire_maliyeti DESC",
+          "rowCount": 4,
+          "repairs": 0,
+          "rows": [
+            {
+              "fire_nedeni": "Bozulma",
+              "toplam_fire_maliyeti": 1052325.39
+            },
+            {
+              "fire_nedeni": "Soğuk zincir kırılması",
+              "toplam_fire_maliyeti": 1038106.19
+            },
+            {
+              "fire_nedeni": "Hasarlı ambalaj",
+              "toplam_fire_maliyeti": 1015628.43
+            },
+            {
+              "fire_nedeni": "Son kullanma tarihi geçti",
+              "toplam_fire_maliyeti": 998138.51
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 24841,
+      "totalMs": 24860,
+      "tokens": 2256,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff08",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Süt ürünlerinde fire maliyeti aylara göre nasıl değişiyor?",
+      "expectedSql": "select date_trunc('month', w.waste_date)::date as month, round(sum(w.cost_amount)::numeric, 2) as cost from waste w join products p on p.product_id = w.product_id where p.category = 'Süt Ürünleri' group by 1 order by 1",
+      "expectedRows": [
+        {
+          "month": "2025-12-01",
+          "cost": 42325.65
+        },
+        {
+          "month": "2026-01-01",
+          "cost": 43110.97
+        },
+        {
+          "month": "2026-02-01",
+          "cost": 41629.74
+        },
+        {
+          "month": "2026-03-01",
+          "cost": 36357.79
+        },
+        {
+          "month": "2026-04-01",
+          "cost": 39255.83
+        }
+      ],
+      "expectedRowCount": 13,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "aylik_sut_urunleri_fire_maliyeti_grafik",
+      "blocks": [
+        {
+          "id": "toplam_sut_urunleri_fire_maliyeti",
+          "type": "kpi",
+          "sql": "select round(sum(w.cost_amount)::numeric, 2) as toplam_maliyet from waste w join products p on w.product_id = p.product_id where p.category = 'Süt Ürünleri'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_maliyet": 711383.01
+            }
+          ],
+          "reason": "row count 1, expected 13"
+        },
+        {
+          "id": "aylik_sut_urunleri_fire_maliyeti_grafik",
+          "type": "chart",
+          "sql": "select date_trunc('month', w.waste_date)::date as ay, round(sum(w.cost_amount)::numeric, 2) as fire_maliyeti from waste w join products p on w.product_id = p.product_id where p.category = 'Süt Ürünleri' group by 1 order by 1",
+          "rowCount": 13,
+          "repairs": 0,
+          "rows": [
+            {
+              "ay": "2025-12-01",
+              "fire_maliyeti": 42325.65
+            },
+            {
+              "ay": "2026-01-01",
+              "fire_maliyeti": 43110.97
+            },
+            {
+              "ay": "2026-02-01",
+              "fire_maliyeti": 41629.74
+            },
+            {
+              "ay": "2026-03-01",
+              "fire_maliyeti": 36357.79
+            },
+            {
+              "ay": "2026-04-01",
+              "fire_maliyeti": 39255.83
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 31938,
+      "totalMs": 31948,
+      "tokens": 2309,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff09",
+      "project": "Fresh Foods",
+      "difficulty": "hard",
+      "question": "Kategorilere göre fire maliyetinin net satışa oranı yüzde kaç?",
+      "expectedSql": "with s as (select p.category, sum(s.net_amount) as net from sales s join products p on p.product_id = s.product_id group by p.category), w as (select p.category, sum(w.cost_amount) as cost from waste w join products p on p.product_id = w.product_id group by p.category) select s.category, round((100 * coalesce(w.cost, 0) / s.net)::numeric, 2) as waste_pct from s left join w on w.category = s.category",
+      "expectedRows": [
+        {
+          "category": "Süt Ürünleri",
+          "waste_pct": 9.47
+        },
+        {
+          "category": "Dondurulmuş",
+          "waste_pct": 2.86
+        },
+        {
+          "category": "Meyve",
+          "waste_pct": 6.51
+        },
+        {
+          "category": "İçecek",
+          "waste_pct": 0.35
+        },
+        {
+          "category": "Et Ürünleri",
+          "waste_pct": 36.17
+        }
+      ],
+      "expectedRowCount": 10,
+      "pass": false,
+      "reason": "kategori_fire_orani_tablosu: no generated column matches: waste_pct",
+      "blocks": [
+        {
+          "id": "kategori_fire_orani_tablosu",
+          "type": "table",
+          "sql": "SELECT p.category AS kategori, round(sum(w.cost_amount)::numeric, 2) AS toplam_fire_maliyeti, round(sum(s.net_amount)::numeric, 2) AS toplam_net_satis, round((sum(w.cost_amount) / nullif(sum(s.net_amount), 0) * 100)::numeric, 2) AS fire_orani_yuzde FROM products p LEFT JOIN waste w ON p.product_id = w.product_id LEFT JOIN sales s ON p.product_id = s.product_id GROUP BY p.category ORDER BY fire_orani_yuzde DESC",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "kategori": "Et Ürünleri",
+              "toplam_fire_maliyeti": 133794469.78,
+              "toplam_net_satis": 57712981.41,
+              "fire_orani_yuzde": 231.83
+            },
+            {
+              "kategori": "Peynir",
+              "toplam_fire_maliyeti": 114561128.94,
+              "toplam_net_satis": 103572385.14,
+              "fire_orani_yuzde": 110.61
+            },
+            {
+              "kategori": "Tavuk",
+              "toplam_fire_maliyeti": 63129471.3,
+              "toplam_net_satis": 83380726.07,
+              "fire_orani_yuzde": 75.71
+            },
+            {
+              "kategori": "Dondurulmuş",
+              "toplam_fire_maliyeti": 7725497.65,
+              "toplam_net_satis": 17818289.08,
+              "fire_orani_yuzde": 43.36
+            },
+            {
+              "kategori": "Kuru Gıda",
+              "toplam_fire_maliyeti": 2502417.72,
+              "toplam_net_satis": 7585611.04,
+              "fire_orani_yuzde": 32.99
+            }
+          ],
+          "reason": "no generated column matches: waste_pct"
+        }
+      ],
+      "planMs": 1551,
+      "totalMs": 1653,
+      "tokens": 2256,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff10",
+      "project": "Fresh Foods",
+      "difficulty": "hard",
+      "question": "Haftanın günlerine göre ortalama günlük net satış nasıl?",
+      "expectedSql": "with d as (select sale_date, sum(net_amount) as net from sales group by sale_date) select extract(isodow from sale_date)::int as weekday, round(avg(net)::numeric, 2) as avg_daily from d group by 1 order by 1",
+      "expectedRows": [
+        {
+          "weekday": 1,
+          "avg_daily": 104232.91
+        },
+        {
+          "weekday": 2,
+          "avg_daily": 101008.8
+        },
+        {
+          "weekday": 3,
+          "avg_daily": 102058.22
+        },
+        {
+          "weekday": 4,
+          "avg_daily": 111061.09
+        },
+        {
+          "weekday": 5,
+          "avg_daily": 135024.83
+        }
+      ],
+      "expectedRowCount": 7,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "haftanin_gunleri_satis_grafik",
+      "blocks": [
+        {
+          "id": "haftanin_gunleri_satis_grafik",
+          "type": "chart",
+          "sql": "with daily_totals as (select sale_date, to_char(sale_date, 'Day') as day_name, extract(isodow from sale_date) as day_of_week, sum(net_amount) as total_amount from sales group by sale_date), day_averages as (select case day_of_week when 1 then 'Pazartesi' when 2 then 'Salı' when 3 then 'Çarşamba' when 4 then 'Perşembe' when 5 then 'Cuma' when 6 then 'Cumartesi' when 7 then 'Pazar' end as gun, day_of_week, round(avg(total_amount)::numeric, 2) as ortalama_gunluk_net_satis from daily_totals group by day_of_week, day_name) select gun, ortalama_gunluk_net_satis from day_averages order by day_of_week",
+          "rowCount": 7,
+          "repairs": 0,
+          "rows": [
+            {
+              "gun": "Pazartesi",
+              "ortalama_gunluk_net_satis": 104232.91
+            },
+            {
+              "gun": "Salı",
+              "ortalama_gunluk_net_satis": 101008.8
+            },
+            {
+              "gun": "Çarşamba",
+              "ortalama_gunluk_net_satis": 102058.22
+            },
+            {
+              "gun": "Perşembe",
+              "ortalama_gunluk_net_satis": 111061.09
+            },
+            {
+              "gun": "Cuma",
+              "ortalama_gunluk_net_satis": 135024.83
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1765,
+      "totalMs": 1781,
+      "tokens": 2333,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff11",
+      "project": "Fresh Foods",
+      "difficulty": "hard",
+      "question": "Ege bölgesinde zincirlere göre Aralık 2025-Mayıs 2026 ve Haziran-Kasım 2026 net satışları nedir?",
+      "expectedSql": "select st.chain, round(sum(s.net_amount) filter (where s.sale_date < date '2026-06-01')::numeric, 2) as first_half, round(sum(s.net_amount) filter (where s.sale_date >= date '2026-06-01')::numeric, 2) as second_half from sales s join stores st on st.store_id = s.store_id where st.region = 'Ege' group by st.chain",
+      "expectedRows": [
+        {
+          "chain": "Yeşil Sepet",
+          "first_half": 775645.63,
+          "second_half": 806111.64
+        },
+        {
+          "chain": "Bereket Market",
+          "first_half": 992731.65,
+          "second_half": 1047432.73
+        },
+        {
+          "chain": "Anadolu Market",
+          "first_half": 658211.61,
+          "second_half": 669703.75
+        },
+        {
+          "chain": "Ege Taze",
+          "first_half": 2072239.52,
+          "second_half": 3118777.75
+        },
+        {
+          "chain": "Kent Gross",
+          "first_half": 553120.79,
+          "second_half": 558445.64
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": false,
+      "reason": "ege_zincir_satis_karsilastirma: row count 10, expected 5",
+      "blocks": [
+        {
+          "id": "ege_zincir_satis_karsilastirma",
+          "type": "chart",
+          "sql": "SELECT st.chain AS chain_name, CASE WHEN s.sale_date BETWEEN '2025-12-01' AND '2026-05-31' THEN 'Aralık 2025 - Mayıs 2026' ELSE 'Haziran 2026 - Kasım 2026' END AS donem, round(sum(s.net_amount)::numeric, 2) AS toplam_net_satis FROM sales s JOIN stores st ON s.store_id = st.store_id WHERE st.region = 'Ege' AND s.sale_date BETWEEN '2025-12-01' AND '2026-11-30' GROUP BY st.chain, CASE WHEN s.sale_date BETWEEN '2025-12-01' AND '2026-05-31' THEN 'Aralık 2025 - Mayıs 2026' ELSE 'Haziran 2026 - Kasım 2026' END ORDER BY st.chain, donem",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "chain_name": "Anadolu Market",
+              "donem": "Aralık 2025 - Mayıs 2026",
+              "toplam_net_satis": 658211.61
+            },
+            {
+              "chain_name": "Anadolu Market",
+              "donem": "Haziran 2026 - Kasım 2026",
+              "toplam_net_satis": 669703.75
+            },
+            {
+              "chain_name": "Bereket Market",
+              "donem": "Aralık 2025 - Mayıs 2026",
+              "toplam_net_satis": 992731.65
+            },
+            {
+              "chain_name": "Bereket Market",
+              "donem": "Haziran 2026 - Kasım 2026",
+              "toplam_net_satis": 1047432.73
+            },
+            {
+              "chain_name": "Ege Taze",
+              "donem": "Aralık 2025 - Mayıs 2026",
+              "toplam_net_satis": 2072239.52
+            }
+          ],
+          "reason": "row count 10, expected 5"
+        }
+      ],
+      "planMs": 1888,
+      "totalMs": 1902,
+      "tokens": 2428,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff12",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Mağaza büyüklüğüne göre mağaza başına ortalama net satış nedir?",
+      "expectedSql": "select st.store_size, round((sum(s.net_amount) / count(distinct st.store_id))::numeric, 2) as avg_per_store from stores st join sales s on s.store_id = st.store_id group by st.store_size",
+      "expectedRows": [
+        {
+          "store_size": "Büyük",
+          "avg_per_store": 577655.21
+        },
+        {
+          "store_size": "Küçük",
+          "avg_per_store": 598888.12
+        },
+        {
+          "store_size": "Orta",
+          "avg_per_store": 576416.62
+        }
+      ],
+      "expectedRowCount": 3,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "magaza_basina_satis_tablo",
+      "blocks": [
+        {
+          "id": "magaza_basina_satis_tablo",
+          "type": "table",
+          "sql": "select s.store_size as magaza_buyuklugu, count(distinct s.store_id) as magaza_sayisi, round(sum(sa.net_amount)::numeric, 2) as toplam_net_satis, round((sum(sa.net_amount) / count(distinct s.store_id))::numeric, 2) as magaza_basina_ortalama_net_satis from stores s left join sales sa on s.store_id = sa.store_id group by s.store_size order by magaza_basina_ortalama_net_satis desc",
+          "rowCount": 3,
+          "repairs": 0,
+          "rows": [
+            {
+              "magaza_buyuklugu": "Küçük",
+              "magaza_sayisi": 26,
+              "toplam_net_satis": 15571091.17,
+              "magaza_basina_ortalama_net_satis": 598888.12
+            },
+            {
+              "magaza_buyuklugu": "Büyük",
+              "magaza_sayisi": 13,
+              "toplam_net_satis": 7509517.67,
+              "magaza_basina_ortalama_net_satis": 577655.21
+            },
+            {
+              "magaza_buyuklugu": "Orta",
+              "magaza_sayisi": 41,
+              "toplam_net_satis": 23633081.43,
+              "magaza_basina_ortalama_net_satis": 576416.62
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "magaza_basina_satis_grafik",
+          "type": "chart",
+          "sql": "select s.store_size as magaza_buyuklugu, round((sum(sa.net_amount) / count(distinct s.store_id))::numeric, 2) as magaza_basina_ortalama_net_satis from stores s left join sales sa on s.store_id = sa.store_id group by s.store_size order by magaza_basina_ortalama_net_satis desc",
+          "rowCount": 3,
+          "repairs": 0,
+          "rows": [
+            {
+              "magaza_buyuklugu": "Küçük",
+              "magaza_basina_ortalama_net_satis": 598888.12
+            },
+            {
+              "magaza_buyuklugu": "Büyük",
+              "magaza_basina_ortalama_net_satis": 577655.21
+            },
+            {
+              "magaza_buyuklugu": "Orta",
+              "magaza_basina_ortalama_net_satis": 576416.62
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1926,
+      "totalMs": 1963,
+      "tokens": 2487,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff13",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Fire maliyeti en yüksek 5 mağaza hangileri?",
+      "expectedSql": "select st.store_name, round(sum(w.cost_amount)::numeric, 2) as cost from waste w join stores st on st.store_id = w.store_id group by st.store_name order by cost desc limit 5",
+      "expectedRows": [
+        {
+          "store_name": "Kent Gross Samsun Atakum",
+          "cost": 80374.79
+        },
+        {
+          "store_name": "Yeşil Sepet Trabzon Ortahisar",
+          "cost": 74227.21
+        },
+        {
+          "store_name": "Bereket Market Ankara Keçiören",
+          "cost": 71157.41
+        },
+        {
+          "store_name": "Bereket Market Denizli Pamukkale 2",
+          "cost": 66892.73
+        },
+        {
+          "store_name": "Kent Gross Ankara Etimesgut",
+          "cost": 66765.89
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "top_waste_stores",
+      "blocks": [
+        {
+          "id": "top_waste_stores",
+          "type": "table",
+          "sql": "select t.store_name, t.city, round(sum(w.cost_amount)::numeric, 2) as toplam_fire_maliyeti, sum(w.quantity) as toplam_fire_adedi from waste w join stores t on w.store_id = t.store_id group by t.store_name, t.city order by toplam_fire_maliyeti desc limit 5",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "store_name": "Kent Gross Samsun Atakum",
+              "city": "Samsun",
+              "toplam_fire_maliyeti": 80374.79,
+              "toplam_fire_adedi": 569
+            },
+            {
+              "store_name": "Yeşil Sepet Trabzon Ortahisar",
+              "city": "Trabzon",
+              "toplam_fire_maliyeti": 74227.21,
+              "toplam_fire_adedi": 470
+            },
+            {
+              "store_name": "Bereket Market Ankara Keçiören",
+              "city": "Ankara",
+              "toplam_fire_maliyeti": 71157.41,
+              "toplam_fire_adedi": 478
+            },
+            {
+              "store_name": "Bereket Market Denizli Pamukkale 2",
+              "city": "Denizli",
+              "toplam_fire_maliyeti": 66892.73,
+              "toplam_fire_adedi": 579
+            },
+            {
+              "store_name": "Kent Gross Ankara Etimesgut",
+              "city": "Ankara",
+              "toplam_fire_maliyeti": 66765.89,
+              "toplam_fire_adedi": 410
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1212,
+      "totalMs": 1222,
+      "tokens": 2146,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff14",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Raf ömrü 7 günden kısa olan ürünlerin toplam net satışı ne kadar?",
+      "expectedSql": "select round(sum(s.net_amount)::numeric, 2) as net from sales s join products p on p.product_id = s.product_id where p.shelf_life_days < 7",
+      "expectedRows": [
+        {
+          "net": 7130749.73
+        }
+      ],
+      "expectedRowCount": 1,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "kisa_raf_omurlu_satis_kpi",
+      "blocks": [
+        {
+          "id": "kisa_raf_omurlu_satis_kpi",
+          "type": "kpi",
+          "sql": "SELECT round(sum(s.net_amount)::numeric, 2) as toplam_net_satis FROM sales s JOIN products p ON s.product_id = p.product_id WHERE p.shelf_life_days < 7",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_net_satis": 7130749.73
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "kisa_raf_omurlu_kategori_satis",
+          "type": "chart",
+          "sql": "SELECT p.category as x, round(sum(s.net_amount)::numeric, 2) as toplam_net_satis FROM sales s JOIN products p ON s.product_id = p.product_id WHERE p.shelf_life_days < 7 GROUP BY p.category ORDER BY toplam_net_satis DESC",
+          "rowCount": 6,
+          "repairs": 0,
+          "rows": [
+            {
+              "x": "Unlu Mamul",
+              "toplam_net_satis": 2284747.05
+            },
+            {
+              "x": "Sebze",
+              "toplam_net_satis": 1534944.89
+            },
+            {
+              "x": "Süt Ürünleri",
+              "toplam_net_satis": 1156075.64
+            },
+            {
+              "x": "Tavuk",
+              "toplam_net_satis": 1118734.73
+            },
+            {
+              "x": "Meyve",
+              "toplam_net_satis": 843013.46
+            }
+          ],
+          "reason": "row count 6, expected 1"
+        }
+      ],
+      "planMs": 1549,
+      "totalMs": 1561,
+      "tokens": 2315,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff15",
+      "project": "Fresh Foods",
+      "difficulty": "hard",
+      "question": "Her zincirin en çok net satış yaptığı kategori hangisi?",
+      "expectedSql": "select chain, category, net from (select st.chain, p.category, round(sum(s.net_amount)::numeric, 2) as net, row_number() over (partition by st.chain order by sum(s.net_amount) desc) as rn from sales s join stores st on st.store_id = s.store_id join products p on p.product_id = s.product_id group by st.chain, p.category) t where rn = 1",
+      "expectedRows": [
+        {
+          "chain": "Anadolu Market",
+          "category": "Süt Ürünleri",
+          "net": 1510179.57
+        },
+        {
+          "chain": "Bereket Market",
+          "category": "Süt Ürünleri",
+          "net": 1788359.5
+        },
+        {
+          "chain": "Ege Taze",
+          "category": "Süt Ürünleri",
+          "net": 808794.08
+        },
+        {
+          "chain": "Kent Gross",
+          "category": "Süt Ürünleri",
+          "net": 1594743.38
+        },
+        {
+          "chain": "Yeşil Sepet",
+          "category": "Süt Ürünleri",
+          "net": 1806736.83
+        }
+      ],
+      "expectedRowCount": 5,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "zincir_kategori_satis_tablosu",
+      "blocks": [
+        {
+          "id": "zincir_kategori_satis_tablosu",
+          "type": "table",
+          "sql": "with zincir_kategori as (select t3.chain as zincir, t2.category as kategori, round(sum(t1.net_amount)::numeric, 2) as toplam_net_satis, row_number() over (partition by t3.chain order by sum(t1.net_amount) desc) as rn from sales t1 join products t2 on t1.product_id = t2.product_id join stores t3 on t1.store_id = t3.store_id group by t3.chain, t2.category) select zincir, kategori, toplam_net_satis from zincir_kategori where rn = 1 order by toplam_net_satis desc",
+          "rowCount": 5,
+          "repairs": 0,
+          "rows": [
+            {
+              "zincir": "Yeşil Sepet",
+              "kategori": "Süt Ürünleri",
+              "toplam_net_satis": 1806736.83
+            },
+            {
+              "zincir": "Bereket Market",
+              "kategori": "Süt Ürünleri",
+              "toplam_net_satis": 1788359.5
+            },
+            {
+              "zincir": "Kent Gross",
+              "kategori": "Süt Ürünleri",
+              "toplam_net_satis": 1594743.38
+            },
+            {
+              "zincir": "Anadolu Market",
+              "kategori": "Süt Ürünleri",
+              "toplam_net_satis": 1510179.57
+            },
+            {
+              "zincir": "Ege Taze",
+              "kategori": "Süt Ürünleri",
+              "toplam_net_satis": 808794.08
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1466,
+      "totalMs": 1486,
+      "tokens": 2222,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff16",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Kasım 2026'da İstanbul'daki mağazaların net satışı zincirlere göre ne kadar?",
+      "expectedSql": "select st.chain, round(sum(s.net_amount)::numeric, 2) as net from sales s join stores st on st.store_id = s.store_id where st.city = 'İstanbul' and s.sale_date >= date '2026-11-01' and s.sale_date < date '2026-12-01' group by st.chain",
+      "expectedRows": [
+        {
+          "chain": "Yeşil Sepet",
+          "net": 115290.03
+        },
+        {
+          "chain": "Bereket Market",
+          "net": 107993.63
+        },
+        {
+          "chain": "Anadolu Market",
+          "net": 103645.66
+        },
+        {
+          "chain": "Kent Gross",
+          "net": 88262.04
+        }
+      ],
+      "expectedRowCount": 4,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "istanbul_kasim_2026_zincir_bazli_satis",
+      "blocks": [
+        {
+          "id": "istanbul_kasim_2026_toplam_net_satis",
+          "type": "kpi",
+          "sql": "SELECT round(sum(s.net_amount)::numeric, 2) AS toplam_net_satis FROM sales s JOIN stores st ON s.store_id = st.store_id WHERE st.city = 'İstanbul' AND s.sale_date >= '2026-11-01' AND s.sale_date <= '2026-11-30'",
+          "rowCount": 1,
+          "repairs": 0,
+          "rows": [
+            {
+              "toplam_net_satis": 415191.36
+            }
+          ],
+          "reason": "row count 1, expected 4"
+        },
+        {
+          "id": "istanbul_kasim_2026_zincir_bazli_satis",
+          "type": "chart",
+          "sql": "SELECT st.chain AS zincir, round(sum(s.net_amount)::numeric, 2) AS toplam_net_satis FROM sales s JOIN stores st ON s.store_id = st.store_id WHERE st.city = 'İstanbul' AND s.sale_date >= '2026-11-01' AND s.sale_date <= '2026-11-30' GROUP BY st.chain ORDER BY toplam_net_satis DESC",
+          "rowCount": 4,
+          "repairs": 0,
+          "rows": [
+            {
+              "zincir": "Yeşil Sepet",
+              "toplam_net_satis": 115290.03
+            },
+            {
+              "zincir": "Bereket Market",
+              "toplam_net_satis": 107993.63
+            },
+            {
+              "zincir": "Anadolu Market",
+              "toplam_net_satis": 103645.66
+            },
+            {
+              "zincir": "Kent Gross",
+              "toplam_net_satis": 88262.04
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1837,
+      "totalMs": 1845,
+      "tokens": 2417,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff17",
+      "project": "Fresh Foods",
+      "difficulty": "easy",
+      "question": "Markalara göre ürün sayısı ve ortalama satış fiyatı nedir?",
+      "expectedSql": "select brand, count(*) as products, round(avg(unit_price)::numeric, 2) as avg_price from products group by brand",
+      "expectedRows": [
+        {
+          "brand": "Serin Su",
+          "products": 30,
+          "avg_price": 64.57
+        },
+        {
+          "brand": "Köy Sofrası",
+          "products": 20,
+          "avg_price": 372.71
+        },
+        {
+          "brand": "Ege Bahçe",
+          "products": 55,
+          "avg_price": 84.27
+        },
+        {
+          "brand": "Doğa Tavuk",
+          "products": 15,
+          "avg_price": 257.17
+        },
+        {
+          "brand": "Bereket Et",
+          "products": 20,
+          "avg_price": 765.78
+        }
+      ],
+      "expectedRowCount": 9,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "marka_urun_ozeti",
+      "blocks": [
+        {
+          "id": "marka_urun_ozeti",
+          "type": "table",
+          "sql": "SELECT brand AS marka, count(product_id) AS urun_sayisi, round(avg(unit_price)::numeric, 2) AS ortalama_satis_fiyati FROM products GROUP BY brand ORDER BY urun_sayisi DESC",
+          "rowCount": 9,
+          "repairs": 0,
+          "rows": [
+            {
+              "marka": "Ege Bahçe",
+              "urun_sayisi": 55,
+              "ortalama_satis_fiyati": 84.27
+            },
+            {
+              "marka": "Yayla Süt",
+              "urun_sayisi": 45,
+              "ortalama_satis_fiyati": 103.08
+            },
+            {
+              "marka": "Serin Su",
+              "urun_sayisi": 30,
+              "ortalama_satis_fiyati": 64.57
+            },
+            {
+              "marka": "Gümüş Kuru Gıda",
+              "urun_sayisi": 30,
+              "ortalama_satis_fiyati": 131.6
+            },
+            {
+              "marka": "Bereket Et",
+              "urun_sayisi": 20,
+              "ortalama_satis_fiyati": 765.78
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "marka_urun_sayisi_chart",
+          "type": "chart",
+          "sql": "SELECT brand AS marka, count(product_id) AS urun_sayisi FROM products GROUP BY brand ORDER BY urun_sayisi DESC",
+          "rowCount": 9,
+          "repairs": 0,
+          "rows": [
+            {
+              "marka": "Ege Bahçe",
+              "urun_sayisi": 55
+            },
+            {
+              "marka": "Yayla Süt",
+              "urun_sayisi": 45
+            },
+            {
+              "marka": "Serin Su",
+              "urun_sayisi": 30
+            },
+            {
+              "marka": "Gümüş Kuru Gıda",
+              "urun_sayisi": 30
+            },
+            {
+              "marka": "Bereket Et",
+              "urun_sayisi": 20
+            }
+          ],
+          "reason": "no generated column matches: avg_price"
+        }
+      ],
+      "planMs": 1357,
+      "totalMs": 1365,
+      "tokens": 2214,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff18",
+      "project": "Fresh Foods",
+      "difficulty": "hard",
+      "question": "Hafta sonu ve hafta içi ortalama günlük net satış ne kadar?",
+      "expectedSql": "with d as (select sale_date, sum(net_amount) as net from sales group by sale_date) select case when extract(isodow from sale_date) >= 6 then 'Hafta sonu' else 'Hafta içi' end as day_type, round(avg(net)::numeric, 2) as avg_daily from d group by 1",
+      "expectedRows": [
+        {
+          "day_type": "Hafta sonu",
+          "avg_daily": 171474.93
+        },
+        {
+          "day_type": "Hafta içi",
+          "avg_daily": 110652.48
+        }
+      ],
+      "expectedRowCount": 2,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "hafta_ici_sonu_satis_grafik",
+      "blocks": [
+        {
+          "id": "hafta_ici_sonu_satis_grafik",
+          "type": "chart",
+          "sql": "select case when extract(isodow from sale_date) in (6, 7) then 'Hafta Sonu' else 'Hafta İçi' end as gun_tipi, round((sum(net_amount) / count(distinct sale_date))::numeric, 2) as ortalama_gunluk_net_satis from sales group by case when extract(isodow from sale_date) in (6, 7) then 'Hafta Sonu' else 'Hafta İçi' end order by gun_tipi desc",
+          "rowCount": 2,
+          "repairs": 0,
+          "rows": [
+            {
+              "gun_tipi": "Hafta Sonu",
+              "ortalama_gunluk_net_satis": 171474.93
+            },
+            {
+              "gun_tipi": "Hafta İçi",
+              "ortalama_gunluk_net_satis": 110652.48
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1525,
+      "totalMs": 1549,
+      "tokens": 2233,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff19",
+      "project": "Fresh Foods",
+      "difficulty": "hard",
+      "question": "Aylık net satışların kümülatif toplamı nasıl ilerledi?",
+      "expectedSql": "select month, round(sum(net) over (order by month)::numeric, 2) as cumulative from (select date_trunc('month', sale_date)::date as month, sum(net_amount) as net from sales group by 1) m order by month",
+      "expectedRows": [
+        {
+          "month": "2025-12-01",
+          "cumulative": 3776030.79
+        },
+        {
+          "month": "2026-01-01",
+          "cumulative": 7516551.57
+        },
+        {
+          "month": "2026-02-01",
+          "cumulative": 11021866.98
+        },
+        {
+          "month": "2026-03-01",
+          "cumulative": 15002134.07
+        },
+        {
+          "month": "2026-04-01",
+          "cumulative": 18636638.23
+        }
+      ],
+      "expectedRowCount": 12,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "cumulative_sales_chart",
+      "blocks": [
+        {
+          "id": "cumulative_sales_chart",
+          "type": "chart",
+          "sql": "select ay::date as x, round(sum(sum(net_amount)) over (order by ay)::numeric, 2) as kumulatif_net_satis from (select date_trunc('month', sale_date)::date as ay, net_amount from sales) t group by ay order by ay",
+          "rowCount": 12,
+          "repairs": 0,
+          "rows": [
+            {
+              "x": "2025-12-01",
+              "kumulatif_net_satis": 3776030.79
+            },
+            {
+              "x": "2026-01-01",
+              "kumulatif_net_satis": 7516551.57
+            },
+            {
+              "x": "2026-02-01",
+              "kumulatif_net_satis": 11021866.98
+            },
+            {
+              "x": "2026-03-01",
+              "kumulatif_net_satis": 15002134.07
+            },
+            {
+              "x": "2026-04-01",
+              "kumulatif_net_satis": 18636638.23
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1247,
+      "totalMs": 1258,
+      "tokens": 2149,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    },
+    {
+      "id": "ff20",
+      "project": "Fresh Foods",
+      "difficulty": "medium",
+      "question": "Kategorilere göre satış satırı başına ortalama net tutar nedir?",
+      "expectedSql": "select p.category, round(avg(s.net_amount)::numeric, 2) as avg_line from sales s join products p on p.product_id = s.product_id group by p.category",
+      "expectedRows": [
+        {
+          "category": "Süt Ürünleri",
+          "avg_line": 1498.47
+        },
+        {
+          "category": "Dondurulmuş",
+          "avg_line": 1509.59
+        },
+        {
+          "category": "Meyve",
+          "avg_line": 1500.85
+        },
+        {
+          "category": "İçecek",
+          "avg_line": 1480.9
+        },
+        {
+          "category": "Et Ürünleri",
+          "avg_line": 1499.75
+        }
+      ],
+      "expectedRowCount": 10,
+      "pass": true,
+      "reason": "match",
+      "matchedBlock": "kategori_ortalama_net_satis",
+      "blocks": [
+        {
+          "id": "kategori_ortalama_net_satis",
+          "type": "chart",
+          "sql": "SELECT p.category AS category, round(avg(s.net_amount)::numeric, 2) AS ortalama_net_tutar FROM sales s JOIN products p ON s.product_id = p.product_id GROUP BY p.category ORDER BY ortalama_net_tutar DESC",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "category": "Dondurulmuş",
+              "ortalama_net_tutar": 1509.59
+            },
+            {
+              "category": "Meyve",
+              "ortalama_net_tutar": 1500.85
+            },
+            {
+              "category": "Et Ürünleri",
+              "ortalama_net_tutar": 1499.75
+            },
+            {
+              "category": "Süt Ürünleri",
+              "ortalama_net_tutar": 1498.47
+            },
+            {
+              "category": "Tavuk",
+              "ortalama_net_tutar": 1497.01
+            }
+          ],
+          "reason": "match"
+        },
+        {
+          "id": "kategori_detay_tablosu",
+          "type": "table",
+          "sql": "SELECT p.category AS category, count(s.sale_id) AS islem_adedi, round(avg(s.net_amount)::numeric, 2) AS ortalama_net_tutar, round(sum(s.net_amount)::numeric, 2) AS toplam_net_satis FROM sales s JOIN products p ON s.product_id = p.product_id GROUP BY p.category ORDER BY toplam_net_satis DESC",
+          "rowCount": 10,
+          "repairs": 0,
+          "rows": [
+            {
+              "category": "Süt Ürünleri",
+              "islem_adedi": 5011,
+              "ortalama_net_tutar": 1498.47,
+              "toplam_net_satis": 7508813.36
+            },
+            {
+              "category": "İçecek",
+              "islem_adedi": 4062,
+              "ortalama_net_tutar": 1480.9,
+              "toplam_net_satis": 6015395.93
+            },
+            {
+              "category": "Sebze",
+              "islem_adedi": 3766,
+              "ortalama_net_tutar": 1484.5,
+              "toplam_net_satis": 5590636.31
+            },
+            {
+              "category": "Meyve",
+              "islem_adedi": 3525,
+              "ortalama_net_tutar": 1500.85,
+              "toplam_net_satis": 5290482.16
+            },
+            {
+              "category": "Kuru Gıda",
+              "islem_adedi": 3158,
+              "ortalama_net_tutar": 1490.24,
+              "toplam_net_satis": 4706188.46
+            }
+          ],
+          "reason": "match"
+        }
+      ],
+      "planMs": 1554,
+      "totalMs": 1574,
+      "tokens": 2333,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "retried": false
+    }
+  ]
+}

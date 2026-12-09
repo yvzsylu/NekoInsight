@@ -34,7 +34,7 @@ Deno.test('stats SQL quotes identifiers and only ranges orderable types', () => 
     sql,
     'select count(*) as n, count("a b") as c0_nn, count(distinct "a b") as c0_d, count("d") as c1_nn, count(distinct "d") as c1_d, min("d")::text as c1_min, max("d")::text as c1_max from "odd""table"',
   );
-  assert(samplesSql({ name: 't', columns: [] }, { name: 'c', dataType: 'text' }).endsWith('limit 5'));
+  assert(samplesSql({ name: 't', columns: [] }, { name: 'c', dataType: 'text' }).endsWith('limit 20'));
 });
 
 const stats: TableStats[] = [{

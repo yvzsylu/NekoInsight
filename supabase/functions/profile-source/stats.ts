@@ -48,11 +48,14 @@ export function statsSql(table: TableInput): string {
   return `select ${parts.join(', ')} from ${quoteIdent(table.name)}`;
 }
 
+/** Most frequent values kept per column: enough to hold the complete list of a typical category. */
+export const SAMPLE_LIMIT = 20;
+
 export function samplesSql(table: TableInput, column: ColumnInput): string {
   const col = quoteIdent(column.name);
   return `select ${col}::text as v from ${
     quoteIdent(table.name)
-  } where ${col} is not null group by 1 order by count(*) desc, 1 limit 5`;
+  } where ${col} is not null group by 1 order by count(*) desc, 1 limit ${SAMPLE_LIMIT}`;
 }
 
 /** Runs one aggregate query per table and one top-values query per column (bounded concurrency). */
@@ -63,7 +66,7 @@ export async function computeStats(run: Runner, tables: TableInput[], timeoutMs 
     const rowCount = Number(row.n ?? 0);
     const samples = await runAll(
       table.columns,
-      (column) => run({ sql: samplesSql(table, column), rowCap: 5, timeoutMs }),
+      (column) => run({ sql: samplesSql(table, column), rowCap: SAMPLE_LIMIT, timeoutMs }),
       4,
     );
     return {

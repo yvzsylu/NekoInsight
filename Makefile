@@ -5,7 +5,7 @@ N8N_COMPOSE := docker compose -f automation/n8n/docker-compose.yml --env-file au
 FUNCTIONS_PID := .tmp/functions.pid
 FUNCTIONS_LOG := .tmp/functions.log
 
-.PHONY: help env up down functions check reset seed test test-db test-functions test-integration test-console test-mobile eval lint
+.PHONY: help env up down functions check reset seed test test-db test-functions test-evals test-integration test-console test-mobile eval eval-mock lint
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -15,6 +15,7 @@ env: ## Copy values from .env.local into the per-runtime env files
 
 up: env ## Start Supabase, Edge Functions (background), n8n and Mailpit
 	@supabase start >/dev/null
+	@scripts/console-env.sh
 	@supabase status -o env | grep -E '^(API_URL|STUDIO_URL|MAILPIT_URL)=' | tr -d '"'
 	@mkdir -p .tmp
 	@if [ -f $(FUNCTIONS_PID) ] && kill -0 $$(cat $(FUNCTIONS_PID)) 2>/dev/null; then \
@@ -35,7 +36,8 @@ functions: env ## Serve Edge Functions in the foreground
 
 check: ## Everything that must pass before a commit (format, lint, types, tests, pgTAP)
 	cd supabase/functions && deno fmt --check && deno lint && deno task check
-	$(MAKE) test-functions
+	cd evals && deno fmt --check src golden && deno lint src && deno task check
+	$(MAKE) test-functions test-evals
 	supabase test db
 
 reset: ## Recreate the local database (migrations + seed.sql)
@@ -46,13 +48,16 @@ seed: ## Demo users, memberships and datasets (idempotent)
 	scripts/with-local-env.sh npm run seed --silent
 	scripts/with-local-env.sh npm run seed:verify --silent
 
-test: test-db test-functions test-integration test-console test-mobile ## Run every test suite
+test: test-db test-functions test-evals test-integration test-console test-mobile ## Run every test suite
 
 test-db: ## pgTAP tests
 	supabase test db
 
 test-functions: ## Deno tests with the mock LLM provider
 	scripts/with-local-env.sh sh -c 'cd supabase/functions && deno task test'
+
+test-evals: ## Eval comparator unit tests
+	cd evals && deno task test
 
 test-integration: ## Permission matrix across all functions (serves them with the mock LLM)
 	scripts/test-integration.sh
@@ -65,8 +70,11 @@ test-mobile: ## Flutter tests
 	@if [ -f apps/mobile/pubspec.yaml ]; then cd apps/mobile && flutter test; \
 	else echo "test-mobile: skipped, apps/mobile is not scaffolded yet (T32)"; fi
 
-eval: env ## NL->SQL evals against Gemini (needs GEMINI_API_KEY)
-	npm run eval --workspace evals
+eval: env ## NL->SQL evals against Gemini (needs GEMINI_API_KEY); writes evals/report.md
+	scripts/with-local-env.sh npm run eval
+
+eval-mock: ## NL->SQL eval runner with MockProvider fixtures; writes evals/.tmp/report.md
+	scripts/with-local-env.sh npm run eval:mock
 
 lint: ## Lint everything
 	cd supabase/functions && deno lint && deno task check

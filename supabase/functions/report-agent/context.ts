@@ -11,6 +11,8 @@ export interface ColumnContext {
   semantic: string | null;
   description: string | null;
   samples: string[];
+  /** Distinct values in the column (profiling); samples hold all of them when distinct <= samples.length. */
+  distinct: number | null;
   min: string | null;
   max: string | null;
 }
@@ -64,7 +66,7 @@ export async function loadContext(
     select s.id as source_id, s.name as source_name, s.kind, s.schema_name, s.vault_secret_name,
            t.table_name, coalesce(t.description, t.ai_description) as table_description, t.row_count,
            c.column_name, c.data_type, c.semantic_type, coalesce(c.description, c.ai_description) as column_description,
-           c.sample_values, c.min_value, c.max_value, c.is_sensitive
+           c.sample_values, c.distinct_count, c.min_value, c.max_value, c.is_sensitive
     from public.data_sources s
     join public.dataset_tables t on t.data_source_id = s.id and t.enabled and t.approved
     join public.dataset_columns c on c.table_id = t.id
@@ -109,7 +111,8 @@ export async function loadContext(
       type: row.data_type,
       semantic: row.semantic_type,
       description: row.column_description,
-      samples: showValues && Array.isArray(row.sample_values) ? (row.sample_values as string[]).slice(0, 5) : [],
+      samples: showValues && Array.isArray(row.sample_values) ? (row.sample_values as string[]).slice(0, 20) : [],
+      distinct: row.distinct_count === null ? null : Number(row.distinct_count),
       min: showValues ? row.min_value : null,
       max: showValues ? row.max_value : null,
     });
@@ -156,7 +159,11 @@ export function describeContext(context: AgentContext): string {
         if (column.description) parts.push(column.description);
         if (column.min !== null && column.max !== null) parts.push(`range ${column.min} … ${column.max}`);
         if (column.samples.length > 0 && (column.semantic === 'category' || column.semantic === 'text')) {
-          parts.push(`values e.g. ${column.samples.map((s) => JSON.stringify(s)).join(', ')}`);
+          const complete = column.distinct !== null && column.distinct <= column.samples.length;
+          const shown = complete ? column.samples : column.samples.slice(0, 5);
+          parts.push(
+            `${complete ? 'values (complete list)' : 'values e.g.'} ${shown.map((s) => JSON.stringify(s)).join(', ')}`,
+          );
         }
         lines.push(parts.join(' '));
       }

@@ -13,6 +13,8 @@
     "datagen": "npm run datagen --workspace tools/datagen",
     "datagen:check": "npm run check --workspace tools/datagen",
     "seed": "npm run seed --workspace tools/seed",
-    "seed:verify": "npm run verify --workspace tools/seed"
+    "seed:verify": "npm run verify --workspace tools/seed",
+    "eval": "cd evals && deno task eval",
+    "eval:mock": "cd evals && deno task eval:mock"
   }
 }

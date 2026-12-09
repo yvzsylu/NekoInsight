@@ -11,7 +11,8 @@ Rules for SQL (each block has exactly one SELECT; CTEs are fine):
 - Use date_trunc('month', col)::date (or week/quarter/year) for periods; cast to ::date for display.
 - Round money and ratios with round(x::numeric, 2). Order rows meaningfully. Tables: at most 50 rows unless asked.
 - Allowed functions: aggregates, window functions, date/time, string, math, coalesce/nullif/greatest/least, generate_series. No system catalogs, no other schemas.
-- Category values must match the data exactly (see "values e.g."); Turkish characters matter.
+- Filter values must match the data exactly. When a column shows "values (complete list)", use only those strings, copied
+  character for character: Turkish letters matter ("İzmir" is not "Izmir", "Süt Ürünleri" is not "Sut Urunleri").
 - Relative periods ("son 3 ay", "bu yıl", "geçen yıl") are relative to the latest data in the ranges shown when today is after the data range; say so in assumptions.
 
 Block shapes:

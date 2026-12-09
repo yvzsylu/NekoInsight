@@ -1,0 +1,229 @@
+{
+  "project": "Neko Parts",
+  "projectId": "a1b2c3d4-0001-4000-8000-000000000001",
+  "today": "2026-12-09",
+  "questions": [
+    {
+      "id": "np01",
+      "difficulty": "easy",
+      "tags": [
+        "aggregate",
+        "filter"
+      ],
+      "question": "2026 yılında toplam net satışımız ne kadar?",
+      "sql": "select round(sum(net_amount)::numeric, 2) as total from order_lines where order_date >= date '2026-01-01' and order_date < date '2027-01-01'"
+    },
+    {
+      "id": "np02",
+      "difficulty": "easy",
+      "tags": [
+        "group"
+      ],
+      "question": "Şehirlere göre kaç bayimiz var?",
+      "sql": "select city, count(*) as dealers from dealers group by city"
+    },
+    {
+      "id": "np03",
+      "difficulty": "easy",
+      "tags": [
+        "group"
+      ],
+      "question": "Her ürün grubunda kaç ürün var?",
+      "sql": "select category, count(*) as products from products group by category"
+    },
+    {
+      "id": "np04",
+      "difficulty": "easy",
+      "tags": [
+        "top-n",
+        "join"
+      ],
+      "ordered": true,
+      "question": "2026'da en çok net satış yapan 10 bayi hangileri?",
+      "sql": "select d.dealer_name, round(sum(o.net_amount)::numeric, 2) as net from order_lines o join dealers d on d.dealer_id = o.dealer_id where o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by d.dealer_name order by net desc limit 10"
+    },
+    {
+      "id": "np05",
+      "difficulty": "medium",
+      "tags": [
+        "time",
+        "join",
+        "group"
+      ],
+      "question": "Geçen ay ürün gruplarına göre net satışlar nasıldı?",
+      "sql": "select p.category, round(sum(o.net_amount)::numeric, 2) as net from order_lines o join products p on p.product_id = o.product_id where o.order_date >= date '2026-11-01' and o.order_date < date '2026-12-01' group by p.category"
+    },
+    {
+      "id": "np06",
+      "difficulty": "easy",
+      "tags": [
+        "time",
+        "trend"
+      ],
+      "compareColumns": [
+        "net"
+      ],
+      "question": "2026 yılında aylık net satışlar nasıl gitti?",
+      "sql": "select date_trunc('month', order_date)::date as month, round(sum(net_amount)::numeric, 2) as net from order_lines where order_date >= date '2026-01-01' and order_date < date '2027-01-01' group by 1 order by 1"
+    },
+    {
+      "id": "np07",
+      "difficulty": "medium",
+      "tags": [
+        "ratio",
+        "join"
+      ],
+      "question": "2026 net satışlarının bölgelere göre yüzde payı nedir?",
+      "sql": "select d.region, round((100 * sum(o.net_amount) / sum(sum(o.net_amount)) over ())::numeric, 2) as share_pct from order_lines o join dealers d on d.dealer_id = o.dealer_id where o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by d.region"
+    },
+    {
+      "id": "np08",
+      "difficulty": "easy",
+      "tags": [
+        "group"
+      ],
+      "question": "İade nedenlerine göre toplam iade adedi ve iade tutarı nedir?",
+      "sql": "select reason, sum(quantity) as qty, round(sum(refund_amount)::numeric, 2) as refund from returns group by reason"
+    },
+    {
+      "id": "np09",
+      "difficulty": "medium",
+      "tags": [
+        "ratio",
+        "join"
+      ],
+      "question": "Ürün gruplarına göre iade oranı nedir (iade adedi / satış adedi, yüzde olarak)?",
+      "sql": "with s as (select p.category, sum(o.quantity) as sold from order_lines o join products p on p.product_id = o.product_id group by p.category), r as (select p.category, sum(r.quantity) as returned from returns r join products p on p.product_id = r.product_id group by p.category) select s.category, round((100.0 * coalesce(r.returned, 0) / s.sold)::numeric, 2) as return_rate_pct from s left join r on r.category = s.category"
+    },
+    {
+      "id": "np10",
+      "difficulty": "medium",
+      "tags": [
+        "ratio",
+        "top-n",
+        "join"
+      ],
+      "ordered": true,
+      "question": "Kredi limitine en çok yaklaşan 5 bayi hangileri? Açık bakiyenin limite oranını yüzde olarak göster.",
+      "sql": "select d.dealer_name, round((100 * b.outstanding_balance / d.credit_limit)::numeric, 1) as utilisation_pct from dealer_balances b join dealers d on d.dealer_id = b.dealer_id order by b.outstanding_balance / d.credit_limit desc limit 5"
+    },
+    {
+      "id": "np11",
+      "difficulty": "easy",
+      "tags": [
+        "filter",
+        "aggregate"
+      ],
+      "question": "Vadesi geçmiş borcu olan kaç bayi var ve toplam vadesi geçmiş tutar ne kadar?",
+      "sql": "select count(*) as dealers, round(sum(overdue_amount)::numeric, 2) as overdue from dealer_balances where overdue_amount > 0"
+    },
+    {
+      "id": "np12",
+      "difficulty": "medium",
+      "tags": [
+        "time",
+        "join",
+        "filter"
+      ],
+      "question": "Mart 2026'da stok yokluğu nedeniyle karşılanamayan talep adedi ürün gruplarına göre nedir?",
+      "sql": "select p.category, sum(l.requested_quantity) as lost_qty from lost_demand l join products p on p.product_id = l.product_id where l.reason = 'Stok yok' and l.request_date >= date '2026-03-01' and l.request_date < date '2026-04-01' group by p.category"
+    },
+    {
+      "id": "np13",
+      "difficulty": "medium",
+      "tags": [
+        "join",
+        "latest",
+        "group"
+      ],
+      "question": "Son stok sayımında ürün gruplarına göre eldeki toplam stok adedi ne kadar?",
+      "sql": "select p.category, sum(s.on_hand_qty) as on_hand from stock_snapshots s join products p on p.product_id = s.product_id where s.snapshot_date = (select max(snapshot_date) from stock_snapshots) group by p.category"
+    },
+    {
+      "id": "np14",
+      "difficulty": "hard",
+      "tags": [
+        "time",
+        "comparison",
+        "season"
+      ],
+      "compareColumns": [
+        "qty"
+      ],
+      "question": "Akü satış adetleri 2024-25 kışı (Aralık-Şubat) ile 2025-26 kışında (Aralık-Şubat) ne kadardı?",
+      "sql": "select case when o.order_date < date '2025-03-01' then '2024-25' else '2025-26' end as season, sum(o.quantity) as qty from order_lines o join products p on p.product_id = o.product_id where p.category = 'Akü' and ((o.order_date >= date '2024-12-01' and o.order_date < date '2025-03-01') or (o.order_date >= date '2025-12-01' and o.order_date < date '2026-03-01')) group by 1"
+    },
+    {
+      "id": "np15",
+      "difficulty": "hard",
+      "tags": [
+        "window",
+        "join"
+      ],
+      "question": "2026'da her şehirde en çok net satış yapan bayi hangisi?",
+      "compareColumns": [
+        "city",
+        "dealer_name"
+      ],
+      "sql": "select city, dealer_name, net from (select d.city, d.dealer_name, round(sum(o.net_amount)::numeric, 2) as net, row_number() over (partition by d.city order by sum(o.net_amount) desc) as rn from order_lines o join dealers d on d.dealer_id = o.dealer_id where o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by d.city, d.dealer_name) t where rn = 1"
+    },
+    {
+      "id": "np16",
+      "difficulty": "hard",
+      "tags": [
+        "window",
+        "time",
+        "ratio"
+      ],
+      "compareColumns": [
+        "change_pct"
+      ],
+      "question": "2026'da her ayın net satışı bir önceki aya göre yüzde kaç değişti? Ocak için Aralık 2025 ile karşılaştır.",
+      "sql": "with m as (select date_trunc('month', order_date)::date as month, sum(net_amount) as net from order_lines where order_date >= date '2025-12-01' and order_date < date '2027-01-01' group by 1) select month, round((100 * (net - lag(net) over (order by month)) / lag(net) over (order by month))::numeric, 1) as change_pct from m order by month offset 1"
+    },
+    {
+      "id": "np17",
+      "difficulty": "medium",
+      "tags": [
+        "filter",
+        "join",
+        "group"
+      ],
+      "question": "Ankara'da 2026'da fren balatası net satışlarının markalara göre dağılımı nedir?",
+      "sql": "select p.brand, round(sum(o.net_amount)::numeric, 2) as net from order_lines o join products p on p.product_id = o.product_id join dealers d on d.dealer_id = o.dealer_id where d.city = 'Ankara' and p.category = 'Fren Balatası' and o.order_date >= date '2026-01-01' and o.order_date < date '2027-01-01' group by p.brand"
+    },
+    {
+      "id": "np18",
+      "difficulty": "medium",
+      "tags": [
+        "ratio",
+        "distinct"
+      ],
+      "question": "2026'da sipariş başına ortalama net satış tutarı ne kadar?",
+      "sql": "select round((sum(net_amount) / count(distinct order_id))::numeric, 2) as avg_order from order_lines where order_date >= date '2026-01-01' and order_date < date '2027-01-01'"
+    },
+    {
+      "id": "np19",
+      "difficulty": "hard",
+      "tags": [
+        "comparison",
+        "time",
+        "join",
+        "ratio"
+      ],
+      "question": "İzmir bayilerinin Haziran-Ağustos 2026 ve Eylül-Kasım 2026 net satışları ile yüzde değişimi nedir?",
+      "sql": "select d.dealer_name, round(sum(o.net_amount) filter (where o.order_date >= date '2026-06-01' and o.order_date < date '2026-09-01')::numeric, 2) as summer, round(sum(o.net_amount) filter (where o.order_date >= date '2026-09-01' and o.order_date < date '2026-12-01')::numeric, 2) as autumn, round((100 * (sum(o.net_amount) filter (where o.order_date >= date '2026-09-01' and o.order_date < date '2026-12-01') / sum(o.net_amount) filter (where o.order_date >= date '2026-06-01' and o.order_date < date '2026-09-01') - 1))::numeric, 1) as change_pct from order_lines o join dealers d on d.dealer_id = o.dealer_id where d.city = 'İzmir' group by d.dealer_name"
+    },
+    {
+      "id": "np20",
+      "difficulty": "medium",
+      "tags": [
+        "join",
+        "group",
+        "filter"
+      ],
+      "question": "2026'da en çok iade tutarı olan ürün grubu hangisi? Ürün gruplarına göre iade tutarlarını göster.",
+      "sql": "select p.category, round(sum(r.refund_amount)::numeric, 2) as refund from returns r join products p on p.product_id = r.product_id where r.return_date >= date '2026-01-01' and r.return_date < date '2027-01-01' group by p.category"
+    }
+  ]
+}

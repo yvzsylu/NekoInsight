@@ -1,0 +1,155 @@
+{
+  "project": "Fresh Foods",
+  "projectId": "a1b2c3d4-0002-4000-8000-000000000002",
+  "today": "2026-12-09",
+  "questions": [
+    {
+      "id": "ff01",
+      "difficulty": "easy",
+      "tags": ["group"],
+      "question": "Zincirlere göre kaç mağazamız var?",
+      "sql": "select chain, count(*) as stores from stores group by chain"
+    },
+    {
+      "id": "ff02",
+      "difficulty": "easy",
+      "tags": ["aggregate", "filter"],
+      "question": "2026 yılında toplam net satış ne kadar?",
+      "sql": "select round(sum(net_amount)::numeric, 2) as total from sales where sale_date >= date '2026-01-01' and sale_date < date '2027-01-01'"
+    },
+    {
+      "id": "ff03",
+      "difficulty": "easy",
+      "tags": ["join", "group"],
+      "question": "Kategorilere göre toplam net satış nedir?",
+      "sql": "select p.category, round(sum(s.net_amount)::numeric, 2) as net from sales s join products p on p.product_id = s.product_id group by p.category"
+    },
+    {
+      "id": "ff04",
+      "difficulty": "easy",
+      "tags": ["top-n", "join"],
+      "ordered": true,
+      "question": "Net satış tutarına göre en çok satan 10 ürün hangileri?",
+      "sql": "select p.product_name, round(sum(s.net_amount)::numeric, 2) as net from sales s join products p on p.product_id = s.product_id group by p.product_name order by net desc limit 10"
+    },
+    {
+      "id": "ff05",
+      "difficulty": "medium",
+      "tags": ["join", "group", "distinct"],
+      "question": "Bölgelere göre mağaza sayısı ve toplam net satış nedir?",
+      "sql": "select st.region, count(distinct st.store_id) as stores, round(sum(s.net_amount)::numeric, 2) as net from stores st left join sales s on s.store_id = st.store_id group by st.region"
+    },
+    {
+      "id": "ff06",
+      "difficulty": "easy",
+      "tags": ["time", "trend"],
+      "compareColumns": ["net"],
+      "question": "Aylık net satış trendi nasıl?",
+      "sql": "select date_trunc('month', sale_date)::date as month, round(sum(net_amount)::numeric, 2) as net from sales group by 1 order by 1"
+    },
+    {
+      "id": "ff07",
+      "difficulty": "easy",
+      "tags": ["group"],
+      "question": "Fire nedenlerine göre toplam fire maliyeti nedir?",
+      "sql": "select reason, round(sum(cost_amount)::numeric, 2) as cost from waste group by reason"
+    },
+    {
+      "id": "ff08",
+      "difficulty": "medium",
+      "tags": ["time", "join", "filter", "trend"],
+      "compareColumns": ["cost"],
+      "question": "Süt ürünlerinde fire maliyeti aylara göre nasıl değişiyor?",
+      "sql": "select date_trunc('month', w.waste_date)::date as month, round(sum(w.cost_amount)::numeric, 2) as cost from waste w join products p on p.product_id = w.product_id where p.category = 'Süt Ürünleri' group by 1 order by 1"
+    },
+    {
+      "id": "ff09",
+      "difficulty": "hard",
+      "tags": ["ratio", "join"],
+      "question": "Kategorilere göre fire maliyetinin net satışa oranı yüzde kaç?",
+      "sql": "with s as (select p.category, sum(s.net_amount) as net from sales s join products p on p.product_id = s.product_id group by p.category), w as (select p.category, sum(w.cost_amount) as cost from waste w join products p on p.product_id = w.product_id group by p.category) select s.category, round((100 * coalesce(w.cost, 0) / s.net)::numeric, 2) as waste_pct from s left join w on w.category = s.category"
+    },
+    {
+      "id": "ff10",
+      "difficulty": "hard",
+      "tags": ["time", "weekday", "aggregate"],
+      "compareColumns": ["avg_daily"],
+      "question": "Haftanın günlerine göre ortalama günlük net satış nasıl?",
+      "sql": "with d as (select sale_date, sum(net_amount) as net from sales group by sale_date) select extract(isodow from sale_date)::int as weekday, round(avg(net)::numeric, 2) as avg_daily from d group by 1 order by 1"
+    },
+    {
+      "id": "ff11",
+      "difficulty": "hard",
+      "tags": ["comparison", "time", "join", "filter"],
+      "question": "Ege bölgesinde zincirlere göre Aralık 2025-Mayıs 2026 ve Haziran-Kasım 2026 net satışları nedir?",
+      "sql": "select st.chain, round(sum(s.net_amount) filter (where s.sale_date < date '2026-06-01')::numeric, 2) as first_half, round(sum(s.net_amount) filter (where s.sale_date >= date '2026-06-01')::numeric, 2) as second_half from sales s join stores st on st.store_id = s.store_id where st.region = 'Ege' group by st.chain"
+    },
+    {
+      "id": "ff12",
+      "difficulty": "medium",
+      "tags": ["ratio", "join", "distinct"],
+      "question": "Mağaza büyüklüğüne göre mağaza başına ortalama net satış nedir?",
+      "sql": "select st.store_size, round((sum(s.net_amount) / count(distinct st.store_id))::numeric, 2) as avg_per_store from stores st join sales s on s.store_id = st.store_id group by st.store_size"
+    },
+    {
+      "id": "ff13",
+      "difficulty": "medium",
+      "tags": ["top-n", "join"],
+      "ordered": true,
+      "question": "Fire maliyeti en yüksek 5 mağaza hangileri?",
+      "sql": "select st.store_name, round(sum(w.cost_amount)::numeric, 2) as cost from waste w join stores st on st.store_id = w.store_id group by st.store_name order by cost desc limit 5"
+    },
+    {
+      "id": "ff14",
+      "difficulty": "medium",
+      "tags": ["filter", "join"],
+      "question": "Raf ömrü 7 günden kısa olan ürünlerin toplam net satışı ne kadar?",
+      "sql": "select round(sum(s.net_amount)::numeric, 2) as net from sales s join products p on p.product_id = s.product_id where p.shelf_life_days < 7"
+    },
+    {
+      "id": "ff15",
+      "difficulty": "hard",
+      "tags": ["window", "join"],
+      "compareColumns": ["chain", "category"],
+      "question": "Her zincirin en çok net satış yaptığı kategori hangisi?",
+      "sql": "select chain, category, net from (select st.chain, p.category, round(sum(s.net_amount)::numeric, 2) as net, row_number() over (partition by st.chain order by sum(s.net_amount) desc) as rn from sales s join stores st on st.store_id = s.store_id join products p on p.product_id = s.product_id group by st.chain, p.category) t where rn = 1"
+    },
+    {
+      "id": "ff16",
+      "difficulty": "medium",
+      "tags": ["time", "filter", "join"],
+      "question": "Kasım 2026'da İstanbul'daki mağazaların net satışı zincirlere göre ne kadar?",
+      "sql": "select st.chain, round(sum(s.net_amount)::numeric, 2) as net from sales s join stores st on st.store_id = s.store_id where st.city = 'İstanbul' and s.sale_date >= date '2026-11-01' and s.sale_date < date '2026-12-01' group by st.chain"
+    },
+    {
+      "id": "ff17",
+      "difficulty": "easy",
+      "tags": ["group", "aggregate"],
+      "question": "Markalara göre ürün sayısı ve ortalama satış fiyatı nedir?",
+      "sql": "select brand, count(*) as products, round(avg(unit_price)::numeric, 2) as avg_price from products group by brand"
+    },
+    {
+      "id": "ff18",
+      "difficulty": "hard",
+      "tags": ["time", "weekday", "comparison"],
+      "compareColumns": ["avg_daily"],
+      "question": "Hafta sonu ve hafta içi ortalama günlük net satış ne kadar?",
+      "sql": "with d as (select sale_date, sum(net_amount) as net from sales group by sale_date) select case when extract(isodow from sale_date) >= 6 then 'Hafta sonu' else 'Hafta içi' end as day_type, round(avg(net)::numeric, 2) as avg_daily from d group by 1"
+    },
+    {
+      "id": "ff19",
+      "difficulty": "hard",
+      "tags": ["window", "time", "cumulative"],
+      "compareColumns": ["cumulative"],
+      "question": "Aylık net satışların kümülatif toplamı nasıl ilerledi?",
+      "sql": "select month, round(sum(net) over (order by month)::numeric, 2) as cumulative from (select date_trunc('month', sale_date)::date as month, sum(net_amount) as net from sales group by 1) m order by month"
+    },
+    {
+      "id": "ff20",
+      "difficulty": "medium",
+      "tags": ["join", "group", "aggregate"],
+      "question": "Kategorilere göre satış satırı başına ortalama net tutar nedir?",
+      "sql": "select p.category, round(avg(s.net_amount)::numeric, 2) as avg_line from sales s join products p on p.product_id = s.product_id group by p.category"
+    }
+  ]
+}

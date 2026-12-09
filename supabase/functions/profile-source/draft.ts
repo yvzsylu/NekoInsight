@@ -69,7 +69,8 @@ export function prepare(stats: TableStats[], access: DataAccess, alreadySensitiv
         distinctCount: column.distinctCount,
         localSensitive: local,
         storedSamples: masked,
-        modelSamples: access === 'schema_only' ? [] : masked,
+        // The profiling prompt only needs a taste of each column.
+        modelSamples: access === 'schema_only' ? [] : masked.slice(0, 5),
         min: access === 'schema_only' || known || local ? null : column.min,
         max: access === 'schema_only' || known || local ? null : column.max,
         storedMin: known || local ? null : column.min?.slice(0, 200) ?? null,

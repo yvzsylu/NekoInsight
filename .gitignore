@@ -30,3 +30,4 @@ supabase/.branches/
 
 # Generated demo data (regenerate with npm run datagen)
 datasets/*/*.csv
+evals/.tmp/

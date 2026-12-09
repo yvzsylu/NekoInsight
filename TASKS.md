@@ -326,10 +326,21 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
 
 ### Phase 4 — Evals
 
-- [ ] **T24 — NL→SQL eval suite**
+- [x] **T24 — NL→SQL eval suite**
   Depends on: T19
   Do: `evals/` with 20 golden questions per demo project (Turkish, varied difficulty: filters, time comparisons, top-N, ratios, window functions) and the expected SQL. Runner calls the planning step, executes generated and expected SQL, compares result sets (order-insensitive where appropriate, numeric tolerance), and writes `evals/report.md` (accuracy, latency, failures with diffs). `make eval`.
   Verify: runner works with `MockProvider` fixtures; with Gemini (if key present) record the accuracy in the task note. Target ≥ 80%; if lower, improve prompts/context and note what changed.
+  Done: 2026-12-09 — `evals/` is a Deno project that reuses the report-agent pipeline.
+  - Golden set: 40 golden questions (20 per project, Turkish; easy/medium/hard; filters, time comparisons, top-N, ratios, window functions, seasons, weekdays). Each has expected SQL that runs through the real SQL guard + read-only executor; top-N boundaries were checked for ties.
+  - Runner: plans with `planReport`, executes with `executeBlocks` (repairs included), and compares every block with the expected result (execution accuracy). The comparison ignores column names, allows numbers within 0.5 % or equal after rounding to the coarser precision, accepts fraction vs percentage, keeps ranking order when asked, uses `compareColumns` to skip free-form labels, and matches several KPI blocks that together answer a one-row question. It writes `evals/report.md` (accuracy by project and difficulty, latency, tokens, model calls, failure diffs) and `results.json`.
+  - Commands: `make eval` (Gemini), `make eval-mock` (MockProvider fixtures built from the golden SQL → 40/40, checks the runner end to end), `make test-evals` (9 comparator tests). Added to `make test` and `make check`.
+  - Gemini run 1: 33/40 (82.5 %). The smart model's free-tier daily quota was already used up, so every plan ran on `gemini-3.5-flash-lite` via the fallback. Two failures were HTTP 429/503 and two were comparator gaps.
+  - Changes after run 1:
+    - Profiling stores up to 20 most frequent values (was 5).
+    - The planning context marks "values (complete list)" when every distinct value is known.
+    - The prompt rule now requires exact, character-for-character filter literals (the model had written 'Izmir').
+    - The runner retries a question once after an API outage, the comparator is rounding-aware, and KPI blocks can be combined.
+  - Gemini run 2: **36/40 (90 %)** — easy 100 %, medium 94 %, hard 70 %; planning median 1.8 s (fast model). Remaining failures are model interpretations (long instead of wide format, a city total instead of per dealer, a percentage computed differently).
 
 ### Phase 5 — Console (Next.js)
 
