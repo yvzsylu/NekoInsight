@@ -474,10 +474,29 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
       - Invite → grant viewer → analyst → revoke → org admin → member → deactivate all returned 200, and changing your own role is refused (400).
       - The audit log has admin.invite_user, member.project_role_insert/update/delete (with the project), member.org_role_change and admin.deactivate_user, all with the owner as actor.
 
-- [ ] **T31 — Audit and activity**
+- [x] **T31 — Audit and activity**
   Depends on: T25, T07
   Do: audit log page (filters: user, project, action, date range; detail drawer showing JSON details and SQL), per-user activity view (reports created/run/refined/exported/received), CSV export of filtered audit rows (audited).
   Verify: every action from T26–T30 appears with the right actor and project.
+  Done: 2026-12-09 — Audit page for org admins (whole org) and project admins (their current project only).
+  - Log tab:
+    - Filters for user, project, action (single action or family) and an Istanbul date range. They live in the URL, and malformed values are dropped.
+    - 50 rows per page with a total count and Turkish action labels.
+    - Detail drawer: action and entity, a link to the report, highlighted SQL when the row carries it, and the full JSON details.
+  - Activity tab: per user, reports created, runs, refinements (refine, block refine, revert, clarification), exports and schedule deliveries received. It uses the new `audit_activity()`, a SECURITY INVOKER function, so RLS decides what counts. Default range is the last 30 days.
+  - CSV export (`/audit/export`):
+    - Filtered rows, up to 10 000, fetched 1 000 at a time because of the API row cap.
+    - UTF-8 BOM, CRLF, and spreadsheet formula cells neutralized.
+    - Every export is recorded first through `record_audit_export()` (SECURITY DEFINER, `search_path=''`, org admin or project admin of that project only) as `audit.export`, with filters and row count.
+  - Migration `audit_console`; pgTAP adds 7 checks (53 in total): counts, project filter, the project admin's RLS scope, the export permission, and the export audit row.
+  - Verify results:
+    - 63 vitest tests pass (filter parsing, Istanbul ranges, links, CSV escaping, detail helpers); lint, typecheck and build are green.
+    - `npm run smoke:audit --workspace apps/console` passes:
+      - Each of the 18 T26–T30 actions shows up on the filtered page with the right actor and project and the matching count. For example: report.create/run/refine/refine_block/revert/save and schedule.insert by the analyst; report.run/export by the viewer; verified_query.insert, data_source.ingest/profile, member.project_role_* and admin.* by the owner; all in Neko Parts where the action is project-scoped.
+      - The activity view lists the analyst (16 created, 9 runs, 15 refinements, 8 exports, 8 received).
+      - The CSV export returned 18 rows, the same as the log, and was audited.
+      - Analyst and viewer get the forbidden page and a 403 on export.
+  - Note: rows written by functions through the secret key (e.g. `data_source.insert`, AI sensitive-column suggestions) have no actor. The matching user-level row (`data_source.ingest`, `data_source.profile`) carries the actor.
 
 ### Phase 6 — Mobile (Flutter)
 

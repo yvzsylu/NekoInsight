@@ -510,5 +510,113 @@
       "conflict": "Bu değişiklik yapılamaz (ör. son sahip kaldırılamaz ya da e-posta zaten kayıtlı).",
       "forbidden": "Bu işlem için yetkiniz yok."
     }
+  },
+  "audit": {
+    "tabs": {
+      "log": "Kayıtlar",
+      "activity": "Kullanıcı etkinliği"
+    },
+    "filters": {
+      "user": "Kullanıcı",
+      "project": "Proje",
+      "action": "İşlem",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "all": "Tümü",
+      "apply": "Uygula",
+      "reset": "Temizle",
+      "projectScoped": "Yalnızca {project} projesi"
+    },
+    "columns": {
+      "at": "Zaman",
+      "actor": "Kim",
+      "action": "İşlem",
+      "project": "Proje",
+      "entity": "Kayıt"
+    },
+    "system": "Sistem",
+    "empty": "Bu filtrelerle kayıt yok.",
+    "total": "{count, plural, one {# kayıt} other {# kayıt}}",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "page": "Sayfa {page}/{pages}",
+    "export": "CSV indir",
+    "exportHint": "Filtrelenmiş kayıtlar (en fazla 10.000) indirilir; indirme de denetim kaydına yazılır.",
+    "detailTitle": "Kayıt ayrıntısı",
+    "details": "Ayrıntılar (JSON)",
+    "sql": "SQL",
+    "openReport": "Raporu aç",
+    "activity": {
+      "user": "Kullanıcı",
+      "created": "Oluşturulan",
+      "runs": "Çalıştırma",
+      "refined": "Düzenleme",
+      "exported": "Dışa aktarma",
+      "received": "Alınan (e-posta)",
+      "empty": "Bu aralıkta etkinlik yok.",
+      "hint": "Rapor oluşturma, çalıştırma (zamanlanmış dahil), düzenleme, dışa aktarma ve zamanlanmış e-posta teslimleri."
+    },
+    "actions": {
+      "report": {
+        "create": "Rapor oluşturuldu",
+        "create_failed": "Rapor oluşturulamadı",
+        "refine": "Rapor düzenlendi",
+        "refine_block": "Bölüm düzenlendi",
+        "revert": "Sürüme dönüldü",
+        "answer_clarification": "Netleştirme yanıtlandı",
+        "run": "Rapor çalıştırıldı",
+        "failed": "Rapor başarısız",
+        "export": "Dışa aktarıldı",
+        "save": "Rapor kaydedildi",
+        "unsave": "Kayıt kaldırıldı"
+      },
+      "query": {
+        "execute": "Sorgu çalıştırıldı"
+      },
+      "export": {
+        "large": "Büyük dışa aktarma"
+      },
+      "schedule": {
+        "insert": "Zamanlama eklendi",
+        "update": "Zamanlama değişti",
+        "delete": "Zamanlama silindi",
+        "delivered": "Rapor e-postayla gönderildi"
+      },
+      "data_source": {
+        "insert": "Veri kaynağı eklendi",
+        "delete": "Veri kaynağı silindi",
+        "update": "Veri kaynağı yeniden adlandırıldı",
+        "ingest": "Veri yüklendi",
+        "profile": "Veri profillendi",
+        "connect": "Veritabanı bağlandı"
+      },
+      "dictionary": {
+        "sensitive_change": "Hassas sütun değişti"
+      },
+      "verified_query": {
+        "insert": "Doğrulanmış sorgu eklendi",
+        "update": "Doğrulanmış sorgu değişti",
+        "delete": "Doğrulanmış sorgu silindi"
+      },
+      "member": {
+        "org_role_change": "Organizasyon rolü değişti",
+        "project_role_insert": "Proje rolü verildi",
+        "project_role_update": "Proje rolü değişti",
+        "project_role_delete": "Proje rolü kaldırıldı"
+      },
+      "admin": {
+        "invite_user": "Kullanıcı davet edildi",
+        "set_org_role": "Org rolü ayarlandı",
+        "grant_project_role": "Proje rolü atandı",
+        "revoke_project_role": "Proje rolü geri alındı",
+        "deactivate_user": "Kullanıcı devre dışı bırakıldı"
+      },
+      "permission": {
+        "denied": "Yetki reddedildi"
+      },
+      "audit": {
+        "export": "Denetim kaydı indirildi"
+      }
+    }
   }
 }
