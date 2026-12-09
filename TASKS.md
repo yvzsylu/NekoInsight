@@ -669,10 +669,23 @@ Part A done: 2026-12-09 — repo https://github.com/yvzsylu/NekoInsight; Gemini 
   - Gap found and closed: the `uploads` storage policies had no test. New pgTAP `storage_uploads` (8 checks: private bucket, own-project admin only, no analyst/other-admin/anon access); 80 checks in total.
   - Mobile README documents obfuscated release builds.
 
-- [ ] **T39 — CI complete**
+- [x] **T39 — CI complete**
   Depends on: T38, T24, T35
   Do: `ci.yml` jobs: `db` (supabase start + `supabase test db`), `functions` (deno check/test with mock LLM), `console` (lint, vitest, build), `mobile` (flutter analyze, test), `deps` (OSV-Scanner), `secrets` (gitleaks), `evals` (only when the `GEMINI_API_KEY` repository secret exists; uploads `evals/report.md` as an artifact). All actions pinned to SHAs; least-privilege permissions per job.
   Verify: push and confirm the workflow passes on GitHub (`gh run watch`).
+  Done: 2026-12-09 — `.github/workflows/ci.yml` passes on GitHub (run 48244740530, about 2 minutes).
+  - All actions are pinned to release SHAs. Workflow permissions are `contents: read`, with per-job permissions (only the OSV job gets `security-events: write`). Checkout never persists credentials. Tool versions are pinned (Supabase CLI 3.5.0, Deno 2.9.8, Node 26, Flutter 3.47.6).
+  - Jobs:
+    - `db`: `supabase start` without unused services → pgTAP (80 checks), `db lint --fail-on warning`, and security advisors with `--fail-on warn`.
+    - `functions`: fmt/lint/check for functions and evals, plus the eval comparator tests. Then `scripts/ci-env.sh` writes a throwaway `.env.local` (mock LLM, random secrets), the stack starts, functions are served with that env, `make seed` runs, and `make test-functions` (172 passed; the DB-backed tests really run) and `make test-integration` (HTTP permission matrix) follow. The functions log is printed on failure.
+    - `console`: tokens check/test, lint, typecheck, vitest, production build, a client-bundle secret grep, and the n8n workflow tests.
+    - `mobile`: `flutter analyze` and `flutter test`.
+    - `deps`: OSV-Scanner.
+    - `secrets`: gitleaks, checksum-verified.
+    - `evals`: runs only when the `GEMINI_API_KEY` secret exists (models from repository variables) and uploads `evals/report.md`. It is skipped now because no secret is set.
+  - Fixes found on the way:
+    - The Edge Function env treated an empty `GEMINI_API_KEY=` line as invalid even with the mock LLM. Empty values now count as unset (with a test).
+    - CI must keep Auth's Mailpit for invite emails.
 
 - [ ] **T40 — README and demo guide**
   Depends on: T39
