@@ -17,6 +17,6 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
-    "postgres": "^4.2.0"
+    "postgres": "^4.3.0"
   }
 }
